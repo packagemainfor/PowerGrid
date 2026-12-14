@@ -50,6 +50,8 @@ import org.patryk3211.powergrid.collections.fabric.ModdedSoundEventsImpl;
 import org.patryk3211.powergrid.commands.PerformanceCommand;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
+import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeEntry;
+import org.patryk3211.powergrid.electricity.solarpanel.registry.SolarBiomeRegistry;
 import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
 import org.patryk3211.powergrid.electricity.wire.registry.WireItemEntry;
 import org.patryk3211.powergrid.electricity.wire.registry.WireRegistry;
@@ -69,6 +71,7 @@ public class PowerGridImpl implements ModInitializer {
                 DynamicRegistries.SyncOption.SKIP_WHEN_EMPTY);
         DynamicRegistries.registerSynced(WireRegistry.KEY, WireItemEntry.CODEC,
                 DynamicRegistries.SyncOption.SKIP_WHEN_EMPTY);
+        DynamicRegistries.register(SolarBiomeRegistry.KEY, SolarBiomeEntry.CODEC);
 
         var tab = net.minecraft.world.item.CreativeModeTab.builder(net.minecraft.world.item.CreativeModeTab.Row.TOP, 0)
                 .icon(() -> new ItemStack(ModdedBlocks.ELECTRIC_MOTOR))
