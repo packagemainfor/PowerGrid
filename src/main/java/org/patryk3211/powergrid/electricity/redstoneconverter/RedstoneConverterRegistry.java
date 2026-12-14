@@ -14,8 +14,12 @@ import org.patryk3211.powergrid.collections.ModdedBlocks;
 
 public class RedstoneConverterRegistry {
     public static final SimpleRegistry<Block, IRedstoneConverterBehaviour> REGISTRY = SimpleRegistry.create();
+    private static boolean initialized;
 
     public static void init() {
+        if (initialized)
+            return;
+        initialized = true;
         REGISTRY.register(Blocks.CHEST, ContainerRedstoneConverterBehaviour.chest((ChestBlock) Blocks.CHEST));
         REGISTRY.register(Blocks.TRAPPED_CHEST, ContainerRedstoneConverterBehaviour.chest((ChestBlock) Blocks.TRAPPED_CHEST));
 
