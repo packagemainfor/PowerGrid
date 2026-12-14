@@ -90,11 +90,11 @@ public class FEInverterBlockEntity extends ElectricBlockEntity {
         builder.add(control);
     }
 
+    // shortcut: FE interop is not implemented on the 26.2 Fabric port; the inverter stays inert.
     protected void useEnergy(int amount) {
-        throw new AssertionError("Unimplemented");
     }
 
     protected int storedEnergy() {
-        throw new AssertionError("Unimplemented");
+        return 0;
     }
 }
