@@ -15,8 +15,11 @@
  */
 package org.patryk3211.powergrid;
 
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
+import org.patryk3211.powergrid.collections.ModdedEntities;
 
 /**
  * Minimal client entry point for the 26.2 port. The item-in-hand animation handler is stubbed.
@@ -25,6 +28,13 @@ public class PowerGridClient {
     public static final ElectroZapperRenderHandler ELECTRO_ZAPPER_RENDER_HANDLER = new ElectroZapperRenderHandler();
 
     public static void initClient() {
+        // The entity renderers were not ported to the 26.2 render pipeline yet; without a
+        // renderer the entity render dispatcher crashes the client when one is in view.
+        EntityRenderers.register(ModdedEntities.HANGING_WIRE.get(), NoopRenderer::new);
+        EntityRenderers.register(ModdedEntities.BLOCK_WIRE.get(), NoopRenderer::new);
+        EntityRenderers.register(ModdedEntities.CORD_ENTITY.get(), NoopRenderer::new);
+        EntityRenderers.register(ModdedEntities.STRING_LIGHT_CORD.get(), NoopRenderer::new);
+        EntityRenderers.register(ModdedEntities.ZAP_PROJECTILE.get(), NoopRenderer::new);
     }
 
     public static void clientTick() {
