@@ -150,8 +150,9 @@ public class CustomDisplayBehaviour extends BlockEntityBehaviour implements Menu
     @Override
     public void read(ValueInput nbt, boolean clientPacket) {
         super.read(nbt, clientPacket);
-        if((!nbt.childrenListOrEmpty("Fmt").isEmpty())) {
-            var tag = nbt.childOrEmpty("Fmt");
+        var fmt = nbt.child("Fmt");
+        if(fmt.isPresent()) {
+            var tag = fmt.get();
             equationStr = tag.getStringOr("Eq", "");
             if(equationStr.isEmpty())
                 equationStr = "x";

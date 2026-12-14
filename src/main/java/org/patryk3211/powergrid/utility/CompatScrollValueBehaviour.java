@@ -19,6 +19,11 @@ public abstract class CompatScrollValueBehaviour
 
     public CompatScrollValueBehaviour(Component label, SmartBlockEntity be, ValueBoxTransform slot) {
         super(label, be, slot);
+        if (behaviour == null) {
+            // Create 26.2 splits the value logic into a server behaviour that block entities must add.
+            be.attachBehaviourLate(new ServerScrollValueBehaviour(be));
+            behaviour = be.getBehaviour(ServerScrollValueBehaviour.TYPE);
+        }
     }
 
     public void setValue(int value) {
