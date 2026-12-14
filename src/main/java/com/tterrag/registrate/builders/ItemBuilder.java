@@ -28,6 +28,8 @@ public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, 
     @Override
     protected T createEntry() {
         properties.setId(ResourceKey.create(Registries.ITEM, getOwner().asResource(getName())));
+        if (getParent() instanceof BlockBuilder<?, ?>)
+            properties.useBlockDescriptionPrefix();
         return factory.apply(properties);
     }
 
