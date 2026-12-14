@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 180,
         "y": -90
       },
@@ -13,7 +13,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 90,
         "y": -90
       },
@@ -24,7 +24,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse",
+        "model": "powergrid:block/fuse_holder/fuse_v",
         "x": -90
       },
       "when": {
@@ -34,7 +34,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_blown",
+        "model": "powergrid:block/fuse_holder/fuse_blown_v",
         "x": -90
       },
       "when": {
@@ -44,7 +44,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 180
       },
       "when": {
@@ -54,7 +54,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 90
       },
       "when": {
@@ -64,7 +64,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse",
+        "model": "powergrid:block/fuse_holder/fuse_v",
         "x": 90,
         "y": -90
       },
@@ -75,7 +75,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_blown",
+        "model": "powergrid:block/fuse_holder/fuse_blown_v",
         "x": 90,
         "y": -90
       },
@@ -86,7 +86,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 180,
         "y": 90
       },
@@ -97,7 +97,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 90,
         "y": 90
       },
@@ -108,7 +108,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse",
+        "model": "powergrid:block/fuse_holder/fuse_v",
         "x": 90
       },
       "when": {
@@ -118,7 +118,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_blown",
+        "model": "powergrid:block/fuse_holder/fuse_blown_v",
         "x": 90
       },
       "when": {
@@ -128,7 +128,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 180,
         "y": 180
       },
@@ -139,7 +139,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder_h",
+        "model": "powergrid:block/fuse_holder/fuse_holder_h",
         "x": 90,
         "y": 180
       },
@@ -150,7 +150,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse",
+        "model": "powergrid:block/fuse_holder/fuse_v",
         "x": 90,
         "y": 90
       },
@@ -161,7 +161,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_blown",
+        "model": "powergrid:block/fuse_holder/fuse_blown_v",
         "x": 90,
         "y": 90
       },
@@ -172,7 +172,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder",
+        "model": "powergrid:block/fuse_holder/fuse_holder_v",
         "x": 180
       },
       "when": {
@@ -182,7 +182,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder",
+        "model": "powergrid:block/fuse_holder/fuse_holder_v",
         "x": 180,
         "y": 90
       },
@@ -193,7 +193,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse",
+        "model": "powergrid:block/fuse_holder/fuse_v",
         "x": 180
       },
       "when": {
@@ -203,7 +203,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_blown",
+        "model": "powergrid:block/fuse_holder/fuse_blown_v",
         "x": 180
       },
       "when": {
@@ -213,7 +213,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder"
+        "model": "powergrid:block/fuse_holder/fuse_holder_v"
       },
       "when": {
         "axis_along_first": "true",
@@ -222,7 +222,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_holder",
+        "model": "powergrid:block/fuse_holder/fuse_holder_v",
         "y": 90
       },
       "when": {
@@ -232,7 +232,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse"
+        "model": "powergrid:block/fuse_holder/fuse_v"
       },
       "when": {
         "facing": "down",
@@ -241,7 +241,7 @@
     },
     {
       "apply": {
-        "model": "powergrid:block/fuse_blown"
+        "model": "powergrid:block/fuse_holder/fuse_blown_v"
       },
       "when": {
         "facing": "down",
