@@ -1,8 +1,14 @@
 package org.patryk3211.powergrid.electricity.transformer;
 
-import com.simibubi.create.api.contraption.train.PortalTrackProvider;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.contraption.train.PortalTrackProvider;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceArrayMap;
-import net.createmod.catnip.math.BlockFace;
+import com.zurrtum.create.catnip.math.BlockFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -74,38 +80,38 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(id == null || clientPacket)
             return;
-        tag.putUUID("Link", id);
+        tag.putIntArray("Link", net.minecraft.core.UUIDUtil.uuidToIntArray(id));
         tag.putBoolean("Secondary", secondary);
 
         var avgData = new ListTag();
         for(int i = 0; i < AVG_SAMPLE_COUNT; ++i) {
             avgData.add(DoubleTag.valueOf(wire.samples[i]));
         }
-        tag.put("TrAvgDat", avgData);
+        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "TrAvgDat", avgData);
         tag.putInt("AvgHead", wire.avgHead);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(!tag.contains("Link") || clientPacket)
             return;
-        id = tag.getUUID("Link");
-        secondary = tag.getBoolean("Secondary");
+        id = tag.getIntArray("Link").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null);
+        secondary = tag.getBooleanOr("Secondary", false);
         if(id != null) {
             var entry = TRANSFORMERS.computeIfAbsent(id, $ -> new TransformerEntry());
             entry.setWire(secondary, wire);
         }
-        var avgData = tag.getList("TrAvgDat", CompoundTag.TAG_DOUBLE);
+        var avgData = tag.childrenListOrEmpty("TrAvgDat", CompoundTag.TAG_DOUBLE);
         if(avgData.size() == AVG_SAMPLE_COUNT) {
             for(int i = 0; i < AVG_SAMPLE_COUNT; ++i) {
-                wire.samples[i] = avgData.getDouble(i * 2);
+                wire.samples[i] = avgData.getDoubleOr(i * 2, 0);
             }
-            wire.avgHead = tag.getInt("AvgHead");
+            wire.avgHead = tag.getIntOr("AvgHead", 0);
         }
     }
 

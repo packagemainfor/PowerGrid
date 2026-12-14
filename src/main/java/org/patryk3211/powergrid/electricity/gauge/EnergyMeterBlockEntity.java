@@ -1,6 +1,10 @@
 package org.patryk3211.powergrid.electricity.gauge;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -37,7 +41,7 @@ public class EnergyMeterBlockEntity extends ElectricBlockEntity implements MenuP
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         registerAwardables(behaviours, ModdedAdvancements.ENERGY_METER_ROLLOVER);
     }
@@ -104,16 +108,16 @@ public class EnergyMeterBlockEntity extends ElectricBlockEntity implements MenuP
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        lastEnergy = energy = tag.getDouble("Energy");
-        measurementPrecision = tag.getBoolean("Wh");
-        lastRedstoneEnergy = tag.getInt("Redstone");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        lastEnergy = energy = tag.getDoubleOr("Energy", 0);
+        measurementPrecision = tag.getBooleanOr("Wh", false);
+        lastRedstoneEnergy = tag.getIntOr("Redstone", 0);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("Energy", energy);
         tag.putBoolean("Wh", measurementPrecision);
         tag.putInt("Redstone", lastRedstoneEnergy);

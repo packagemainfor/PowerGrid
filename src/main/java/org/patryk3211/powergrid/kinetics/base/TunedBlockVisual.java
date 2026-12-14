@@ -15,11 +15,11 @@
  */
 package org.patryk3211.powergrid.kinetics.base;
 
-import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
-import dev.engine_room.flywheel.api.model.Model;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
-import dev.engine_room.flywheel.lib.model.Models;
+import com.zurrtum.create.client.AllPartialModels;
+import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
+import com.zurrtum.create.client.flywheel.api.model.Model;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.lib.model.Models;
 import net.minecraft.core.Direction;
 
 public class TunedBlockVisual<T extends TunedBlockEntity> extends SingleAxisRotatingVisual<T> {

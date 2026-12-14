@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Contract;
@@ -32,11 +32,11 @@ public class WireRegistry {
         if(item == null)
             return null;
         return level.registryAccess()
-                .registryOrThrow(KEY)
+                .lookupOrThrow(KEY)
                 .get(getId(item));
     }
 
-    public static ResourceLocation getId(@NotNull Item item) {
+    public static Identifier getId(@NotNull Item item) {
         return BuiltInRegistries.ITEM.getKey(item);
     }
 }

@@ -1,8 +1,8 @@
 package org.patryk3211.powergrid.general.ceilingtile.solar;
 
-import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -60,7 +60,7 @@ public class CeilingTileSolarBlock extends ElectricBlock implements IBE<CeilingT
             if(controller.isEmpty())
                 return InteractionResult.FAIL;
             CeilingTileSolarBlockEntity.splitMultiblock(controller.get(), pos.get(maxDir.getAxis()), maxDir);
-            if(level.isClientSide)
+            if(level.isClientSide())
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
         } else {
             var controller1 = thisSolarBE.getController();
@@ -68,7 +68,7 @@ public class CeilingTileSolarBlock extends ElectricBlock implements IBE<CeilingT
             if(controller1.isEmpty() || controller2.isEmpty())
                 return InteractionResult.FAIL;
             CeilingTileSolarBlockEntity.mergeMultiblock(controller1.get(), controller2.get());
-            if(level.isClientSide)
+            if(level.isClientSide())
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
         }
         return InteractionResult.SUCCESS;

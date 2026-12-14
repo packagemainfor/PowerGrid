@@ -15,7 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
-import net.createmod.ponder.api.level.PonderLevel;
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -26,7 +30,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -111,7 +115,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
         float temperature = entityData.get(TEMPERATURE);
         overheated = entityData.get(OVERHEAT_TICKS) >= ThermalBehaviour.OVERHEAT_TICKS;
-        if(level().isClientSide && !(level() instanceof PonderLevel))
+        if(level().isClientSide() && !(level() instanceof PonderLevel))
             return;
 
         float energy = 0;
@@ -180,7 +184,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         if(isOverheated()) {
             // Remove to prevent power transfer in the 5 particle ticks.
             dropWire();
-            if(!world.isClientSide) {
+            if(!world.isClientSide()) {
                 if(despawnTime == 0) {
                     ModdedSoundEvents.WIRE_BURNED.playFrom(this);
                 }
@@ -304,7 +308,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
 
     @Override
     public void onEntityDataPacket(CompoundTag data) {
-        int version = data.getInt("Version");
+        int version = data.getIntOr("Version", 0);
         if(version < dataVersion) {
             // Discard outdated packet.
             return;
@@ -313,35 +317,35 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         dataVersion = version + 1;
     }
 
-    @Override
+    
     protected void readAdditionalSaveData(CompoundTag nbt) {
         if(nbt.contains("Item")) {
-            var itemTag = nbt.getCompound("Item");
-            var readItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemTag.getString("Id")));
+            var itemTag = nbt.getCompoundOrEmpty("Item");
+            var readItem = BuiltInRegistries.ITEM.get(Identifier.parse(itemTag.getStringOr("Id", "")));
             if(!IWire.isWire(level(), readItem))
                 throw new IllegalStateException("WireEntity item must be a WireItem");
-            setItem(readItem, itemTag.getInt("Count"));
+            setItem(readItem, itemTag.getIntOr("Count", 0));
             if(wireEntry.colorable())
-                color = nbt.getInt("Color");
+                color = nbt.getIntOr("Color", 0);
         } else {
             throw new IllegalStateException("WireEntity must have an item");
         }
 
         BlockPos lastPos = null;
         if(nbt.contains("LastKnownPos")) {
-            lastPos = NbtUtils.readBlockPos(nbt, "LastKnownPos").orElse(null);
+            lastPos = NbtCompat.readBlockPos(nbt, "LastKnownPos").orElse(null);
         }
 
         IWireEndpoint endpoint1 = null, endpoint2 = null;
         if(nbt.contains("Endpoint1")) {
-            endpoint1 = WireEndpointType.deserialize(nbt.getCompound("Endpoint1"));
+            endpoint1 = WireEndpointType.deserialize(nbt.getCompoundOrEmpty("Endpoint1"));
         }
 
         if(nbt.contains("Endpoint2")) {
-            endpoint2 = WireEndpointType.deserialize(nbt.getCompound("Endpoint2"));
+            endpoint2 = WireEndpointType.deserialize(nbt.getCompoundOrEmpty("Endpoint2"));
         }
 
-        if(!level().isClientSide) {
+        if(!level().isClientSide()) {
             var currentPos = blockPosition();
             if (lastPos != null && !lastPos.equals(currentPos)) {
                 var diff = currentPos.subtract(lastPos);
@@ -355,7 +359,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         setEndpoint1(endpoint1);
         setEndpoint2(endpoint2);
 
-        entityData.set(TEMPERATURE, nbt.getFloat("Temperature"));
+        entityData.set(TEMPERATURE, nbt.getFloatOr("Temperature", 0f));
     }
 
     public void setColor(int color) {
@@ -398,7 +402,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         return testPoint.equals(endpoint1) || testPoint.equals(endpoint2);
     }
 
-    @Override
+    
     protected void addAdditionalSaveData(CompoundTag nbt) {
         if(endpoint1 != null)
             nbt.put("Endpoint1", endpoint1.serialize());
@@ -413,7 +417,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         if(wireEntry.colorable())
             nbt.putInt("Color", color);
 
-        nbt.put("LastKnownPos", NbtUtils.writeBlockPos(blockPosition()));
+        nbt.put("LastKnownPos", NbtCompat.writeBlockPos(blockPosition()));
 
         nbt.putFloat("Temperature", entityData.get(TEMPERATURE));
     }
@@ -444,12 +448,12 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     }
 
     @Override
-    public void kill() {
+    public void kill(net.minecraft.server.level.ServerLevel serverLevel) {
         for(int i = itemCount; i > 0; i -= 64) {
-            spawnAtLocation(new ItemStack(item, Math.min(i, 64)));
+            spawnAtLocation(serverLevel, new ItemStack(item, Math.min(i, 64)));
         }
         itemCount = 0;
-        super.kill();
+        super.kill(serverLevel);
     }
 
     private void cut(Player player, boolean correctTool) {
@@ -468,10 +472,10 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
             var source = ModdedDamageTypes.LIVE_WIRE_CUTTING.simpleDamageSource(level());
             player.hurt(source, damage);
         }
-        kill();
+        kill((net.minecraft.server.level.ServerLevel) level());
     }
 
-    @Override
+    
     public InteractionResult interact(Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if(stack.is(ModdedTags.Item.WIRE_CUTTERS.tag)) {
@@ -484,8 +488,8 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
             return multimeter.useOnWire(player, stack, hand, this);
         } else if(stack.getItem() instanceof DyeItem dye) {
             if(wireEntry.colorable()) {
-                setColor(dye.getDyeColor());
-                if(!level().isClientSide) {
+                setColor(ColorCompat.getDyeColor(dye));
+                if(!level().isClientSide()) {
                     sendExtraData();
                 }
                 return InteractionResult.SUCCESS;
@@ -523,10 +527,6 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     public void setSharedFlagOnFire(boolean onFire) {
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return super.hurt(source, amount);
-    }
 
     @Override
     public PushReaction getPistonPushReaction() {

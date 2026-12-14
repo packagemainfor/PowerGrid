@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.basinheater;
 
-import com.simibubi.create.api.boiler.BoilerHeater;
-import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.zurrtum.create.api.boiler.BoilerHeater;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;

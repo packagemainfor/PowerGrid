@@ -15,13 +15,17 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.clutch;
 
-import com.simibubi.create.api.stress.BlockStressValues;
-import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
-import com.simibubi.create.foundation.gui.AllIcons;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.stress.BlockStressValues;
+import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -42,7 +46,7 @@ import static org.patryk3211.powergrid.PowerGrid.maxRPM;
 public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity implements RotorBehaviour.IForceSource {
     protected RotorBehaviour rotorBehaviour;
 
-    private ScrollOptionBehaviour<ClutchMode> mode;
+    private int mode;
 
     private int currentRedstonePower;
 
@@ -62,7 +66,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
         if(hasNetwork()) {
             var network = getOrCreateNetwork();
             network.remove(this);
-            if(mode.get() == ClutchMode.GENERATOR)
+            if(ClutchMode.values()[mode] == ClutchMode.GENERATOR)
                 generatedSpeed = 0;
             network.add(this);
             updateGeneratedRotation();
@@ -70,17 +74,12 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         rotorBehaviour = new RotorBehaviour(this, ((IRotorAssemblyPart) getBlockState().getBlock()).getInertia(), 0);
         rotorBehaviour.forceSource(this);
         rotorBehaviour.setChangeCallback(this::assemblyChanged);
         behaviours.add(rotorBehaviour);
-
-        mode = new ScrollOptionBehaviour<>(ClutchMode.class, Lang.translateDirect("gui.clutch_mode"), this, new Box());
-        mode.setValue(0);
-        mode.withCallback(i -> changeMode());
-        behaviours.add(mode);
     }
 
     private void assemblyChanged() {
@@ -93,7 +92,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
 
     @Override
     public float sourceForce(float velocity) {
-        if(mode.get() == ClutchMode.MOTOR)
+        if(ClutchMode.values()[mode] == ClutchMode.MOTOR)
             return 0;
         if(getTheoreticalSpeed() == 0 || isOverStressed())
             return 0;
@@ -125,7 +124,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
     @Override
     public void lazyTick() {
         super.lazyTick();
-        if(mode.get() == ClutchMode.MOTOR && !level.isClientSide) {
+        if(ClutchMode.values()[mode] == ClutchMode.MOTOR && !level.isClientSide()) {
             var newSpeed = (int) rotorBehaviour.getAngularVelocity();
             // Max speed constraints.
             if(newSpeed > maxRPM())
@@ -161,7 +160,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
 
     public float getLoad() {
         float load;
-        if(mode.get() == ClutchMode.MOTOR) {
+        if(ClutchMode.values()[mode] == ClutchMode.MOTOR) {
             load = this.motorLoad;
         } else {
             load = this.load;
@@ -173,7 +172,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
     public void tick() {
         super.tick();
         if(recalculateStress) {
-            if(hasNetwork() && !level.isClientSide) {
+            if(hasNetwork() && !level.isClientSide()) {
                 var network = getOrCreateNetwork();
                 network.updateStressFor(this, calculateStressApplied());
                 network.updateCapacityFor(this, calculateAddedStressCapacity());
@@ -181,7 +180,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
             }
             recalculateStress = false;
         }
-        if(mode.get() == ClutchMode.MOTOR) {
+        if(ClutchMode.values()[mode] == ClutchMode.MOTOR) {
             var force = (float) (torqueForStress() * Mth.clamp(motorLoad, 0, 1) * lastCapacityProvided / 30 * Math.PI);
             var maxForce = rotorBehaviour.getAngularVelocity() * rotorBehaviour.getInertia() * 20f;
             if(force > Math.abs(maxForce)) {
@@ -196,27 +195,27 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         compound.putByte("Power", (byte) currentRedstonePower);
         if(generatedSpeed != 0)
             compound.putInt("GeneratedSpeed", generatedSpeed);
-        if(clientPacket && mode.get() == ClutchMode.MOTOR) {
+        if(clientPacket && ClutchMode.values()[mode] == ClutchMode.MOTOR) {
             compound.putFloat("MotorLoad", motorLoad);
         }
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-        currentRedstonePower = compound.getByte("Power");
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
+        currentRedstonePower = compound.getByteOr("Power", (byte) 0);
         if(compound.contains("GeneratedSpeed")) {
-            generatedSpeed = compound.getInt("GeneratedSpeed");
+            generatedSpeed = compound.getIntOr("GeneratedSpeed", 0);
         } else {
             generatedSpeed = 0;
         }
-        if(clientPacket && mode.get() == ClutchMode.MOTOR) {
-            motorLoad = compound.getFloat("MotorLoad");
+        if(clientPacket && ClutchMode.values()[mode] == ClutchMode.MOTOR) {
+            motorLoad = compound.getFloatOr("MotorLoad", 0f);
         }
     }
 
@@ -230,7 +229,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
 
     @Override
     public float calculateStressApplied() {
-        if(mode.get() == ClutchMode.GENERATOR) {
+        if(ClutchMode.values()[mode] == ClutchMode.GENERATOR) {
             float couplingStrength = (15 - currentRedstonePower) / 15f;
             this.lastStressApplied = stressSum() * couplingStrength;
             return lastStressApplied;
@@ -241,7 +240,7 @@ public class GeneratorClutchBlockEntity extends GeneratingKineticBlockEntity imp
 
     @Override
     public float calculateAddedStressCapacity() {
-        if(mode.get() == ClutchMode.MOTOR) {
+        if(ClutchMode.values()[mode] == ClutchMode.MOTOR) {
             float couplingStrength = (15 - currentRedstonePower) / 15f;
             this.lastCapacityProvided = stressSum() * couplingStrength;
             return lastCapacityProvided;

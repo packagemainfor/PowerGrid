@@ -15,37 +15,43 @@
  */
 package org.patryk3211.powergrid.collections;
 
-import com.simibubi.create.foundation.particle.ICustomParticleData;
-import dev.architectury.injectables.annotations.ExpectPlatform;
+import com.mojang.serialization.MapCodec;
 import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.electricity.electromagnet.MagnetizationParticleData;
 import org.patryk3211.powergrid.electricity.particles.SparkParticleData;
 import org.patryk3211.powergrid.electricity.particles.ZapParticleData;
 
-import java.util.function.Supplier;
-
 public class ModdedParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(PowerGrid.MOD_ID, Registries.PARTICLE_TYPE);
 
-    public static final ParticleType<MagnetizationParticleData> MAGNETIZATION = register("magnetization", MagnetizationParticleData::new);
+    public static final ParticleType<MagnetizationParticleData> MAGNETIZATION =
+            register("magnetization", MagnetizationParticleData.MAP_CODEC, MagnetizationParticleData.STREAM_CODEC);
+    public static final ParticleType<SparkParticleData> CUBE_SPARK =
+            register("spark", SparkParticleData.MAP_CODEC, SparkParticleData.STREAM_CODEC);
+    public static final ParticleType<ZapParticleData> ZAP =
+            register("zap", ZapParticleData.MAP_CODEC, ZapParticleData.STREAM_CODEC);
 
-    public static final ParticleType<SparkParticleData> CUBE_SPARK = register("spark", SparkParticleData::new);
-    public static final ParticleType<ZapParticleData> ZAP = register("zap", ZapParticleData::new);
+    private static <T extends ParticleOptions> ParticleType<T> register(String name, MapCodec<T> codec,
+                                                                        StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+        var type = new ParticleType<T>(false) {
+            @Override
+            public MapCodec<T> codec() {
+                return codec;
+            }
 
-    private static <T extends ParticleOptions> ParticleType<T> register(String name, Supplier<? extends ICustomParticleData<T>> typeFactory) {
-        var type = typeFactory.get().createType();
+            @Override
+            public StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec() {
+                return streamCodec;
+            }
+        };
         PARTICLE_TYPES.register(name, () -> type);
-        addEntry(type, typeFactory);
         return type;
-    }
-
-    @ExpectPlatform
-    public static <T extends ParticleOptions> void addEntry(ParticleType<T> type, Supplier<? extends ICustomParticleData<T>> typeFactory) {
-        throw new AssertionError();
     }
 
     @SuppressWarnings("EmptyMethod")

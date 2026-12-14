@@ -15,9 +15,13 @@
  */
 package org.patryk3211.powergrid.electricity.electricswitch;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.catnip.animation.LerpedFloat;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -66,7 +70,7 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour.reducedSync();
     }
@@ -93,9 +97,9 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
     @Override
     public void initialize() {
         super.initialize();
-        if(rod.getValue() == 1)
+        if(rod.value == 1)
             state = 2;
-        if(rod.getValue() == 0)
+        if(rod.value == 0)
             state = 0;
         if(wire == null && isClosed())
             electricBehaviour.rebuildCircuit(false);
@@ -135,7 +139,7 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
             ++sparkTicks;
         else
             sparkTicks = 0;
-        if(!level.isClientSide) {
+        if(!level.isClientSide()) {
             if ((getSwitchState() != isClosed() && !isClosed()) || getResistance() > 5) {
                 // Has disconnected.
                 if (Math.abs(getSpeed()) < extinguishRPM()) {
@@ -150,7 +154,7 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
                     double sparkPotential = sparkPotential();
                     if (voltage > sparkPotential * 1.5f) {
                         sparking = true;
-                    } else if (voltage > sparkPotential && level.random.nextFloat() < (voltage / sparkPotential - 1)) {
+                    } else if (voltage > sparkPotential && level.getRandom().nextFloat() < (voltage / sparkPotential - 1)) {
                         sparking = true;
                     }
                 }
@@ -161,13 +165,13 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
                 electricBehaviour.rebuildCircuit(false);
             float openness = 1 - rod.getValue();
             // 0.5-5 Ohms for the arc resistance
-            wire.setResistance(0.5 + level.random.nextFloat() * 4.5);
+            wire.setResistance(0.5 + level.getRandom().nextFloat() * 4.5);
             wire.setState(true);
-            if(sparkTicks >= 3 && !level.isClientSide) {
+            if(sparkTicks >= 3 && !level.isClientSide()) {
                 if (isClosed() && wire.getResistance() > getResistance()) {
                     // The switch has closed with a better contact than the spark.
                     sparking = false;
-                } else if (level.random.nextFloat() < openness * 0.9 - 0.1) {
+                } else if (level.getRandom().nextFloat() < openness * 0.9 - 0.1) {
                     // Random chance for the arc to go away.
                     sparking = false;
                 } else if(Math.abs(wire.current()) < sparkCurrent()) {
@@ -199,16 +203,16 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
                 electricBehaviour.rebuildCircuit(false);
             }
         }
-        if(sparking && level.isClientSide && Math.abs(wire == null ? 0 : wire.current()) >= sparkCurrent()) {
+        if(sparking && level.isClientSide() && Math.abs(wire == null ? 0 : wire.current()) >= sparkCurrent()) {
             var facing = getBlockState().getValue(HvSwitchBlock.HORIZONTAL_FACING);
             double angle = rod.getValue() * Math.PI * 0.5;
-            var origin = worldPosition.getCenter()
+            var origin = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)
                     .add(facing.getStepX() * Math.sin(angle) * 1.5, Math.cos(angle) * 1.5, facing.getStepZ() * Math.sin(angle) * 1.5)
-                    .offsetRandom(level.random, 0.1f);
-            var end = worldPosition.getCenter()
+                    .offsetRandom(level.getRandom(), 0.1f);
+            var end = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)
                     .relative(facing, 1.2)
                     .subtract(0, 0.125, 0)
-                    .offsetRandom(level.random, 0.1f);
+                    .offsetRandom(level.getRandom(), 0.1f);
             var sublevel = SableCompanion.INSTANCE.getContaining(level, worldPosition);
             level.addAlwaysVisibleParticle(new ZapParticleData(end, true, 2, 10, 0.1f),
                     true, origin.x, origin.y, origin.z, 0, 0, 0);
@@ -225,7 +229,7 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0, 0);
             }
         }
-        if((sparkTicks == 0) == sparking && !level.isClientSide)
+        if((sparkTicks == 0) == sparking && !level.isClientSide())
             notifyUpdate();
     }
 
@@ -234,9 +238,9 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
         assert level != null;
         super.tickAudio();
         var newState = 1;
-        if(rod.getValue() == 1)
+        if(rod.value == 1)
             newState = 2;
-        if(rod.getValue() == 0)
+        if(rod.value == 0)
             newState = 0;
         if(newState != state) {
             state = newState;
@@ -264,23 +268,23 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
-        compound.put("Rod", rod.writeNBT());
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
+        rod.write(compound.child("Rod"));
         compound.putBoolean("Sparking", sparking);
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
-        tag.put("Rod", rod.writeNBT());
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
+        rod.write(tag.child("Rod"));
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
         // Always force the value to be set
-        rod.readNBT(compound.getCompound("Rod"), false);
+        rod.read(compound.childOrEmpty("Rod"), false);
         if(wire == null && isClosed())
             electricBehaviour.rebuildCircuit(false);
         if(wire != null) {
@@ -289,7 +293,7 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
             wire.setState(isClosed());
         }
         boolean wasSparking = sparking;
-        sparking = compound.getBoolean("Sparking");
+        sparking = compound.getBooleanOr("Sparking", false);
         if(clientPacket && !wasSparking && sparking) {
             makeSparkSound();
         }

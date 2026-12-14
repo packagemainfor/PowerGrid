@@ -15,10 +15,12 @@
  */
 package org.patryk3211.powergrid.kinetics.punchcard;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.simibubi.create.AllKeys;
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
-import net.minecraft.client.gui.GuiGraphics;
+import com.zurrtum.create.client.AllKeys;
+import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 
 public class PunchCardBigButton extends AbstractSimiWidget {
@@ -31,17 +33,15 @@ public class PunchCardBigButton extends AbstractSimiWidget {
     }
 
     @Override
-    public void doRender(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void doRender(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if (visible) {
             isHovered = mouseX >= getX() && mouseY >= getY() && mouseX < getX() + width && mouseY < getY() + height;
-
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             if(isHovered && AllKeys.isMouseButtonDown(0)) {
-                graphics.blit(PunchCardScreen.BACKGROUND, getX(), getY(), u, v, 18, 18);
+                GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), u, v, 18, 18);
             } else if(isHovered) {
-                graphics.blit(PunchCardScreen.BACKGROUND, getX(), getY(), u, v + 38, 18, 18);
+                GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), u, v + 38, 18, 18);
             } else {
-                graphics.blit(PunchCardScreen.BACKGROUND, getX(), getY(), u, v + 19, 18, 18);
+                GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), u, v + 19, 18, 18);
             }
         }
     }

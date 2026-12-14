@@ -15,11 +15,15 @@
  */
 package org.patryk3211.powergrid.kinetics.servo;
 
-import com.simibubi.create.api.stress.BlockStressValues;
-import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
-import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity;
-import com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.stress.BlockStressValues;
+import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity;
+import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencerInstructions;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -66,7 +70,7 @@ public class ServoBlockEntity extends GeneratingKineticBlockEntity implements IE
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour = new ElectricBehaviour(this);
         behaviours.add(electricBehaviour);
@@ -85,7 +89,7 @@ public class ServoBlockEntity extends GeneratingKineticBlockEntity implements IE
     @Override
     public void lazyTick() {
         super.lazyTick();
-        if(level.isClientSide)
+        if(level.isClientSide())
             return;
 
         maxSpeed = Math.min(avgSpeed / AVERAGING_TICKS, MAX_SPEED);
@@ -99,7 +103,7 @@ public class ServoBlockEntity extends GeneratingKineticBlockEntity implements IE
 
     @Override
     public void tick() {
-        if(!level.isClientSide || isVirtual()) {
+        if(!level.isClientSide() || isVirtual()) {
             applyPower(coil);
             avgSpeed += (float) calculateSpeed(coil.power(), torque());
             // 5V is 360 degrees clock-wise. Servo has a [-5V, 5V] range
@@ -112,7 +116,7 @@ public class ServoBlockEntity extends GeneratingKineticBlockEntity implements IE
         }
         super.tick();
 
-        if(!level.isClientSide || isVirtual()) {
+        if(!level.isClientSide() || isVirtual()) {
             // Precision of 1 degree (integer angles only)
             int rotation = currentTarget - currentAngle;
             if (Math.abs(rotation) < 1)
@@ -159,10 +163,10 @@ public class ServoBlockEntity extends GeneratingKineticBlockEntity implements IE
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-        generatedSpeed = compound.getFloat("GeneratedSpeed");
-        currentAngle = compound.getInt("Angle");
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
+        generatedSpeed = compound.getFloatOr("GeneratedSpeed", 0f);
+        currentAngle = compound.getIntOr("Angle", 0);
         if(generatedSpeed != 0) {
             coil.setResistance(resistance("on"));
         } else {
@@ -172,8 +176,8 @@ public class ServoBlockEntity extends GeneratingKineticBlockEntity implements IE
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         compound.putFloat("GeneratedSpeed", generatedSpeed);
         compound.putInt("Angle", currentAngle);
     }

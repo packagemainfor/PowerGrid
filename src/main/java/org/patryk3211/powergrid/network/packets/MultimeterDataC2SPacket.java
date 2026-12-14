@@ -48,7 +48,7 @@ public class MultimeterDataC2SPacket implements C2SPacket {
         var stack = player.getMainHandItem();
         if(!(stack.getItem() instanceof MultimeterItem multimeter))
             return;
-        var level = player.serverLevel();
+        var level = player.level();
         var entity = level.getEntity(wire);
         if(entity == null)
             return;
@@ -58,7 +58,7 @@ public class MultimeterDataC2SPacket implements C2SPacket {
         data.putFloat("X", point.x);
         data.putFloat("Y", point.y);
         data.putFloat("Z", point.z);
-        data.putUUID("UUID", entity.getUUID());
+        data.putIntArray("UUID", net.minecraft.core.UUIDUtil.uuidToIntArray(entity.getUUID()));
         MultimeterItem.saveModeData(stack, data);
     }
 }

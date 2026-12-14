@@ -15,18 +15,23 @@
  */
 package org.patryk3211.powergrid.electricity.electricswitch;
 
+import org.patryk3211.powergrid.utility.CompatScrollValueBehaviour;
+
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+
+
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import org.patryk3211.powergrid.utility.Unit;
 
-public class HvBreakerScrollBehaviour extends ScrollValueBehaviour {
+public class HvBreakerScrollBehaviour extends CompatScrollValueBehaviour {
     public HvBreakerScrollBehaviour(Component label, SmartBlockEntity be, ValueBoxTransform slot) {
         super(label, be, slot);
         withFormatter(i -> i == 0 ? "Off" : Integer.toString(i));

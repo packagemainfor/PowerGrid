@@ -15,13 +15,13 @@
  */
 package org.patryk3211.powergrid.utility;
 
-import dev.engine_room.flywheel.api.visual.BlockEntityVisual;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.api.visual.BlockEntityVisual;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * This copied from Fabric Create since it's not available in Forge Create
- * @see com.simibubi.create.infrastructure.fabric.SimpleEntityVisualFactory
+ * @see com.zurrtum.create.infrastructure.fabric.SimpleEntityVisualFactory
  */
 @FunctionalInterface
 public interface SimpleBlockEntityVisualFactory<T extends BlockEntity> {

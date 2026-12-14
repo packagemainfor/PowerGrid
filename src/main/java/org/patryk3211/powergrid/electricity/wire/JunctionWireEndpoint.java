@@ -92,11 +92,11 @@ public class JunctionWireEndpoint implements IWireEndpoint {
     @Override
     public void read(CompoundTag nbt) {
         pos = new Vec3(
-                nbt.getFloat("X"),
-                nbt.getFloat("Y"),
-                nbt.getFloat("Z")
+                nbt.getFloatOr("X", 0f),
+                nbt.getFloatOr("Y", 0f),
+                nbt.getFloatOr("Z", 0f)
         );
-        id = nbt.getUUID("Id");
+        id = nbt.getIntArray("Id").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null);
     }
 
     @Override
@@ -104,7 +104,7 @@ public class JunctionWireEndpoint implements IWireEndpoint {
         nbt.putFloat("X", (float) pos.x);
         nbt.putFloat("Y", (float) pos.y);
         nbt.putFloat("Z", (float) pos.z);
-        nbt.putUUID("Id", id);
+        nbt.putIntArray("Id", net.minecraft.core.UUIDUtil.uuidToIntArray(id));
     }
 
     @Override
@@ -145,7 +145,7 @@ public class JunctionWireEndpoint implements IWireEndpoint {
             return;
         entry.holders.remove(entity);
         if(entry.holders.size() == 2) {
-            if(entity.level().isClientSide)
+            if(entity.level().isClientSide())
                 return;
             // Two holders remaining, we can merge them.
             entry.lock();

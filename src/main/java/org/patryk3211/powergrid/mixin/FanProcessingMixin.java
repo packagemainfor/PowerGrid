@@ -16,10 +16,10 @@
 package org.patryk3211.powergrid.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
-import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
-import com.simibubi.create.content.kinetics.fan.processing.FanProcessing;
-import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+import com.zurrtum.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
+import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.zurrtum.create.content.kinetics.fan.processing.FanProcessing;
+import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
@@ -42,7 +42,7 @@ public class FanProcessingMixin {
     )
     private static void powerGrid$modifyProcessingTimeEntity(ItemEntity entity, FanProcessingType type, CallbackInfoReturnable<Integer> cir, @Local(ordinal = 2) CompoundTag processing) {
         if(type instanceof IProcessingTypeModifier modifier) {
-            int time = processing.getInt("Time");
+            int time = processing.getIntOr("Time", 0);
             time = modifier.modifyTime(time);
             processing.putInt("Time", time);
         }

@@ -15,19 +15,24 @@
  */
 package org.patryk3211.powergrid.kinetics.motor;
 
+import org.patryk3211.powergrid.utility.CompatScrollValueBehaviour;
+
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+
+
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import com.simibubi.create.foundation.utility.CreateLang;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class SpeedScrollValueBehaviour extends ScrollValueBehaviour {
+public class SpeedScrollValueBehaviour extends CompatScrollValueBehaviour {
     public SpeedScrollValueBehaviour(Component label, SmartBlockEntity be, ValueBoxTransform slot) {
         super(label, be, slot);
         withFormatter(String::valueOf);
@@ -57,7 +62,7 @@ public class SpeedScrollValueBehaviour extends ScrollValueBehaviour {
         return CreateLang.number(Math.max(1, settings.value())).component();
     }
 
-    @Override
+    
     public String getClipboardKey() {
         return "Speed";
     }

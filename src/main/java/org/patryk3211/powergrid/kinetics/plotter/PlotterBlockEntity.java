@@ -15,13 +15,17 @@
  */
 package org.patryk3211.powergrid.kinetics.plotter;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.outliner.Outliner;
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
+import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,7 +77,7 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         gaugeValue = new GaugeValueBehaviour(Component.translatable("powergrid.devices.gauge.voltage"),
                 Unit.VOLTAGE.get().component(), MAX_VALUES, this, new BoxTransform());
@@ -132,32 +136,32 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-        var samples = compound.getList("Samples", Tag.TAG_FLOAT);
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
+        var samples = compound.getListOrEmpty("Samples");
         sampleBuffer = new float[samples.size()];
         for(int i = 0; i < sampleBuffer.length; ++i) {
-            sampleBuffer[i] = samples.getFloat(i);
+            sampleBuffer[i] = samples.getFloatOr(i, 0f);
         }
-        head = compound.getInt("Head");
+        head = compound.getIntOr("Head", 0);
         maxValue = MAX_VALUES[gaugeValue.getValue()];
-        color = DyeColor.values()[compound.getInt("Color")];
+        color = DyeColor.values()[compound.getIntOr("Color", 0)];
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         tag.putInt("Color", color.ordinal());
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         var samples = new ListTag();
         for(int i = 0; i < sampleBuffer.length; ++i) {
             samples.add(FloatTag.valueOf(sampleBuffer[i]));
         }
-        compound.put("Samples", samples);
+        compound.store("Samples", net.minecraft.nbt.CompoundTag.CODEC, samples);
         compound.putInt("Head", head);
         compound.putInt("Color", color.ordinal());
     }
@@ -197,7 +201,7 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
     private static final Object TIME_SLOT = new Object();
     private static final Object ZERO_SLOT = new Object();
 
-    @Override
+    
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         return EnvExecutor.getInEnv(Env.CLIENT, () -> () -> {

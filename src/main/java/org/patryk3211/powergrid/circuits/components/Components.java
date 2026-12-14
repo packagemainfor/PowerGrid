@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import com.simibubi.create.AllItems;
+import com.zurrtum.create.AllItems;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 import net.minecraft.world.item.Items;
 import org.patryk3211.powergrid.collections.ModdedBlocks;

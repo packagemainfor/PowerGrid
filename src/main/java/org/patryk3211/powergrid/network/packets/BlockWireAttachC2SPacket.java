@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.network.packets;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -50,7 +50,7 @@ public class BlockWireAttachC2SPacket implements C2SPacket {
 
     @Override
     public void handle(ServerPlayer player) {
-        var entity = player.serverLevel().getEntity(entityId);
+        var entity = player.level().getEntity(entityId);
         if(!(entity instanceof BlockWireEntity wire)) {
             PowerGrid.LOGGER.error("Received block wire attach packet with invalid entity");
             return;

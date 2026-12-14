@@ -15,8 +15,12 @@
  */
 package org.patryk3211.powergrid.kinetics.base;
 
-import com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions;
-import net.createmod.catnip.animation.LerpedFloat;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencerInstructions;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -80,23 +84,23 @@ public abstract class TunedBlockEntity extends ElectricKineticBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         if(clientPacket)
             arm.forceNextSync();
-        compound.put("Arm", arm.writeNBT());
+        arm.write(compound.child("Arm"));
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
-        tag.put("Arm", arm.writeNBT());
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
+        arm.write(tag.child("Arm"));
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-        arm.readNBT(compound.getCompound("Arm"), clientPacket);
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
+        arm.read(compound.childOrEmpty("Arm"), clientPacket);
         refreshParameters();
     }
 }

@@ -14,9 +14,13 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.collections;
+import org.patryk3211.powergrid.utility.Lang;
+import org.patryk3211.powergrid.config.CServer;
+import org.patryk3211.powergrid.collections.ModdedConfigs;
+import net.minecraft.commands.CommandSourceStack;
 
 import dev.architectury.injectables.annotations.ExpectPlatform;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import org.patryk3211.powergrid.PowerGrid;
@@ -45,7 +49,7 @@ public class ModdedTags {
         }
 
         Item(String namespace, String name) {
-            tag = itemTag(ResourceLocation.fromNamespaceAndPath(namespace, name));
+            tag = itemTag(Identifier.fromNamespaceAndPath(namespace, name));
         }
     }
 
@@ -79,7 +83,7 @@ public class ModdedTags {
         }
 
         Block(String namespace, String name) {
-            tag = blockTag(ResourceLocation.fromNamespaceAndPath(namespace, name));
+            tag = blockTag(Identifier.fromNamespaceAndPath(namespace, name));
         }
     }
 
@@ -93,31 +97,31 @@ public class ModdedTags {
         }
 
         Entity(String namespace, String name) {
-            tag = entityTag(ResourceLocation.fromNamespaceAndPath(namespace, name));
+            tag = entityTag(Identifier.fromNamespaceAndPath(namespace, name));
         }
     }
 
     @ExpectPlatform
-    public static TagKey<net.minecraft.world.level.block.Block> blockTag(ResourceLocation id) {
+    public static TagKey<net.minecraft.world.level.block.Block> blockTag(Identifier id) {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static TagKey<net.minecraft.world.item.Item> itemTag(ResourceLocation id) {
+    public static TagKey<net.minecraft.world.item.Item> itemTag(Identifier id) {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static TagKey<EntityType<?>> entityTag(ResourceLocation id) {
+    public static TagKey<EntityType<?>> entityTag(Identifier id) {
         throw new AssertionError();
     }
 
     public static TagKey<net.minecraft.world.item.Item> forgeItemTag(String path) {
-        return itemTag(ResourceLocation.fromNamespaceAndPath(FORGE_NAMESPACE, path));
+        return itemTag(Identifier.fromNamespaceAndPath(FORGE_NAMESPACE, path));
     }
 
     public static TagKey<net.minecraft.world.level.block.Block> forgeBlockTag(String path) {
-        return blockTag(ResourceLocation.fromNamespaceAndPath(FORGE_NAMESPACE, path));
+        return blockTag(Identifier.fromNamespaceAndPath(FORGE_NAMESPACE, path));
     }
 
     public static TagKey<net.minecraft.world.item.Item> plates(String ingot) {

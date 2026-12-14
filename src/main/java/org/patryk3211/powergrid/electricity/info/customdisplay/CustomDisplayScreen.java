@@ -15,15 +15,15 @@
  */
 package org.patryk3211.powergrid.electricity.info.customdisplay;
 
-import com.simibubi.create.foundation.gui.AllGuiTextures;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.minecraft.client.gui.GuiGraphics;
+import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.gui.menu.AbstractSimiContainerScreen;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -39,7 +39,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDisplayMenu> {
-    protected static final ResourceLocation TEXTURE = PowerGrid.texture("gui/custom_display");
+    protected static final Identifier TEXTURE = PowerGrid.texture("gui/custom_display");
     private static final int WIDTH = 180, HEIGHT = 107;
 
     private static final Component TOOLTIP_EXPR = Lang.translateDirect("gui.custom_display.expr");
@@ -110,7 +110,7 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
 
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        var result = super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        var result = super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
         if(getFocused() == equationField)
             return true;
         if(getFocused() == unitSelector)
@@ -119,7 +119,7 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
     }
 
     @Override
-    protected void renderForeground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderForeground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.renderForeground(graphics, mouseX, mouseY, partialTicks);
         if(unitSelector != null && unitSelector.isMouseOver(mouseX, mouseY)) {
             List<Component> tooltip = unitSelector.getToolTip();
@@ -130,11 +130,11 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
     }
 
     @Override
-    protected void renderBg(GuiGraphics context, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor context, float partialTick, int mouseX, int mouseY) {
         int bgX = getLeftOfCentered(WIDTH);
         context.blit(TEXTURE, bgX, topPos, 0, 0, WIDTH, HEIGHT);
 
-        context.drawCenteredString(font, Lang.translateDirect("gui.custom_display.title"), bgX + WIDTH / 2, topPos + 3, -1);
+        context.centeredText(font, Lang.translateDirect("gui.custom_display.title"), bgX + WIDTH / 2, topPos + 3, -1);
 
         if(menu.enablePrefixes) {
             AllGuiTextures.INDICATOR_GREEN.render(context, bgX + 139, topPos + 66);
@@ -143,7 +143,7 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
         var pose = context.pose();
         pose.pushPose();
         pose.scale(2, 2, 1);
-        context.renderItem(stack, (bgX + 180) / 2, (topPos + 77) / 2);
+        context.item(stack, (bgX + 180) / 2, (topPos + 77) / 2);
         pose.popPose();
     }
 

@@ -83,7 +83,7 @@ public class BlockWireCutC2SPacket implements C2SPacket {
 
     @Override
     public void handle(ServerPlayer player) {
-        var entity = player.serverLevel().getEntity(entityId);
+        var entity = player.level().getEntity(entityId);
         if(!(entity instanceof BlockWireEntity wire)) {
             PowerGrid.LOGGER.error("Received block wire cut packet with invalid entity");
             return;

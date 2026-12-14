@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.light.bulb;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 
 public interface ILightBulb {
     int LIGHT_LEVEL_LOW_POWER = 10;

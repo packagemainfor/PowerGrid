@@ -38,7 +38,7 @@ public class StringLightCordItem extends CordItem {
         Power.rated(3, player, tooltip);
     }
 
-    @Override
+    
     public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
         super.appendHoverText(stack, tooltipContext, tooltipComponents, isAdvanced);
         var pattern = stack.get(ModdedDataComponents.LIGHT_PATTERN.get());

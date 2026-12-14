@@ -158,7 +158,7 @@ public class FactoryLightBlockEntity extends AbstractLightFixtureBlockEntity imp
     @Override
     protected void lightBulbChanged() {
         super.lightBulbChanged();
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             if(bulbState == null) {
                 level.setBlock(worldPosition, getBlockState().setValue(FactoryLightBlock.POWER, 0), UPDATE_ALL_IMMEDIATE);
             } else {

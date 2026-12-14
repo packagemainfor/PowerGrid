@@ -23,26 +23,12 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    modImplementation("com.simibubi.create:create-fabric:${project.create_fabric_version}-mc${project.minecraft_version}")
-    modCompileOnly("dev.engine-room.flywheel:flywheel-fabric-api-${minecraft_version}:${flywheel_fabric_version}")
-    modImplementation("net.createmod.ponder:Ponder-Fabric-${minecraft_version}:${ponder_forge_version}")
+    modImplementation "maven.modrinth:create-fly:${project.create_fly_version}"
 
     modApi "dev.architectury:architectury-fabric:${project.architectury_api_version}"
 
     // Just Enough Items
     modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
-
-    // Roughly Enough Items - Fabric
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}"
-
-    // TechReborn Forge Energy API
-    include modApi("teamreborn:energy:${project.energy_api_version}")
-
-    // Development QOL
-//    modLocalRuntime("com.terraformersmc:modmenu:${project.modmenu_version}")
-    modLocalRuntime("dev.engine-room.flywheel:flywheel-fabric-${minecraft_version}:${flywheel_fabric_version}")
-    modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
-//    modLocalRuntime("me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}")
 
     shadowCommon(project(path: rootProject.path, configuration: "transformProductionFabric")) { transitive false }
 }
@@ -55,7 +41,6 @@ loom {
             vmArg("-Dfabric-api.datagen")
             vmArg("-Dfabric-api.datagen.output-dir=${file("src/main/generated")}")
             vmArg("-Dfabric-api.datagen.modid=powergrid")
-            vmArg("-Dporting_lib.datagen.existing_resources=${file("../src/main/resources")}")
             vmArg("-Dpowergrid.platform=fabric")
         }
 

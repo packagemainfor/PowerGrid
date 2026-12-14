@@ -18,7 +18,6 @@ package org.patryk3211.powergrid.electricity.battery;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
@@ -48,7 +47,6 @@ import org.patryk3211.powergrid.utility.Unit;
 
 import java.util.List;
 
-@MethodsReturnNonnullByDefault
 public class BatteryBlock extends AbstractBatteryBlock<MultiBlockBatteryEntity> implements IAcceptConnector, IHaveElectricProperties, IRedstoneConverterBehaviour {
     protected BatterySpec spec;
 
@@ -134,7 +132,7 @@ public class BatteryBlock extends AbstractBatteryBlock<MultiBlockBatteryEntity> 
         return true;
     }
 
-    @Override
+    
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         var be = getBlockEntity(level, pos);
         if(be == null)
@@ -170,10 +168,10 @@ public class BatteryBlock extends AbstractBatteryBlock<MultiBlockBatteryEntity> 
         Power.max(stack, player, tooltip);
         float charge;
         float maxCharge = getSpec().getMaxCharge();
-        if(!stack.has(DataComponents.CUSTOM_DATA) || !stack.get(DataComponents.CUSTOM_DATA).contains("Energy")) {
+        if(!stack.has(DataComponents.CUSTOM_DATA) || !stack.get(DataComponents.CUSTOM_DATA).copyTag().contains("Energy")) {
             charge = getSpec().getInitialCharge() / maxCharge;
         } else {
-            charge = (float) (stack.get(DataComponents.CUSTOM_DATA).copyTag().getDouble("Energy") / maxCharge);
+            charge = (float) (stack.get(DataComponents.CUSTOM_DATA).copyTag().getDoubleOr("Energy", 0) / maxCharge);
         }
         Lang.translate("tooltip.charge.current")
                 .style(ChatFormatting.GRAY).addTo(tooltip);

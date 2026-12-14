@@ -15,13 +15,13 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.winding;
 
-import com.simibubi.create.AllBlocks;
+import com.zurrtum.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -47,11 +47,11 @@ public class WindingItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         var stack = user.getItemInHand(hand);
         if(user.isShiftKeyDown()) {
             stack.remove(ModdedDataComponents.WINDING_CONNECTION.get());
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
         return super.use(world, user, hand);
     }
@@ -74,7 +74,7 @@ public class WindingItem extends Item {
             var newPos = pos.relative(side);
             if(!world.getBlockState(newPos).canBeReplaced())
                 return InteractionResult.FAIL;
-            if(!world.isClientSide) {
+            if(!world.isClientSide()) {
                 stack.shrink(1);
                 world.setBlockAndUpdate(pos, hitState.setValue(PART, 1));
                 world.setBlockAndUpdate(newPos, hitState);
@@ -83,7 +83,7 @@ public class WindingItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        if(!hitState.is(AllBlocks.SHAFT.get()))
+        if(!hitState.is(AllBlocks.SHAFT))
             return InteractionResult.FAIL;
         
         if(stack.has(ModdedDataComponents.WINDING_CONNECTION.get())) {
@@ -93,7 +93,7 @@ public class WindingItem extends Item {
                 return InteractionResult.FAIL;
 
             var firstState = world.getBlockState(firstPos);
-            if(!firstState.is(AllBlocks.SHAFT.get())) {
+            if(!firstState.is(AllBlocks.SHAFT)) {
                 stack.remove(ModdedDataComponents.WINDING_CONNECTION.get());
                 return InteractionResult.FAIL;
             }
@@ -132,7 +132,7 @@ public class WindingItem extends Item {
                     }
                 }
             }
-            if(world.isClientSide)
+            if(world.isClientSide())
                 return InteractionResult.SUCCESS;
 
             // Place the winding
@@ -152,7 +152,7 @@ public class WindingItem extends Item {
             PlayerUtilities.removeItems(context.getPlayer(), stack, length + 1);
             world.playSound(null, pos, baseState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1, 1);
         } else {
-            if(world.isClientSide)
+            if(world.isClientSide())
                 return InteractionResult.SUCCESS;
             stack.set(ModdedDataComponents.WINDING_CONNECTION.get(), pos);
         }

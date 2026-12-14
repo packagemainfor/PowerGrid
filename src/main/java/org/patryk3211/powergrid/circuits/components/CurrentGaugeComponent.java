@@ -72,7 +72,7 @@ public class CurrentGaugeComponent extends GaugeComponent {
 
     @Override
     public String getUnit(PlacedComponent placed) {
-        return placed.getString(UNIT);
+        return placed.getStringOr(UNIT, "");
     }
 
     @Override

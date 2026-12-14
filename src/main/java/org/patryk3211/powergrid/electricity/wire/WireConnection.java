@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
+import org.patryk3211.powergrid.utility.NbtCompat;
+
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -43,7 +45,7 @@ public class WireConnection {
         var tag = new CompoundTag();
         var trTag = new CompoundTag();
         trTag.putInt("Turns", nTurns);
-        trTag.put("Initiator", NbtUtils.writeBlockPos(pos));
+        trTag.put("Initiator", NbtCompat.writeBlockPos(pos));
         trTag.putInt("Terminal", blockEndpoint.getTerminal());
         tag.put("Transformer", trTag);
         return new WireConnection(tag);
@@ -55,7 +57,7 @@ public class WireConnection {
 
     @Nullable
     public IWireEndpoint endpoint() {
-        return WireEndpointType.deserialize(tag.getCompound("Connection"));
+        return WireEndpointType.deserialize(tag.getCompoundOrEmpty("Connection"));
     }
 
     public WireConnection withEndpoint(IWireEndpoint endpoint) {
@@ -70,7 +72,7 @@ public class WireConnection {
 
     @Nullable
     public IWireEndpoint half() {
-        return WireEndpointType.deserialize(tag.getCompound("Half"));
+        return WireEndpointType.deserialize(tag.getCompoundOrEmpty("Half"));
     }
 
     public WireConnection withHalf(BlockWireEndpoint endpoint) {
@@ -85,23 +87,23 @@ public class WireConnection {
 
     @Nullable
     public BlockPos getTransformerInitiator() {
-        var trTag = tag.getCompound("Transformer");
-        return NbtUtils.readBlockPos(trTag, "Initiator").orElse(null);
+        var trTag = tag.getCompoundOrEmpty("Transformer");
+        return NbtCompat.readBlockPos(trTag, "Initiator").orElse(null);
     }
 
     public int getTransformerTurns() {
-        var trTag = tag.getCompound("Transformer");
-        return trTag.getInt("Turns");
+        var trTag = tag.getCompoundOrEmpty("Transformer");
+        return trTag.getIntOr("Turns", 0);
     }
 
     public int getTransformerTerminal() {
-        var trTag = tag.getCompound("Transformer");
-        return trTag.getInt("Terminal");
+        var trTag = tag.getCompoundOrEmpty("Transformer");
+        return trTag.getIntOr("Terminal", 0);
     }
 
     public WireConnection withTurns(int nTurns) {
         var result = new WireConnection(tag.copy());
-        result.tag.getCompound("Transformer").putInt("Turns", nTurns);
+        result.tag.getCompoundOrEmpty("Transformer").putInt("Turns", nTurns);
         return result;
     }
 

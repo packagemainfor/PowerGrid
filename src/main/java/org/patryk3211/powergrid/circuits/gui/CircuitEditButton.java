@@ -16,8 +16,8 @@
 package org.patryk3211.powergrid.circuits.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
-import net.minecraft.client.gui.GuiGraphics;
+import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 
 public class CircuitEditButton extends AbstractSimiWidget {
@@ -26,14 +26,13 @@ public class CircuitEditButton extends AbstractSimiWidget {
     }
 
     @Override
-    public void doRender(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    public void doRender(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks) {
         if(visible) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             if(isMouseOver(mouseX, mouseY)) {
-                ctx.hLine(getX() - 1, getX() + width, getY() - 1, 0xFFFFFFFF);
-                ctx.vLine(getX() - 1, getY() - 1, getY() + height + 1, 0xFFFFFFFF);
-                ctx.hLine(getX(), getX() + width, getY() + height, 0xFF888888);
-                ctx.vLine(getX() + width, getY() - 1, getY() + height + 1, 0xFF888888);
+                ctx.horizontalLine(getX() - 1, getX() + width, getY() - 1, 0xFFFFFFFF);
+                ctx.verticalLine(getX() - 1, getY() - 1, getY() + height + 1, 0xFFFFFFFF);
+                ctx.horizontalLine(getX(), getX() + width, getY() + height, 0xFF888888);
+                ctx.verticalLine(getX() + width, getY() - 1, getY() + height + 1, 0xFF888888);
 //                ctx.drawBorder(getX(), getY(), width + 2, height + 2, 0xFF888888);
             }
         }

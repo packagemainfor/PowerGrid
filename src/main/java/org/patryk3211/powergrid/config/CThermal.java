@@ -14,16 +14,39 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.config;
+import org.patryk3211.powergrid.electricity.light.string.StringLightCordRecipe;
+import org.patryk3211.powergrid.collections.ModdedTags;
+import org.patryk3211.powergrid.collections.ModdedItems;
+import org.patryk3211.powergrid.collections.ModdedEntities;
+import org.patryk3211.powergrid.collections.ModdedBlocks;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.HolderLookup;
+import com.tterrag.registrate.util.entry.ItemProviderEntry;
+import com.tterrag.registrate.util.entry.ItemEntry;
 
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
-import net.createmod.catnip.config.ConfigBase;
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
-import net.minecraft.resources.ResourceLocation;
+import com.zurrtum.create.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.registry.RegisteredObjectsHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import com.zurrtum.create.catnip.config.Builder;
+import com.zurrtum.create.catnip.config.DoubleRawValue;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
 
@@ -34,14 +57,14 @@ import java.util.function.DoubleSupplier;
 public class CThermal extends ConfigBase implements ThermalValues.Provider {
     private static final int VERSION = 1;
 
-    private static final Object2DoubleMap<ResourceLocation> DEFAULT_THERMAL_MASS = new Object2DoubleOpenHashMap<>();
-    private static final Object2DoubleMap<ResourceLocation> DEFAULT_POWERS = new Object2DoubleOpenHashMap<>();
+    private static final Object2DoubleMap<Identifier> DEFAULT_THERMAL_MASS = new Object2DoubleOpenHashMap<>();
+    private static final Object2DoubleMap<Identifier> DEFAULT_POWERS = new Object2DoubleOpenHashMap<>();
 
-    protected final Map<ResourceLocation, ModConfigSpec.ConfigValue<Double>> thermalMasses = new HashMap<>();
-    protected final Map<ResourceLocation, ModConfigSpec.ConfigValue<Double>> power = new HashMap<>();
+    protected final Map<Identifier, DoubleRawValue> thermalMasses = new HashMap<>();
+    protected final Map<Identifier, DoubleRawValue> power = new HashMap<>();
 
     @Override
-    public void registerAll(ModConfigSpec.Builder builder) {
+    public void registerAll(Builder builder) {
         builder.comment(".", Comments.thermalMass)
                 .push("mass");
         DEFAULT_THERMAL_MASS.forEach((id, value) -> this.thermalMasses.put(id, builder.define(id.getPath(), value)));

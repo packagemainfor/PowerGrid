@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.grounding;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.patryk3211.powergrid.collections.ModdedBlockEntities;

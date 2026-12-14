@@ -15,10 +15,9 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.rotor;
 
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.content.kinetics.base.IRotate;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.content.kinetics.base.IRotate;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -41,7 +40,6 @@ import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.advancements.PGAdvancementBehaviour;
 import org.patryk3211.powergrid.kinetics.generator.IRotorAssemblyPart;
 
-@MethodsReturnNonnullByDefault
 public abstract class AbstractRotorBlock extends Block implements IRotorAssemblyPart, IWrenchable, IRotate {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
 
@@ -55,7 +53,7 @@ public abstract class AbstractRotorBlock extends Block implements IRotorAssembly
         PGAdvancementBehaviour.setPlacedBy(level, pos, placer);
     }
 
-    @Override
+    
     public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }

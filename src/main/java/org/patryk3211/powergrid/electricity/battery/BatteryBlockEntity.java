@@ -15,8 +15,12 @@
  */
 package org.patryk3211.powergrid.electricity.battery;
 
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlock;
-import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkBlock;
+import com.zurrtum.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -117,15 +121,15 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements Threshold
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putDouble("Energy", energy);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        energy = tag.getDouble("Energy");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        energy = tag.getDoubleOr("Energy", 0);
         updateParameters();
     }
 
@@ -138,7 +142,7 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements Threshold
     public void setEnergy(double energy) {
         this.energy = energy;
         updateParameters();
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             notifyUpdate();
     }
 

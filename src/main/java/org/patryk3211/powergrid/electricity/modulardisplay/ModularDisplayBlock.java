@@ -1,6 +1,8 @@
 package org.patryk3211.powergrid.electricity.modulardisplay;
 
-import com.simibubi.create.foundation.block.IBE;
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -13,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -30,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ModularDisplayBlock extends HorizontalElectricBlock implements IBE<ModularDisplayBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private static final VoxelShape NORTHSHAPE = Shapes.or(
             box(0,0,0 ,16,16,10)
@@ -79,13 +81,13 @@ public class ModularDisplayBlock extends HorizontalElectricBlock implements IBE<
         int row = Math.max(0, Math.min(1, (int)(faceV * 2)));
         int slotIndex = row * 2 + col;
 
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         BlockEntity be = level.getBlockEntity(pos);
 
         if (player.getMainHandItem().getItem() instanceof DyeItem dye) {
             if (be instanceof ModularDisplayBlockEntity display) {
-                display.setColor(slotIndex, dye.getDyeColor());
+                display.setColor(slotIndex, ColorCompat.getDyeColor(dye));
                 return InteractionResult.CONSUME;
             }
         }

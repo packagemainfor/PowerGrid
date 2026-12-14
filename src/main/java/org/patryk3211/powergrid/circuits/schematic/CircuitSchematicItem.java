@@ -22,7 +22,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,18 +39,18 @@ public class CircuitSchematicItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         if(user.isCreative() && user.isShiftKeyDown()) {
             var block = new ItemStack(ModdedBlocks.CIRCUIT_BOARD, 1);
             block.set(DataComponents.CUSTOM_DATA, user.getItemInHand(hand).getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY));
             block.remove(DataComponents.CUSTOM_NAME);
-            return InteractionResultHolder.success(block);
+            return InteractionResult.SUCCESS;
         } else {
             return super.use(world, user, hand);
         }
     }
 
-    @Override
+    
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         var player = EnvExecutor.getInEnv(Env.CLIENT, () -> ClientSideAccess::player)
                 .map(Player::isCreative)

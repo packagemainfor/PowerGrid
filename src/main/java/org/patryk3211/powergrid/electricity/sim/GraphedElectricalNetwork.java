@@ -19,7 +19,7 @@ import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
@@ -226,7 +226,7 @@ public class GraphedElectricalNetwork extends ElectricalNetwork {
                 collection.add(0, simple);
             }
         } else if(nextWire instanceof SeriesWire series) {
-            seriesWires.entrySet().removeIf(entry -> entry.getValue() == series);
+            seriesWires.entrySet().removeIf(entry -> entry.value == series);
             super.removeWire(series);
             if(atEnd) {
                 if(nextWire.getNode1() == node) {
@@ -362,7 +362,7 @@ public class GraphedElectricalNetwork extends ElectricalNetwork {
 
     private void dissolveSeriesWire(SeriesWire series, @Nullable AbstractElectricWire except) {
         super.removeWire(series);
-        seriesWires.entrySet().removeIf(entry -> entry.getValue() == series);
+        seriesWires.entrySet().removeIf(entry -> entry.value == series);
         series.nodes.forEach(node -> {
             super.addNode(node);
             addToCheck(node);

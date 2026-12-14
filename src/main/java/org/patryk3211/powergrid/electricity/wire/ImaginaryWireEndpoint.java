@@ -39,11 +39,11 @@ public class ImaginaryWireEndpoint implements IWireEndpoint {
 
     @Override
     public void read(CompoundTag nbt) {
-        var tag = nbt.getCompound("Pos");
+        var tag = nbt.getCompoundOrEmpty("Pos");
         pos = new Vec3(
-                tag.getDouble("X"),
-                tag.getDouble("Y"),
-                tag.getDouble("Z")
+                tag.getDoubleOr("X", 0),
+                tag.getDoubleOr("Y", 0),
+                tag.getDoubleOr("Z", 0)
         );
     }
 

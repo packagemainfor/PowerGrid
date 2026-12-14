@@ -15,12 +15,16 @@
  */
 package org.patryk3211.powergrid.electricity.electricswitch;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.lang.LangBuilder;
-import net.createmod.catnip.math.VecHelper;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.client.catnip.lang.LangBuilder;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -45,7 +49,7 @@ import java.util.List;
 public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
     @Nullable
     private SwitchedWire wire;
-    private ScrollValueBehaviour setting;
+    private org.patryk3211.powergrid.utility.CompatScrollValueBehaviour setting;
 
     protected LerpedFloat charge;
     protected boolean prevState, state, wasCharged;
@@ -58,7 +62,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         setting = new HvBreakerScrollBehaviour(Lang.translateDirect("gui.hv_breaker.setting"), this, new Box());
         setting.setValue(0);
@@ -93,7 +97,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
     public void trigger() {
         assert level != null;
         var redstone = level.getBestNeighborSignal(worldPosition) > 0;
-        if(redstone && !redstoneState && (charge.getValue() == 1 || state)) {
+        if(redstone && !redstoneState && (charge.value == 1 || state)) {
             state = !state;
             if(wire != null) {
                 wire.setState(state);
@@ -125,7 +129,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
                 level.playSound(null, worldPosition, SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundSource.BLOCKS,
                         volume, pitch);
             wasCharged = false;
-        } else if(charge.getValue() == 1 && !wasCharged) {
+        } else if(charge.value == 1 && !wasCharged) {
             level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS,
                     .25f, 1.5f);
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
@@ -133,7 +137,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
         }
 
         if(wire != null) {
-            if (state && setting.getValue() != 0 && !level.isClientSide && wire.isConverged()) {
+            if (state && setting.getValue() != 0 && !level.isClientSide() && wire.isConverged()) {
                 if (Math.abs(wire.current()) > setting.getValue()) {
                     state = false;
                     wire.setState(false);
@@ -152,26 +156,26 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
     public int getSignal() {
         if(state)
             return 15;
-        if(charge.getValue() == 1)
+        if(charge.value == 1)
             return 1;
         return 0;
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
-        compound.put("Charge", charge.writeNBT());
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
+        charge.write(compound.child("Charge"));
         compound.putBoolean("State", state);
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
         // Always force the value to be set
-        charge.readNBT(compound.getCompound("Charge"), clientPacket);
+        charge.read(compound.childOrEmpty("Charge"), clientPacket);
         if(compound.contains("Charge"))
-            charge.setValueNoUpdate(compound.getCompound("Charge").getFloat("Value"));
-        state = compound.getBoolean("State");
+            charge.setValueNoUpdate(compound.childOrEmpty("Charge").getFloatOr("Value", 0f));
+        state = compound.getBooleanOr("State", false);
         if(wire != null) {
             wire.setState(state);
         } else {
@@ -205,7 +209,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
             line = Lang.translate("gui.hv_breaker.open")
                     .style(ChatFormatting.GREEN);
         }
-        if(charge.getValue() == 1) {
+        if(charge.value == 1) {
             line.add(Lang.text(" - ").style(ChatFormatting.DARK_GRAY))
                     .add(Lang.translate("gui.hv_breaker.charged").style(ChatFormatting.YELLOW));
         }

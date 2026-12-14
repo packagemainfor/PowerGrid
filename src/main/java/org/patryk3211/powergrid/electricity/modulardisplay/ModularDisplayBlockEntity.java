@@ -1,8 +1,14 @@
 package org.patryk3211.powergrid.electricity.modulardisplay;
 
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -44,32 +50,17 @@ import java.util.List;
 public class ModularDisplayBlockEntity extends ElectricBlockEntity{
     private AbstractElectricWire[] wires;
     public static final int SLOT_COUNT = 4;
-    private ScrollOptionBehaviour<DisplayModuleType> moduleTypeBehaviour;
+    private int moduleType;
     public int lastHitSlot = 0;
     public final IDisplayModule[] modules = new IDisplayModule[SLOT_COUNT];
     private DisplaySlotThermal[] slotThermals;
     private boolean[] removeBlankingPage = new boolean[SLOT_COUNT];
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         slotThermals = new DisplaySlotThermal[SLOT_COUNT];
-        moduleTypeBehaviour = new ScrollOptionBehaviour<>(
-                DisplayModuleType.class,
-                Lang.translateDirect("devices.modular_display.module_type"),
-                this,
-                new CustomValueBoxTransformer(this)
-        ) {
-            @Override
-            public boolean bypassesInput(ItemStack mainhandItem) {
-                return mainhandItem.getItem() instanceof DyeItem || AllItems.WRENCH.isIn(mainhandItem);
-            }
-        };
-
-        moduleTypeBehaviour.setValue(0);
-        moduleTypeBehaviour.withCallback(value -> onSlotTypeChanged(lastHitSlot, value));
-        behaviours.add(moduleTypeBehaviour);
-        int w1 = 0, w2 = 1, w3 = 2;
+                int w1 = 0, w2 = 1, w3 = 2;
         for (int i = 0; i < SLOT_COUNT; i++) {
             final int slot = i;
             slotThermals[i] = new DisplaySlotThermal(
@@ -116,7 +107,7 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
 
     public void syncBehaviourToSlot(int slot) {
         if (modules[slot] == null) return;
-        moduleTypeBehaviour.value = modules[slot].getDisplayModuleType().ordinal();
+        moduleType = modules[slot].getDisplayModuleType().ordinal();
     }
 
     public SlotData getSlot(int index) {
@@ -143,7 +134,7 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
         }
 
         if (heldModule == null) {
-            if (AllItems.WRENCH.isIn(player.getItemInHand(InteractionHand.MAIN_HAND))) {
+            if (player.getItemInHand(InteractionHand.MAIN_HAND).is(AllItems.WRENCH)) {
                 removeBlankingPage[slotIndex] = !removeBlankingPage[slotIndex];
                 setIndex(slotIndex, 0);
                 setHalfClick(slotIndex, false);
@@ -176,7 +167,7 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
 
     private void markUpdated() {
         setChanged();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
@@ -201,8 +192,8 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
     }
 
     @Override
-    public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    public void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
 
         ListTag slotList = new ListTag();
         for (int i = 0; i < SLOT_COUNT; i++) {
@@ -213,13 +204,13 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
         for (int i = 0; i < SLOT_COUNT; i++) {
             rbp.add(removeBlankingPage[i] ? 1 : 0);
         }
-        tag.put("slots", slotList);
-        tag.putIntArray("rbp", rbp);
+        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "slots", slotList);
+        tag.putIntArray("rbp", rbp.stream().mapToInt(Integer::intValue).toArray());
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
 
         ListTag slotList = new ListTag();
         for (int i = 0; i < SLOT_COUNT; i++) {
@@ -230,23 +221,23 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
         for (int i = 0; i < SLOT_COUNT; i++) {
             rbp.add(removeBlankingPage[i] ? 1 : 0);
         }
-        tag.put("slots", slotList);
-        tag.putIntArray("rbp", rbp);
+        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "slots", slotList);
+        tag.putIntArray("rbp", rbp.stream().mapToInt(Integer::intValue).toArray());
     }
 
     @Override
-    public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    public void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
 
-        if (tag.contains("slots", Tag.TAG_LIST)) {
-            ListTag slotList = tag.getList("slots", Tag.TAG_STRING);
+        if (tag.contains("slots")) {
+            ListTag slotList = tag.getListOrEmpty("slots");
             for (int i = 0; i < Math.min(slotList.size(), SLOT_COUNT); i++) {
-                modules[i] = DisplayModuleRegistry.deserialize(slotList.getString(i));
+                modules[i] = DisplayModuleRegistry.deserialize(slotList.getStringOr(i, ""));
                 defaultSlotWires(i);
             }
         }
-        if (tag.contains("rbp", Tag.TAG_INT_ARRAY)) {
-            var rbp = tag.getIntArray("rbp");
+        if (tag.contains("rbp")) {
+            var rbp = tag.getIntArray("rbp").orElse(new int[0]);
             for (int i = 0; i < Math.min(rbp.length, SLOT_COUNT); i++) {
                 removeBlankingPage[i] = rbp[i] == 1;
             }
@@ -385,7 +376,7 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Component overlayText(Player player) {
-        if(!AllItems.WRENCH.isIn(player.getItemInHand(InteractionHand.MAIN_HAND)))
+        if(!player.getItemInHand(InteractionHand.MAIN_HAND).is(AllItems.WRENCH))
             return null;
         HitResult hit = Minecraft.getInstance().hitResult;
         if(!(hit instanceof BlockHitResult blockHit) || blockHit.getType() == HitResult.Type.MISS)

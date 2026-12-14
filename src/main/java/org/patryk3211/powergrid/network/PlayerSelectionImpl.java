@@ -3,7 +3,7 @@ package org.patryk3211.powergrid.network;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -26,7 +26,7 @@ public class PlayerSelectionImpl extends PlayerSelection {
     }
 
     @Override
-    public void accept(ResourceLocation id, FriendlyByteBuf buffer) {
+    public void accept(Identifier id, FriendlyByteBuf buffer) {
         CustomPayloadWrapper payload = CustomPayloadWrapper.create(id, buffer);
         ClientboundCustomPayloadPacket packet = new ClientboundCustomPayloadPacket(payload);
         sender.accept(packet);

@@ -15,11 +15,12 @@
  */
 package org.patryk3211.powergrid.circuits.circuitboard;
 
-import com.simibubi.create.foundation.block.IBE;
+import org.patryk3211.powergrid.utility.DirectionCompat;
+
+import com.zurrtum.create.foundation.block.IBE;
 import dev.architectury.registry.menu.MenuRegistry;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -50,7 +51,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -71,9 +72,8 @@ import org.patryk3211.powergrid.utility.Lang;
 
 import java.util.List;
 
-@MethodsReturnNonnullByDefault
 public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoardBlockEntity> {
-    public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 2);
 
     private static final VoxelShape SHAPE_PLATE = box(0, 0, 0, 16, 2, 16);
@@ -179,7 +179,7 @@ public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoard
         return shape[0];
     }
 
-    @Override
+    
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         var stack = super.getCloneItemStack(level, pos, state);
         withBlockEntityDo(level, pos, be -> {
@@ -314,12 +314,12 @@ public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoard
         return dir;
     }
 
-    @Override
+    
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        super.neighborChanged(state, world, pos, sourceBlock, sourcePos, notify);
+        super.neighborChanged(state, world, pos, sourceBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), notify);
         withBlockEntityDo(world, pos, be -> {
             var dirVec = sourcePos.subtract(pos);
-            var dir = Direction.fromDelta(dirVec.getX(), dirVec.getY(), dirVec.getZ());
+            var dir = DirectionCompat.fromDelta(dirVec.getX(), dirVec.getY(), dirVec.getZ());
             if(dir == null)
                 return;
             var power = world.getSignal(sourcePos, dir);
@@ -378,7 +378,7 @@ public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoard
         return super.useWithoutItem(state, level, pos, player, hit);
     }
 
-    @Override
+    
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {

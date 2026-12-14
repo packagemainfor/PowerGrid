@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.transformer;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -104,7 +104,7 @@ public class TransformerMediumBlockEntity extends TransformerBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         if(isMain()) {
             super.addBehaviours(behaviours);
         } else {

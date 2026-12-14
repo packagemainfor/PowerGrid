@@ -31,9 +31,9 @@ public class RotorSoundInstance extends AbstractTickableSoundInstance {
     private final RotorBehaviour behaviour;
 
     protected RotorSoundInstance(RotorBehaviour behaviour) {
-        super(ModdedSoundEvents.GENERATOR.getMainEvent(), SoundSource.AMBIENT, behaviour.getWorld().random);
+        super(ModdedSoundEvents.GENERATOR.getMainEvent(), SoundSource.AMBIENT, behaviour.getLevel().getRandom());
         this.behaviour = behaviour;
-        var pos = behaviour.getPos().getCenter();
+        var pos = net.minecraft.world.phys.Vec3.atCenterOf(behaviour.getPos());
         this.x = pos.x;
         this.y = pos.y;
         this.z = pos.z;
@@ -58,7 +58,7 @@ public class RotorSoundInstance extends AbstractTickableSoundInstance {
                 return;
             var playerPos = player.blockPosition();
             behaviour.forEachSegment(segment -> {
-                if(closest.getValue() == null) {
+                if(closest.value == null) {
                     closest.setValue(segment.getPos());
                 } else {
                     var dCurrent = closest.getValue().distSqr(playerPos);
@@ -69,7 +69,7 @@ public class RotorSoundInstance extends AbstractTickableSoundInstance {
                 }
             });
             if(closest.getValue() != null) {
-                var pos = closest.getValue().getCenter();
+                var pos = net.minecraft.world.phys.Vec3.atCenterOf(closest.getValue());
                 this.x = pos.x;
                 this.y = pos.y;
                 this.z = pos.z;

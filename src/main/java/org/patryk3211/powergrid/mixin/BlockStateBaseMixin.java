@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.mixin;
 
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -34,10 +34,10 @@ public class BlockStateBaseMixin {
     @Inject(method = "useItemOn",
             at = @At("HEAD"),
             cancellable = true)
-    private void powerGrid$beforeBlockUse(ItemStack stack, Level level, Player player, InteractionHand hand, BlockHitResult result, CallbackInfoReturnable<ItemInteractionResult> cir) {
+    private void powerGrid$beforeBlockUse(ItemStack stack, Level level, Player player, InteractionHand hand, BlockHitResult result, CallbackInfoReturnable<InteractionResult> cir) {
         var item = player.getItemInHand(hand);
         if(IWire.isWire(level, item.getItem()) && item.has(ModdedDataComponents.CONNECTION_DATA.get())) {
-            cir.setReturnValue(ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
+            cir.setReturnValue(InteractionResult.PASS);
         }
     }
 }

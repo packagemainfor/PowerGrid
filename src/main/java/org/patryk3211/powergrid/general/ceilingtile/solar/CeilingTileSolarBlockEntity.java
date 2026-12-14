@@ -1,7 +1,13 @@
 package org.patryk3211.powergrid.general.ceilingtile.solar;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.math.JOMLConversion;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.JOMLConversion;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -172,7 +178,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
             irradiance = irradiance * ((((YPos - 70) / 250f) * 0.04f) + 1); //70 is around average world height, but it could also be put to sea level
         if (irradiance > solarConstant) irradiance = solarConstant;
 
-        double sunAngle = world.getSunAngle(0);
+        double sunAngle = org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world);
         Vector3d sunDir = new Vector3d(-Math.sin(sunAngle), Math.cos(sunAngle), 0);
         if (sunDir.y <= 0)
             if (solarBiomeEntry == null || !solarBiomeEntry.enableFullRotation())
@@ -181,16 +187,16 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
         if (rayCastDelay-- == 0){
             if (connectedPanels.isEmpty()){
                 sunVisibility = sunRaycast(world, null);
-                rayCastDelay = world.random.nextInt(41) + 10;
+                rayCastDelay = world.getRandom().nextInt(41) + 10;
                 skyVisible = skyCheck(world, this.getBlockPos());
             } else {
                 if (controller == null){
                     var multiBlockCenter = getSolarPanelCenter(this.getBlockPos(), connectedPanels);
                     sunVisibility = sunRaycast(world, multiBlockCenter);
-                    rayCastDelay = world.random.nextInt(41) + 10;
+                    rayCastDelay = world.getRandom().nextInt(41) + 10;
                     skyVisible = skyCheck(world, BlockPos.containing(multiBlockCenter));
                 } else {
-                    rayCastDelay = world.random.nextInt(41) + 10;
+                    rayCastDelay = world.getRandom().nextInt(41) + 10;
                 }
             }
         }
@@ -222,7 +228,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
 
         int castLength = 0;
         ChunkAccess chunk;
-        double sunAngle = world.getSunAngle(0);
+        double sunAngle = org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world);
         double sunX = -Math.sin(sunAngle);
         double sunY = Math.cos(sunAngle);
         boolean positiveX = sunX > 0;
@@ -237,7 +243,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
             }
         }
 
-        var centerBlockPos = blockPos.getCenter().add(0, 0, 0);
+        var centerBlockPos = net.minecraft.world.phys.Vec3.atCenterOf(blockPos).add(0, 0, 0);
         var end = centerBlockPos.add(new Vec3(sunX, sunY, 0).scale(castLength));
         var results = DDA(world, centerBlockPos, end);
         float returnValue = 1;
@@ -288,53 +294,53 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
 
     public void getPlacedBlockRotation() {
         var face = facing.getOpposite();
-        var n = face.getNormal();
+        var n = face.getUnitVec3i();
         panelNormal = new Vector3d(n.getX(), n.getY(), n.getZ());
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(controller != null) {
-            tag.put("Controller", NbtUtils.writeBlockPos(controller));
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Controller", NbtCompat.writeBlockPos(controller));
         } else {
             if(!connectedPanels.isEmpty()) {
                 var list = new ListTag();
                 for (var pos : connectedPanels) {
-                    list.add(NbtUtils.writeBlockPos(pos));
+                    list.add(NbtCompat.writeBlockPos(pos));
                 }
-                tag.put("Connected", list);
+                org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Connected", list);
             }
         }
         if(lastKnownPos != null)
-            tag.put("LastKnownPos", NbtUtils.writeBlockPos(lastKnownPos));
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "LastKnownPos", NbtCompat.writeBlockPos(lastKnownPos));
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         if(lastKnownPos != null) {
             if (controller != null) {
-                tag.put("Controller", NbtUtils.writeBlockPos(controller));
+                org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Controller", NbtCompat.writeBlockPos(controller));
             } else {
                 if (!connectedPanels.isEmpty()) {
                     var list = new ListTag();
                     for (var pos : connectedPanels) {
-                        list.add(NbtUtils.writeBlockPos(pos));
+                        list.add(NbtCompat.writeBlockPos(pos));
                     }
-                    tag.put("Connected", list);
+                    org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Connected", list);
                 }
             }
-            tag.put("LastKnownPos", NbtUtils.writeBlockPos(lastKnownPos));
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "LastKnownPos", NbtCompat.writeBlockPos(lastKnownPos));
         }
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         Vec3i offset = null;
         if(tag.contains("LastKnownPos")) {
-            lastKnownPos = NbtUtils.readBlockPos(tag, "LastKnownPos").orElse(worldPosition);
+            lastKnownPos = NbtCompat.readBlockPos(tag, "LastKnownPos").orElse(worldPosition);
             if(!worldPosition.equals(lastKnownPos)) {
                 offset = worldPosition.subtract(lastKnownPos);
             }
@@ -344,7 +350,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
         }
         connectedPanels.clear();
         if(tag.contains("Controller")) {
-            var opt = NbtUtils.readBlockPos(tag, "Controller");
+            var opt = NbtCompat.readBlockPos(tag, "Controller");
             if(opt.isPresent()) {
                 controller = opt.get();
                 if (offset != null)
@@ -353,10 +359,10 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
             }
         } else {
             controller = null;
-            if(tag.contains("Connected", ListTag.TAG_LIST)) {
-                var list = tag.getList("Connected", ListTag.TAG_INT_ARRAY);
+            if((!tag.childrenListOrEmpty("Connected").isEmpty())) {
+                var list = tag.childrenListOrEmpty("Connected", ListTag.TAG_INT_ARRAY);
                 for(int i = 0; i < list.size(); ++i) {
-                    var ints = list.getIntArray(i);
+                    var ints = list.getIntArray(i).orElse(new int[0]);
                     if(ints.length != 3)
                         continue;
                     var pos = new BlockPos(ints[0], ints[1], ints[2]);

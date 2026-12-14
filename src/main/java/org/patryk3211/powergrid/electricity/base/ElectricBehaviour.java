@@ -15,9 +15,13 @@
  */
 package org.patryk3211.powergrid.electricity.base;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
@@ -139,12 +143,12 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
                 }
                 iter.remove();
             }
-            if(getWorld() != null)
+            if(getLevel() != null)
                 GlobalElectricNetworks.nodeHolderAdded(this);
         }
 
-        var world = getWorld();
-        if(world != null && !world.isClientSide)
+        var world = getLevel();
+        if(world != null && !world.isClientSide())
             rebuildOnClient = rebuildExternal ? (byte) 2 : (byte) 1;
     }
 
@@ -315,8 +319,8 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
         if(destroying)
             return;
         destroying = true;
-        var world = getWorld();
-        if(!world.isClientSide) {
+        var world = getLevel();
+        if(!world.isClientSide()) {
             for(var entry : connections.entrySet()) {
                 var endpoint = entry.getKey();
                 for(var entity : entry.getValue()) {
@@ -328,20 +332,20 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
         destroying = false;
     }
 
-    @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
+    
+    public void read(ValueInput nbt, boolean clientPacket) {
+        super.read(nbt, clientPacket);
         if(clientPacket) {
-            var level = nbt.getByte("Rebuild");
+            var level = nbt.getByteOr("Rebuild", (byte) 0);
             if(level > 0)
                 rebuildCircuit(level > 1);
-            var list = nbt.getList("Nodes", Tag.TAG_FLOAT);
+            var list = nbt.getListOrEmpty("Nodes");
             int index = 0;
             for(var node : externalNodes) {
-                node.setStateValue(list.getFloat(index++) * 0.5f + node.getStateValue() * 0.5f);
+                node.setStateValue(list.getFloatOr(index++, 0f) * 0.5f + node.getStateValue() * 0.5f);
             }
             for(var node : internalNodes) {
-                node.setStateValue(list.getFloat(index++) * 0.5f + node.getStateValue() * 0.5f);
+                node.setStateValue(list.getFloatOr(index++, 0f) * 0.5f + node.getStateValue() * 0.5f);
             }
             if(syncCount == lastSyncCount) {
                 // Server not sending data to client
@@ -351,9 +355,9 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
         }
     }
 
-    @Override
-    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(nbt, registries, clientPacket);
+    
+    public void write(ValueOutput nbt, boolean clientPacket) {
+        super.write(nbt, clientPacket);
         if(clientPacket) {
             if(rebuildOnClient != 0) {
                 nbt.putByte("Rebuild", rebuildOnClient);
@@ -366,7 +370,7 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
             for(var node : internalNodes) {
                 list.add(FloatTag.valueOf((float) node.getStateValue()));
             }
-            nbt.put("Nodes", list);
+            org.patryk3211.powergrid.utility.NbtCompat.put(nbt, "Nodes", list);
         }
     }
 
@@ -503,7 +507,7 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
     }
 
     public Collection<TransmissionLinePart> wires() {
-        return GlobalElectricNetworks.getWorldNetworks(getWorld()).findConnectedWires(this);
+        return GlobalElectricNetworks.getWorldNetworks(getLevel()).findConnectedWires(this);
     }
 
     @Override

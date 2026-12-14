@@ -20,7 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardBlockEntity;
@@ -35,7 +35,7 @@ public class UpdateComponentBiPacket implements S2CPacket, C2SPacket {
     @Nullable
     private final BlockPos pos;
     private final int componentId;
-    private final ResourceLocation propertyId;
+    private final Identifier propertyId;
     private final CompoundTag propertyValue;
 
     public UpdateComponentBiPacket(CircuitBoardBlockEntity be, PlacedComponent component, ComponentProperty<?> property) {
@@ -47,7 +47,7 @@ public class UpdateComponentBiPacket implements S2CPacket, C2SPacket {
         component.getEntry(property).write(be.getLevel().registryAccess(), propertyValue);
     }
 
-    public UpdateComponentBiPacket(CircuitBoardBlockEntity be, PlacedComponent component, ResourceLocation propertyId) {
+    public UpdateComponentBiPacket(CircuitBoardBlockEntity be, PlacedComponent component, Identifier propertyId) {
         pos = be.getBlockPos();
         componentId = be.getSchematic().getId(component);
         assert componentId >= 0;
@@ -59,15 +59,15 @@ public class UpdateComponentBiPacket implements S2CPacket, C2SPacket {
     public UpdateComponentBiPacket(FriendlyByteBuf buf) {
         pos = buf.readBlockPos();
         componentId = buf.readInt();
-        propertyId = buf.readResourceLocation();
-        propertyValue = buf.readNbt();
+        propertyId = buf.readIdentifier();
+        propertyValue = buf.read();
     }
 
     @Override
     public void write(FriendlyByteBuf buf) {
         buf.writeBlockPos(pos);
         buf.writeInt(componentId);
-        buf.writeResourceLocation(propertyId);
+        buf.writeIdentifier(propertyId);
         buf.writeNbt(propertyValue);
     }
 
@@ -78,7 +78,7 @@ public class UpdateComponentBiPacket implements S2CPacket, C2SPacket {
             var entry = placed.getEntry(propertyId);
             entry.read(world.registryAccess(), propertyValue);
             placed.stateUpdated();
-            if(!world.isClientSide) {
+            if(!world.isClientSide()) {
                 // Server must broadcast this update to all clients
                 placed.notifyClients(propertyId);
             }

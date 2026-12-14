@@ -15,12 +15,14 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.render.RenderTypes;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -63,7 +65,7 @@ public class PentodeComponent extends MirrorableComponent implements IRenderedCo
 
     @Override
     public void dataFixup(@NotNull CompoundTag tag, int version) {
-        var props = tag.getCompound("Properties");
+        var props = tag.getCompoundOrEmpty("Properties");
         if (!props.contains(K_G2.id().toString())) {
             props.putFloat(K_G2.id().toString(), K_G2.defaultValue());
             tag.put("Properties", props);
@@ -110,7 +112,7 @@ public class PentodeComponent extends MirrorableComponent implements IRenderedCo
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         int a = 0;
         if (placed.customData instanceof ElectronTubeComponent.RenderData data) {
             a = (int) (Mth.lerp(partialTicks, data.prev, data.current) * 170);
@@ -121,7 +123,7 @@ public class PentodeComponent extends MirrorableComponent implements IRenderedCo
         buffer
                 .disableDiffuse()
                 .color(a, a, a, 255)
-                .light(LightTexture.FULL_BRIGHT)
-                .renderInto(ms, bufferSource.getBuffer(RenderTypes.additive()));
+                .light(LightCoordsUtil.FULL_BRIGHT)
+                .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
     }
 }

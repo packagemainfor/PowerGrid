@@ -15,9 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.heater;
 
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,7 +42,6 @@ import org.patryk3211.powergrid.electricity.info.Resistance;
 
 import java.util.List;
 
-@MethodsReturnNonnullByDefault
 public class HeaterBlock extends HorizontalElectricBlock implements IBE<HeaterBlockEntity>, IHaveElectricProperties, IAcceptConnector {
     private static final VoxelShaper SHAPER = VoxelShaper.forHorizontal(box(0, 0, 5, 16, 16, 11), Direction.NORTH);
 

@@ -15,9 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.battery;
 
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
-import com.simibubi.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
-import com.simibubi.create.foundation.gui.ModularGuiLineBuilder;
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
+import com.zurrtum.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
+import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.utility.Lang;
 
@@ -43,10 +43,10 @@ public class BatteryDisplaySource extends PercentOrProgressBarDisplaySource {
     }
 
     public int getMode(DisplayLinkContext context) {
-        return context.sourceConfig().getInt("Mode");
+        return context.sourceConfig().getIntOr("Mode", 0);
     }
 
-    @Override
+    
     public void initConfigurationWidgets(DisplayLinkContext context, ModularGuiLineBuilder builder, boolean isFirstLine) {
         super.initConfigurationWidgets(context, builder, isFirstLine);
         if(isFirstLine)

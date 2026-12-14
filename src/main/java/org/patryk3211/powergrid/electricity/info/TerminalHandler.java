@@ -15,9 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.info;
 
-import com.simibubi.create.AllSpecialTextures;
-import com.simibubi.create.content.equipment.goggles.GogglesItem;
-import net.createmod.catnip.outliner.Outliner;
+import com.zurrtum.create.client.AllSpecialTextures;
+import com.zurrtum.create.content.equipment.goggles.GogglesItem;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;

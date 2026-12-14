@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.clutch;
 
-import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
-import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -93,7 +93,7 @@ public class GeneratorClutchBlock extends DirectionalKineticBlock implements IBE
 
     @Override
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean isMoving) {
-        if(world.isClientSide)
+        if(world.isClientSide())
             return;
         var powered = world.hasNeighborSignal(pos);
         world.setBlock(pos, state.setValue(POWERED, powered), UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE);

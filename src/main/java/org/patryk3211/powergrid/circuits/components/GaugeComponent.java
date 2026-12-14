@@ -15,15 +15,19 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.Create;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.Create;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -93,8 +97,8 @@ public abstract class GaugeComponent extends OrientableComponent implements IRed
             }
             data.prevState = data.state;
             data.state += (target - data.state) * .125f;
-            if(data.state > 1 && level.random.nextFloat() < 1 / 2f)
-                data.state -= (data.state - 1) * level.random.nextFloat();
+            if(data.state > 1 && level.getRandom().nextFloat() < 1 / 2f)
+                data.state -= (data.state - 1) * level.getRandom().nextFloat();
         });
 
         return true;
@@ -109,7 +113,7 @@ public abstract class GaugeComponent extends OrientableComponent implements IRed
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         if(placed.customData instanceof RenderData data) {
             var value = Mth.lerp(partialTicks, data.prevState, data.state);
 
@@ -122,7 +126,7 @@ public abstract class GaugeComponent extends OrientableComponent implements IRed
                     .rotateYDegrees(angle)
                     .translate(-1.5 / 16, 0, -3.5 / 16)
                     .light(light)
-                    .renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
+                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.solid()));
         }
     }
 
@@ -131,12 +135,12 @@ public abstract class GaugeComponent extends OrientableComponent implements IRed
         if(component.has(LABEL)) {
             var label = component.get(LABEL);
             if(label.isEmpty()) {
-                Lang.builder(Create.ID).translate("gui.gauge.info_header").forGoggles(tooltip);
+                Lang.builder().translate("gui.gauge.info_header").forGoggles(tooltip);
             } else {
                 Lang.text(label).forGoggles(tooltip);
             }
         } else {
-            Lang.builder(Create.ID).translate("gui.gauge.info_header").forGoggles(tooltip);
+            Lang.builder().translate("gui.gauge.info_header").forGoggles(tooltip);
         }
         if(component.customData instanceof RenderData data && data.expression != null) {
             var expr = data.expression;

@@ -15,9 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.wireconnector;
 
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -42,7 +41,6 @@ import org.patryk3211.powergrid.electricity.base.TerminalBoundingBox;
 import org.patryk3211.powergrid.electricity.wire.powercord.AutoCordEndpoint;
 import org.patryk3211.powergrid.electricity.wire.powercord.IAcceptCord;
 
-@MethodsReturnNonnullByDefault
 public class CordJunctionBlock extends DirectionalElectricBlock implements IBE<CordJunctionBlockEntity>, IAcceptCord {
     private static final VoxelShaper SHAPER = VoxelShaper.forDirectional(box(4, 0, 4, 12, 3, 12), Direction.DOWN);
 
@@ -92,7 +90,7 @@ public class CordJunctionBlock extends DirectionalElectricBlock implements IBE<C
         var facing = state.getValue(FACING);
 
         var center = Vec3.atCenterOf(pos);
-        var normal = facing.getNormal();
+        var normal = facing.getUnitVec3i();
         var point = center.add(normal.getX() * 0.40625, normal.getY() * 0.40625, normal.getZ() * 0.40625);
 
         var loc = context.getClickLocation();
@@ -130,7 +128,7 @@ public class CordJunctionBlock extends DirectionalElectricBlock implements IBE<C
         var facing = state.getValue(FACING);
 
         var center = Vec3.atCenterOf(hit.getBlockPos());
-        var normal = facing.getNormal();
+        var normal = facing.getUnitVec3i();
         var point = Vec3.ZERO.add(normal.getX() * 0.40625, normal.getY() * 0.40625, normal.getZ() * 0.40625);
 
         var loc = hit.getLocation();

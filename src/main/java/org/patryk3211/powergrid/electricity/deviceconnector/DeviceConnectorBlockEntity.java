@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.deviceconnector;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -42,7 +42,7 @@ public class DeviceConnectorBlockEntity extends ElectricBlockEntity implements I
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         proxyBehaviour = makeBridge();
         electricBehaviour = proxyBehaviour;
         behaviours.add(electricBehaviour);

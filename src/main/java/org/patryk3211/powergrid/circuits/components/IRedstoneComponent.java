@@ -38,14 +38,14 @@ public interface IRedstoneComponent {
     }
 
     static void notifyNeighbours(@NotNull PlacedComponent component) {
-        var state = component.getWorld().getBlockState(component.getPos());
+        var state = component.getLevel().getBlockState(component.getPos());
         var circuit = (CircuitBoardBlock) state.getBlock();
         if(component.has(Orientation.PROPERTY)) {
             var updateDir = CircuitBoardBlock.getDirection(state, component.get(Orientation.PROPERTY));
             var updatePos = component.getPos().relative(updateDir);
-            component.getWorld().neighborChanged(updatePos, circuit, component.getPos());
+            component.getLevel().neighborChanged(updatePos, circuit, component.getPos());
         } else {
-            component.getWorld().blockUpdated(component.getPos(), circuit);
+            component.getLevel().blockUpdated(component.getPos(), circuit);
         }
     }
 }

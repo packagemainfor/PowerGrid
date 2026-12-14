@@ -15,9 +15,15 @@
  */
 package org.patryk3211.powergrid.electricity.transformer;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -77,7 +83,7 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
     public abstract double couplingFactor();
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         registerAwardables(behaviours, ModdedAdvancements.TRANSFORMER);
     }
@@ -104,7 +110,7 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
                 award(ModdedAdvancements.TRANSFORMER);
             }
         }
-        if(thermalBehaviour != null && !level.isClientSide)
+        if(thermalBehaviour != null && !level.isClientSide())
             thermalBehaviour.applyTickPower(power);
         super.tick();
     }
@@ -122,17 +128,17 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(ValueInput tag, boolean clientPacket) {
         boolean rebuild = false;
         if(tag.contains("Primary")) {
-            var primary = tag.getCompound("Primary");
-            rebuild |= primaryCoil.readNbt(primary);
+            var primary = tag.childOrEmpty("Primary");
+            rebuild |= primaryCoil.read(primary);
         } else if(primaryCoil != null) {
             rebuild |= primaryCoil.clear();
         }
 
         if(tag.contains("Secondary")) {
-            var secondary = tag.getCompound("Secondary");
+            var secondary = tag.childOrEmpty("Secondary");
             rebuild |= secondaryCoil.readNbt(secondary);
         } else if(primaryCoil != null) {
             rebuild |= secondaryCoil.clear();
@@ -144,34 +150,34 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
         }
 
         if(splittingTransformers() && couplingI1 != null && couplingI2 != null) {
-            var avgData = tag.getList("TrAvgDat", CompoundTag.TAG_DOUBLE);
+            var avgData = tag.childrenListOrEmpty("TrAvgDat", CompoundTag.TAG_DOUBLE);
             if(avgData.size() == AVG_SAMPLE_COUNT) {
                 for(int i = 0; i < AVG_SAMPLE_COUNT; ++i) {
-                    couplingI1.samples[i] = avgData.getDouble(i * 2);
-                    couplingI2.samples[i] = avgData.getDouble(i * 2 + 1);
+                    couplingI1.samples[i] = avgData.getDoubleOr(i * 2, 0);
+                    couplingI2.samples[i] = avgData.getDoubleOr(i * 2 + 1, 0);
                 }
-                couplingI1.avgHead = tag.getInt("PAvgHead");
-                couplingI2.avgHead = tag.getInt("SAvgHead");
+                couplingI1.avgHead = tag.getIntOr("PAvgHead", 0);
+                couplingI2.avgHead = tag.getIntOr("SAvgHead", 0);
             }
         }
 
-        super.read(tag, registries, clientPacket);
+        super.read(tag, clientPacket);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
 
         if(primaryCoil != null && primaryCoil.isDefined()) {
             var primary = new CompoundTag();
             primaryCoil.writeNbt(primary);
-            tag.put("Primary", primary);
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Primary", primary);
         }
 
         if(secondaryCoil != null && secondaryCoil.isDefined()) {
             var secondary = new CompoundTag();
             secondaryCoil.writeNbt(secondary);
-            tag.put("Secondary", secondary);
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Secondary", secondary);
         }
 
         if(splittingTransformers() && couplingI1 != null && couplingI2 != null) {
@@ -180,26 +186,26 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
                 avgData.add(DoubleTag.valueOf(couplingI1.samples[i]));
                 avgData.add(DoubleTag.valueOf(couplingI2.samples[i]));
             }
-            tag.put("TrAvgDat", avgData);
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "TrAvgDat", avgData);
             tag.putInt("PAvgHead", couplingI1.avgHead);
             tag.putInt("SAvgHead", couplingI2.avgHead);
         }
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
 
         if(primaryCoil != null && primaryCoil.isDefined()) {
             var primary = new CompoundTag();
             primaryCoil.writeNbt(primary);
-            tag.put("Primary", primary);
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Primary", primary);
         }
 
         if(secondaryCoil != null && secondaryCoil.isDefined()) {
             var secondary = new CompoundTag();
             secondaryCoil.writeNbt(secondary);
-            tag.put("Secondary", secondary);
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Secondary", secondary);
         }
     }
 
@@ -233,7 +239,7 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
     public void makePrimary(int terminal1, int terminal2, int turns, Item item) {
         primaryCoil.set(terminal1, terminal2, turns, item);
         electricBehaviour.rebuildCircuit(false);
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             updateCoilBlockState();
         }
         notifyUpdate();
@@ -250,7 +256,7 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
     public void makeSecondary(int terminal1, int terminal2, int turns, Item item) {
         secondaryCoil.set(terminal1, terminal2, turns, item);
         electricBehaviour.rebuildCircuit(false);
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             updateCoilBlockState();
         }
         notifyUpdate();
@@ -267,7 +273,7 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
     public void removeSecondary() {
         secondaryCoil.clear();
         electricBehaviour.rebuildCircuit(false);
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             updateCoilBlockState();
         }
         notifyUpdate();
@@ -276,7 +282,7 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
     public void removePrimary() {
         primaryCoil.clear();
         electricBehaviour.rebuildCircuit(false);
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             updateCoilBlockState();
         }
         notifyUpdate();

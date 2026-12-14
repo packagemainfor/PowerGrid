@@ -1,15 +1,15 @@
 package org.patryk3211.powergrid.electricity.solarpanel;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.SubLevelAccess;
-import dev.ryanhcode.sable.companion.math.BoundingBox3d;
-import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.Contraption;
-import com.simibubi.create.content.contraptions.ContraptionCollider;
-import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.Contraption;
-import com.simibubi.create.content.contraptions.ContraptionCollider;
-import dev.ryanhcode.sable.companion.math.JOMLConversion;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.SubLevelAccess;
+import org.patryk3211.powergrid.compat.sable.BoundingBox3d;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
+import com.zurrtum.create.content.contraptions.Contraption;
+import com.zurrtum.create.content.contraptions.ContraptionCollider;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
+import com.zurrtum.create.content.contraptions.Contraption;
+import com.zurrtum.create.content.contraptions.ContraptionCollider;
+import org.patryk3211.powergrid.compat.sable.JOMLConversion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -57,7 +57,7 @@ public class SolarHelper {
     }
 
     public static double getAM(Level world){
-        var sunAngle = Math.max(0, Math.cos(world.getSunAngle(0)));
+        var sunAngle = Math.max(0, Math.cos(org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world)));
         if (sunAngle <= 0) {
             return Double.POSITIVE_INFINITY;
         }
@@ -237,7 +237,7 @@ public class SolarHelper {
         if (subLevel == null) {
             if (!world.canSeeSky(pos)) {
                 var topY = world.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
-                var list = DDA(world, pos.getCenter(), pos.getCenter().add(0, topY - pos.getY(), 0));
+                var list = DDA(world, net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, topY - pos.getY(), 0));
                 boolean hit = false;
                 for (DDAHit result : list) {
                     BlockState blockState;
@@ -274,7 +274,7 @@ public class SolarHelper {
             var topYSubLevel = world.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
             boolean hit = false;
             if (topYSubLevel > pos.getY()) {
-                var list = DDA(world, pos.getCenter(), pos.getCenter().add(0, topYSubLevel - pos.getY(), 0));
+                var list = DDA(world, net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, topYSubLevel - pos.getY(), 0));
                 for (DDAHit result : list) {
                     BlockState blockState;
                     if (result.contraption() != null) {
@@ -302,7 +302,7 @@ public class SolarHelper {
             }
 
             if (topYWorld > worldPos.getY()) {
-                var list = DDA(world, worldPos.getCenter(), worldPos.getCenter().add(0, topYWorld - worldPos.getY(), 0));
+                var list = DDA(world, net.minecraft.world.phys.Vec3.atCenterOf(worldPos), net.minecraft.world.phys.Vec3.atCenterOf(worldPos).add(0, topYWorld - worldPos.getY(), 0));
                 for (DDAHit result : list) {
                     BlockState blockState;
                     if (result.contraption() != null) {
@@ -373,6 +373,10 @@ public class SolarHelper {
     }
     public static double noct() {
         return ModdedConfigs.server().electricity.solarPanelNOCT.get();
+    }
+
+    public static double getSunAngle(net.minecraft.world.level.Level level) {
+        return ((level.getOverworldClockTime() % 24000L) / 24000.0) * Math.PI * 2;
     }
 
 }

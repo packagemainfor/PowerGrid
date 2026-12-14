@@ -49,17 +49,17 @@ public class DeferredJunctionWireEndpoint implements IWireEndpoint {
 
     @Override
     public void read(CompoundTag nbt) {
-        var posArray = nbt.getIntArray("Pos");
+        var posArray = nbt.getIntArray("Pos").orElse(new int[0]);
         entityPos = new BlockPos(posArray[0], posArray[1], posArray[2]);
-        entityId = nbt.getUUID("Id");
-        segmentIndex = nbt.getInt("Index");
-        segmentPoint = nbt.getInt("Point");
+        entityId = nbt.getIntArray("Id").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null);
+        segmentIndex = nbt.getIntOr("Index", 0);
+        segmentPoint = nbt.getIntOr("Point", 0);
     }
 
     @Override
     public void write(CompoundTag nbt) {
         nbt.putIntArray("Pos", new int[] { entityPos.getX(), entityPos.getY(), entityPos.getZ() });
-        nbt.putUUID("Id", entityId);
+        nbt.putIntArray("Id", net.minecraft.core.UUIDUtil.uuidToIntArray(entityId));
         nbt.putInt("Index", segmentIndex);
         nbt.putInt("Point", segmentPoint);
     }
@@ -77,11 +77,11 @@ public class DeferredJunctionWireEndpoint implements IWireEndpoint {
     public Vec3 getExactPosition(Level world) {
         var wire = getEntity(world);
         if(wire == null)
-            return entityPos.getCenter();
+            return net.minecraft.world.phys.Vec3.atCenterOf(entityPos);
         if(segmentIndex >= wire.segments.size())
             segmentIndex = wire.segments.size() - 1;
         if(segmentIndex < 0)
-            return entityPos.getCenter();
+            return net.minecraft.world.phys.Vec3.atCenterOf(entityPos);
         var segment = wire.segments.get(segmentIndex);
         return segment.start.relative(segment.direction, segmentPoint / 16f);
     }

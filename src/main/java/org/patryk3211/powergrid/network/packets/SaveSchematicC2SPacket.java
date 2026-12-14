@@ -48,7 +48,7 @@ public class SaveSchematicC2SPacket implements C2SPacket {
     public SaveSchematicC2SPacket(FriendlyByteBuf buf) {
         pos = buf.readBlockPos();
         if(buf.readBoolean()) {
-            nbt = buf.readNbt();
+            nbt = buf.read();
             if(buf.readBoolean()) {
                 name = buf.readUtf();
             }
@@ -74,10 +74,10 @@ public class SaveSchematicC2SPacket implements C2SPacket {
 
     @Override
     public void handle(ServerPlayer player) {
-        var be = player.serverLevel().getBlockEntity(pos);
+        var be = player.level().getBlockEntity(pos);
         if(be instanceof CircuitDesignTableBlockEntity table) {
             if(nbt != null) {
-                table.getSchematic().deserializeNbt(player.serverLevel().registryAccess(), nbt);
+                table.getSchematic().deserializeNbt(player.level().registryAccess(), nbt);
                 table.setSchematicName(name);
                 table.notifyUpdate();
 
@@ -94,7 +94,7 @@ public class SaveSchematicC2SPacket implements C2SPacket {
             }
         } else if(be instanceof ISchematicHolder holder) {
             if(player.isCreative() && nbt != null) {
-                holder.setSchematic(CircuitSchematic.fromNbt(player.serverLevel().registryAccess(), nbt));
+                holder.setSchematic(CircuitSchematic.fromNbt(player.level().registryAccess(), nbt));
             }
         }
     }

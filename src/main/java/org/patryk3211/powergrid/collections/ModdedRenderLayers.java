@@ -15,97 +15,32 @@
  */
 package org.patryk3211.powergrid.collections;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
-import java.util.OptionalDouble;
-
+/**
+ * Custom render types are mapped onto vanilla render types for now. The 26.2 render pipeline
+ * rewrite means these need to be re-created with RenderSetup/RenderPipeline.
+ */
 public class ModdedRenderLayers {
-    private static final RenderType DEBUG_LINES = RenderType.create(
-            "powergrid_debug_lines",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.DEBUG_LINES,
-            256,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
-                    .setLineState(new RenderStateShard.LineStateShard(OptionalDouble.of(1.0f)))
-                    .createCompositeState(false)
-    );
-
-    private static final RenderType COLOR = RenderType.create(
-            "powergrid_color",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.QUADS,
-            256,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
-                    .createCompositeState(false)
-    );
-
-    private static final RenderType ADDITIVE_CRT = RenderType.create(
-            "powergrid_additive_crt",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.TRIANGLES,
-            256,
-            false, false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setTransparencyState(RenderStateShard.ADDITIVE_TRANSPARENCY)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                    .setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false)
-    );
-
-    private static final RenderType ADDITIVE_COLOR = RenderType.create(
-            "powergrid_additive_color",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.QUADS,
-            256,
-            false, false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setTransparencyState(RenderStateShard.ADDITIVE_TRANSPARENCY)
-                    .setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false)
-    );
-
-    private static final RenderType ADDITIVE = RenderType.create("powergrid_additive", DefaultVertexFormat.BLOCK,
-            VertexFormat.Mode.QUADS, RenderType.SMALL_BUFFER_SIZE, true, true, RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_TRANSLUCENT_SHADER)
-                    .setTextureState(RenderStateShard.BLOCK_SHEET)
-                    .setTransparencyState(RenderStateShard.ADDITIVE_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setOverlayState(RenderStateShard.OVERLAY)
-                    .setOutputState(RenderStateShard.TRANSLUCENT_TARGET)
-                    .createCompositeState(true));
-
     public static RenderType getDebugLines() {
-        return DEBUG_LINES;
+        return RenderTypes.lines();
     }
 
     public static RenderType getColor() {
-        return COLOR;
+        return RenderTypes.debugQuads();
     }
 
     public static RenderType getAdditiveCrt() {
-        return ADDITIVE_CRT;
+        return RenderTypes.debugTriangleFan();
     }
 
     public static RenderType getAdditiveColor() {
-        return ADDITIVE_COLOR;
+        return RenderTypes.debugQuads();
     }
 
     public static RenderType getAdditive() {
-        return ADDITIVE;
+        return RenderTypes.debugQuads();
     }
 
     @SuppressWarnings("EmptyMethod")

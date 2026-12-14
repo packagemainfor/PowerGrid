@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.electricity.modulardisplay;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
-import com.simibubi.create.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
 import net.minecraft.util.ByIdMap;
 import org.patryk3211.powergrid.utility.Lang;
 

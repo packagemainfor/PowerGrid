@@ -33,17 +33,17 @@ public class ConstantProperty extends ComponentProperty<String> {
 
     @Override
     public String parse(String value) throws RuntimeException {
-        return this.value.getString();
+        return this.getValue().getString();
     }
 
     @Override
     public String toString(String value) {
-        return this.value.getString();
+        return this.getValue().getString();
     }
 
     @Override
     public String read(HolderLookup.Provider registries, @Nullable Tag element) {
-        return this.value.getString();
+        return this.getValue().getString();
     }
 
     @Override
@@ -53,6 +53,6 @@ public class ConstantProperty extends ComponentProperty<String> {
 
     @Override
     public String defaultValue() {
-        return this.value.getString();
+        return this.getValue().getString();
     }
 }

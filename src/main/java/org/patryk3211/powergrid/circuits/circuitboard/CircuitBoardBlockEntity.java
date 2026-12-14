@@ -15,13 +15,19 @@
  */
 package org.patryk3211.powergrid.circuits.circuitboard;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.kinetics.fan.AirCurrent;
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.content.kinetics.fan.AirCurrent;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -132,14 +138,14 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour.setSyncAppender(this);
     }
 
     @Override
     public void setSchematic(CircuitSchematic schematic) {
-        if(level.isClientSide)
+        if(level.isClientSide())
             return;
         if(schematic == null) {
             level.destroyBlock(worldPosition, false);
@@ -154,7 +160,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
         if(baked == null)
             return;
         baked.read(registries, tag, false);
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             notifyUpdate();
     }
 
@@ -360,7 +366,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
         }
         electricBehaviour.rebuildCircuit(true);
         if(level != null) {
-            if(level.isClientSide)
+            if(level.isClientSide())
                 Component.modelChanged(worldPosition);
             edgeConnect();
         }
@@ -407,7 +413,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     public void initialize() {
         super.initialize();
         edgeConnect();
-        if(level.isClientSide) {
+        if(level.isClientSide()) {
             // Layer position doesn't matter here.
             ModdedPackets.sendToServer(new EndpointTrackingC2SPacket(new CircuitBoardEndpoint(worldPosition, 0, 0), false));
         }
@@ -465,29 +471,29 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        tag.put("Schematic", schematic.serializeNbt(registries));
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Schematic", schematic.serializeNbt(registries));
         if(baked != null)
             baked.write(tag);
-        super.write(tag, registries, clientPacket);
+        super.write(tag, clientPacket);
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
-        tag.put("Schematic", schematic.serializeSafeNbt(registries));
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
+        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Schematic", schematic.serializeSafeNbt(registries));
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(ValueInput tag, boolean clientPacket) {
         if(!tag.contains("Schematic")) {
             if(level != null)
                 level.destroyBlock(worldPosition, false);
             return;
         }
-        super.read(tag, registries, clientPacket);
-        if(!clientPacket || tag.getBoolean("Rebuild") || baked == null) {
-            schematic.deserializeNbt(registries, tag.getCompound("Schematic"));
+        super.read(tag, clientPacket);
+        if(!clientPacket || tag.getBooleanOr("Rebuild", false) || baked == null) {
+            schematic.deserializeNbt(registries, tag.childOrEmpty("Schematic"));
             bakeCircuit();
         }
         if(baked != null)
@@ -578,7 +584,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     @Override
     public void invalidate() {
         super.invalidate();
-        if(level.isClientSide) {
+        if(level.isClientSide()) {
             // Layer position doesn't matter here.
             ModdedPackets.sendToServer(new EndpointTrackingC2SPacket(new CircuitBoardEndpoint(worldPosition, 0, 0), true));
         }
@@ -687,7 +693,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     public ItemRequirement getRequiredItems(BlockState state) {
         var stack = ModdedBlocks.CIRCUIT_BOARD.asStack();
         var tag = new CompoundTag();
-        tag.put("Schematic", schematic.serializeSafeNbt(level.registryAccess()));
+        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Schematic", schematic.serializeSafeNbt(level.registryAccess()));
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, stack);
     }

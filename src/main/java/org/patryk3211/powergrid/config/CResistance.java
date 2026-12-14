@@ -19,11 +19,12 @@ import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import com.zurrtum.create.catnip.config.Builder;
+import com.zurrtum.create.catnip.config.DoubleRawValue;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
 
@@ -34,12 +35,12 @@ import java.util.function.DoubleSupplier;
 public class CResistance extends ConfigBase implements ResistanceValues.Provider {
     private static final int VERSION = 3;
 
-    private static final Object2DoubleMap<ResourceLocation> DEFAULT_RESISTANCES = new Object2DoubleOpenHashMap<>();
+    private static final Object2DoubleMap<Identifier> DEFAULT_RESISTANCES = new Object2DoubleOpenHashMap<>();
 
-    protected final Map<ResourceLocation, ModConfigSpec.ConfigValue<Double>> resistances = new HashMap<>();
+    protected final Map<Identifier, DoubleRawValue> resistances = new HashMap<>();
 
     @Override
-    public void registerAll(ModConfigSpec.Builder builder) {
+    public void registerAll(Builder builder) {
         builder.comment(".", Comments.ohm, Comments.resistance)
                 .push("resistance");
         DEFAULT_RESISTANCES.forEach((id, value) -> this.resistances.put(id, builder.define(id.getPath(), value)));

@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.circuits.gui;
 
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
+import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.gui.Font;
 import org.patryk3211.powergrid.circuits.components.properties.PropertyEntry;
 

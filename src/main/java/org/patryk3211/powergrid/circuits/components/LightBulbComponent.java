@@ -15,13 +15,17 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.render.RenderTypes;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.NotNull;
@@ -80,7 +84,7 @@ public class LightBulbComponent extends OrientableComponent implements IRendered
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         var glowModel = ModdedPartialModels.LIGHT_BULB_GLOW_DYED;
         var bulbModel = ModdedPartialModels.LIGHT_BULB_BULB_DYED;
 
@@ -98,7 +102,7 @@ public class LightBulbComponent extends OrientableComponent implements IRendered
         // Render the bulb here to avoid adding all circuit board quads to cutout layer.
         var bulb = CachedBuffers.partial(bulbModel, be.getBlockState());
         bulb.color(red, green, blue, 255);
-        bulb.light(light).renderInto(ms, bufferSource.getBuffer(RenderType.cutoutMipped()));
+        bulb.light(light).renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGPGRenderTypes.cutoutMipped()));
         
         int a = 0, r = 0, g = 0, b = 0;
         if(placed.customData instanceof FloatPair temps) {
@@ -114,11 +118,11 @@ public class LightBulbComponent extends OrientableComponent implements IRendered
             buffer
                     .disableDiffuse()
                     .color(r, g, b, 255)
-                    .light(LightTexture.FULL_BRIGHT)
+                    .light(LightCoordsUtil.FULL_BRIGHT)
                     .translate(center, center, center)
                     .rotateYDegrees(orientation.ordinal() * 90)
                     .translateBack(center, center, center)
-                    .renderInto(ms, bufferSource.getBuffer(RenderTypes.additive()));
+                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
         }
     }
 }

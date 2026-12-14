@@ -17,7 +17,7 @@ package org.patryk3211.powergrid.circuits.components.properties;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class ComponentProperty<T> {
@@ -47,8 +47,8 @@ public abstract class ComponentProperty<T> {
         return (X) this;
     }
 
-    public ResourceLocation id() {
-        return ResourceLocation.fromNamespaceAndPath(namespace, name);
+    public Identifier id() {
+        return Identifier.fromNamespaceAndPath(namespace, name);
     }
 
     public String translationKey() {

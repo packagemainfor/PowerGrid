@@ -15,15 +15,19 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.render.RenderTypes;
-import net.createmod.catnip.animation.LerpedFloat;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.NotNull;
 import org.patryk3211.powergrid.PowerGrid;
@@ -67,13 +71,13 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
     }
 
     @Override
-    public @NotNull ResourceLocation getModelId(@NotNull PlacedComponent component) {
+    public @NotNull Identifier getModelId(@NotNull PlacedComponent component) {
         var id = ComponentRegistry.getId(this);
         return component.get(VERTICAL) ? id.withSuffix("_vertical") : id;
     }
 
     @Override
-    public @NotNull Collection<ResourceLocation> requestedModels() {
+    public @NotNull Collection<Identifier> requestedModels() {
         var id = ComponentRegistry.getId(this);
         return List.of(id, id.withSuffix("_vertical"));
     }
@@ -160,10 +164,10 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         // Render the bulb here to avoid adding all circuit board quads to translucent layer.
         var bulb = CachedBuffers.partial(ModdedPartialModels.NEON_TUBE_BULB, be.getBlockState());
-        bulb.light(light).renderInto(ms, bufferSource.getBuffer(RenderType.translucent()));
+        bulb.light(light).renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGPGRenderTypes.translucent()));
 
         var glowPartial = placed.get(VERTICAL) ? ModdedPartialModels.NEON_TUBE_VERTICAL_GLOW : ModdedPartialModels.NEON_TUBE_GLOW;
         var yRotation = placed.get(VERTICAL) ? 0 : 1;
@@ -195,23 +199,23 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
             buffer
                     .disableDiffuse()
                     .color(r1, g1, b1, 255)
-                    .light(LightTexture.FULL_BRIGHT)
+                    .light(LightCoordsUtil.FULL_BRIGHT)
                     .translate(center, center, center)
                     .rotateYDegrees(yRotation * orientation.ordinal() * 90)
                     .translateBack(center, center, center)
-                    .renderInto(ms, bufferSource.getBuffer(RenderTypes.additive()));
+                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
         }
         if(a2 != 0) {
             var buffer = CachedBuffers.partial(glowPartial, be.getBlockState());
             buffer
                     .disableDiffuse()
                     .color(r2, g2, b2, 255)
-                    .light(LightTexture.FULL_BRIGHT)
+                    .light(LightCoordsUtil.FULL_BRIGHT)
                     .translate(center, center, center)
                     .rotateYDegrees(yRotation * (180 + orientation.ordinal() * 90))
                     .translateBack(center, center, center)
                     .translate(0, lowerOffset, 0)
-                    .renderInto(ms, bufferSource.getBuffer(RenderTypes.additive()));
+                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
         }
     }
 }

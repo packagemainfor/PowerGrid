@@ -14,12 +14,35 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.utility;
+import org.patryk3211.powergrid.kinetics.generator.winding.WindingBlock;
+import org.patryk3211.powergrid.kinetics.generator.rotor.AbstractRotorBlock;
+import org.patryk3211.powergrid.kinetics.generator.inductionrotor.VerticalCommutatorBlock;
+import org.patryk3211.powergrid.kinetics.base.TunedBlock;
+import org.patryk3211.powergrid.general.ceilingtile.lamp.CeilingTileLampBlock;
+import org.patryk3211.powergrid.electricity.transformer.TransformerSmallBlock;
+import org.patryk3211.powergrid.electricity.transformer.TransformerMediumBlock;
+import org.patryk3211.powergrid.electricity.transformer.NetherTransformerBlock;
+import org.patryk3211.powergrid.electricity.light.fixture.LightFixtureBlock;
+import org.patryk3211.powergrid.electricity.light.factorylight.FactoryLightBlock;
+import org.patryk3211.powergrid.electricity.fuse.FuseHolderBlock;
+import org.patryk3211.powergrid.electricity.electricswitch.SwitchBlock;
+import org.patryk3211.powergrid.electricity.electricswitch.HvSwitchBlock;
+import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableBlock;
+import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Item;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.providers.DataGenContext;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsScreen;
-import net.createmod.catnip.gui.ScreenOpener;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+
+
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsScreen;
+import com.zurrtum.create.client.catnip.gui.ScreenOpener;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -37,7 +60,7 @@ public class CustomValueSettingsScreen extends ValueSettingsScreen {
         return new ValueSettingsBoard(title, maxValue, milestoneInterval, rows, new ValueSettingsFormatter(CustomValueSettingsScreen::simpleFormat));
     }
 
-    public static MutableComponent simpleFormat(ValueSettingsBehaviour.ValueSettings settings) {
+    public static MutableComponent simpleFormat(ValueSettings settings) {
         return Lang.number(settings.value()).component();
     }
 
@@ -54,16 +77,16 @@ public class CustomValueSettingsScreen extends ValueSettingsScreen {
     }
 
     // This is always called on server side
-    private final Consumer<ValueSettingsBehaviour.ValueSettings> saveCallback;
+    private final Consumer<ValueSettings> saveCallback;
 
-    public CustomValueSettingsScreen(BlockPos pos, ValueSettingsBoard board, ValueSettingsBehaviour.ValueSettings valueSettings, Consumer<ValueSettingsBehaviour.ValueSettings> saveCallback) {
+    public CustomValueSettingsScreen(BlockPos pos, ValueSettingsBoard board, ValueSettings valueSettings, Consumer<ValueSettings> saveCallback) {
         super(pos, board, valueSettings, $ -> {}, 1001);
         this.saveCallback = saveCallback;
     }
 
     @Override
     protected void saveAndClose(double pMouseX, double pMouseY) {
-        ValueSettingsBehaviour.ValueSettings closest = getClosestCoordinate((int) pMouseX, (int) pMouseY);
+        ValueSettings closest = getClosestCoordinate((int) pMouseX, (int) pMouseY);
         saveCallback.accept(closest);
         onClose();
     }

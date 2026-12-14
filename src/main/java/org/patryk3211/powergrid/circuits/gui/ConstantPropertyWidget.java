@@ -15,8 +15,10 @@
  */
 package org.patryk3211.powergrid.circuits.gui;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 import org.patryk3211.powergrid.circuits.components.properties.PropertyEntry;
 
@@ -28,18 +30,18 @@ public class ConstantPropertyWidget<T> extends PropertyWidget<T, PropertyEntry<T
     }
 
     @Override
-    protected void doRender(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void doRender(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks) {
         int x = getX();
         int y = getY();
 
-        ctx.blit(PROPERTIES, x, y, 0, 99, 60, 20);
+        GuiCompat.blit(ctx, PROPERTIES, x, y, 0, 99, 60, 20);
 
         var text = property.stringValue();
         int len = textRenderer.width(text);
-        ctx.drawString(textRenderer, text, x + 60 - len - 8, y + 6, 0xFF404040, false);
+        ctx.text(textRenderer, text, x + 60 - len - 8, y + 6, 0xFF404040, false);
     }
 
-    @Override
+    
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         return false;
     }

@@ -15,7 +15,11 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.inductionrotor;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -83,7 +87,7 @@ public class CommutatorBlockEntity extends RotorBlockEntity implements IElectric
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         rotorBehaviour.setChangeCallback(this::assemblyChanged);
 
@@ -135,20 +139,20 @@ public class CommutatorBlockEntity extends RotorBlockEntity implements IElectric
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        resistance = tag.getFloat("Resistance");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        resistance = tag.getFloatOr("Resistance", 0f);
         if(source != null) {
-            source.setEmfValue(tag.getFloat("EmfState"));
+            source.setEmfValue(tag.getFloatOr("EmfState", 0f));
             source.setResistance(resistance);
         } else {
-            emf = tag.getFloat("EmfState");
+            emf = tag.getFloatOr("EmfState", 0f);
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(source != null) {
             tag.putFloat("EmfState", (float) source.getEmfValue());
             tag.putFloat("Resistance", resistance);
@@ -177,7 +181,7 @@ public class CommutatorBlockEntity extends RotorBlockEntity implements IElectric
             List<TransmissionLinePart> wires = null;
             ElectricBehaviour oldBehaviour = electricBehaviour;
             source = oldSource;
-            if(proxyTarget.getValue() == null && source != null && !(electricBehaviour instanceof ProxyElectricBehaviour)) {
+            if(proxyTarget.value == null && source != null && !(electricBehaviour instanceof ProxyElectricBehaviour)) {
                 // Not going to be a proxy and we have a good behavior.
                 source.setResistance(resistance);
             } else {
@@ -204,7 +208,7 @@ public class CommutatorBlockEntity extends RotorBlockEntity implements IElectric
             totalFieldStrength.updateDependency(rotors.toArray(Precalculated[]::new));
             setChanged();
         }
-        if(!level.isClientSide) {
+        if(!level.isClientSide()) {
             if(source != null) {
                 level.blockEntityChanged(worldPosition);
             }
@@ -217,11 +221,11 @@ public class CommutatorBlockEntity extends RotorBlockEntity implements IElectric
             if(!(getBlockState().getBlock() instanceof ICommutator brushes))
                 return;
 
-            var r = level.random;
+            var r = level.getRandom();
             while(chance > 0) {
                 if(r.nextFloat() < chance) {
                     boolean secondBrush = r.nextBoolean();
-                    var pos = getBlockPos().getCenter();
+                    var pos = net.minecraft.world.phys.Vec3.atCenterOf(getBlockPos());
                     var brushOffset = brushes.brushOffset(getBlockState()).offsetRandom(r, 1 / 16f);
 
                     pos = secondBrush ? pos.add(brushOffset) : pos.subtract(brushOffset);

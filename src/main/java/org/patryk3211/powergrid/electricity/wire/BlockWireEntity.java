@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -117,8 +117,8 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         }
     }
 
-    @Override
-    protected AABB makeBoundingBox() {
+    
+    protected AABB powerGrid$boundingBox() {
         if(mainBoundingBox != null) {
             return mainBoundingBox.move(position());
         } else {
@@ -196,7 +196,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         var temperature = getTemperature();
 
         if(isOverheated()) {
-            if(world.isClientSide && !particlesSpawned) {
+            if(world.isClientSide() && !particlesSpawned) {
                 for(var segment : segments) {
                     var dir = segment.vector();
                     int pointCount = Math.round(segment.length() / 0.25f);
@@ -210,7 +210,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
                 }
                 particlesSpawned = true;
             }
-        } else if(temperature >= overheatTemperature - 50 && world.isClientSide) {
+        } else if(temperature >= overheatTemperature - 50 && world.isClientSide()) {
             var segment = segments.get(random.nextInt(segments.size()));
             var dir = segment.vector();
             float r = random.nextFloat();
@@ -221,11 +221,11 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         }
     }
 
-    @Override
+    
     public @Nullable ItemEntity spawnAtLocation(ItemStack stack, float yOffset) {
         if (stack.isEmpty()) {
             return null;
-        } else if (this.level().isClientSide) {
+        } else if (this.level().isClientSide()) {
             return null;
         } else {
             var center = mainBoundingBox.getCenter();
@@ -245,7 +245,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         super.readAdditionalSaveData(nbt);
 
         segments.clear();
-        var segmentList = nbt.getList("Segments", Tag.TAG_COMPOUND);
+        var segmentList = nbt.getListOrEmpty("Segments");
         for(var segment : segmentList) {
             var point = new Point((CompoundTag) segment);
             segments.add(point);
@@ -272,7 +272,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         var stack = player.getItemInHand(hand);
         if(IWire.isWire(player.level(), stack.getItem())) {
             // Connect wire to wire.
-            if(player.level().isClientSide) {
+            if(player.level().isClientSide()) {
                 return ClientWireInteractions.attachWire(this);
             } else {
                 // Server side.
@@ -280,7 +280,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
             }
         } else if(stack.getItem() == ModdedItems.WIRE_CUTTER.get()) {
             if(!player.isShiftKeyDown()) {
-                if(player.level().isClientSide) {
+                if(player.level().isClientSide()) {
                     // Cut a segment of the wire.
                     return ClientWireInteractions.segmentCut(this);
                 } else {
@@ -327,7 +327,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
             return;
         }
         int items = (int) removedSegment.length();
-        if(items > 0 && !level().isClientSide) {
+        if(items > 0 && !level().isClientSide()) {
             var start = removedSegment.start;
             var vector = removedSegment.vector();
             if(getWireCount() <= items)
@@ -378,7 +378,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
     }
 
     public void extend(List<Point> points, int newItems, boolean notify) {
-        if(level().isClientSide)
+        if(level().isClientSide())
             return;
         incrementWireCount(newItems);
         this.segments.addAll(points);
@@ -394,7 +394,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
 
     public JunctionWireEndpoint split(int segmentIndex, int segmentPoint) {
         var world = level();
-        if(world.isClientSide)
+        if(world.isClientSide())
             return null;
 
         var segment = segments.get(segmentIndex);
@@ -461,8 +461,8 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         }
 
         public Point(CompoundTag tag) {
-            this.direction = Direction.from3DDataValue(tag.getInt("Direction"));
-            this.gridLength = tag.getInt("Length");
+            this.direction = Direction.from3DDataValue(tag.getIntOr("Direction", 0));
+            this.gridLength = tag.getIntOr("Length", 0);
         }
 
         public CompoundTag serialize() {

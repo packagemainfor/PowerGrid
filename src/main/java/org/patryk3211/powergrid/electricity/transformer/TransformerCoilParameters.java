@@ -17,7 +17,7 @@ package org.patryk3211.powergrid.electricity.transformer;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 public class TransformerCoilParameters {
@@ -40,11 +40,11 @@ public class TransformerCoilParameters {
         var oldT1 = terminal1;
         var oldT2 = terminal2;
 
-        turns = tag.getInt("Turns");
-        terminal1 = tag.getInt("Terminal1");
-        terminal2 = tag.getInt("Terminal2");
+        turns = tag.getIntOr("Turns", 0);
+        terminal1 = tag.getIntOr("Terminal1", 0);
+        terminal2 = tag.getIntOr("Terminal2", 0);
 
-        var identifier = ResourceLocation.parse(tag.getString("Item"));
+        var identifier = Identifier.parse(tag.getStringOr("Item", ""));
         item = BuiltInRegistries.ITEM.get(identifier);
 
         return turns != oldTurns || terminal1 != oldT1 || terminal2 != oldT2;

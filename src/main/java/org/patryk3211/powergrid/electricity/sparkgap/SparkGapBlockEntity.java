@@ -15,9 +15,13 @@
  */
 package org.patryk3211.powergrid.electricity.sparkgap;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import net.createmod.catnip.math.VecHelper;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -50,7 +54,7 @@ public class SparkGapBlockEntity extends ElectricBlockEntity implements SparkSou
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
 
         setting = new SparkGapValueBehaviour(Lang.translateDirect("devices.spark_gap.voltage"), this, new BoxTransform());
@@ -71,8 +75,8 @@ public class SparkGapBlockEntity extends ElectricBlockEntity implements SparkSou
     @Override
     public void tick() {
         super.tick();
-        if(level.isClientSide && plasmaChannel.getState()) {
-            var center = worldPosition.getCenter().subtract(0, 0.125f, 0);
+        if(level.isClientSide() && plasmaChannel.getState()) {
+            var center = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition).subtract(0, 0.125f, 0);
             float offset = (1 + setting.getValue() * 2.8f / 18f) / 33f;
 
             var axis = getBlockState().getValue(SparkGapBlock.HORIZONTAL_AXIS);
@@ -84,7 +88,7 @@ public class SparkGapBlockEntity extends ElectricBlockEntity implements SparkSou
                     start.x, start.y, start.z, 0, 0, 0);
             double dist = start.distanceTo(end);
             int sparks = (int) (dist / 0.05f);
-            var random = level.random;
+            var random = level.getRandom();
             for(int i = 0; i < sparks + 1; ++i) {
                 double x = Mth.lerp((float) i / sparks, start.x, end.x) + random.nextFloat() * 0.05f - 0.025f;
                 double y = Mth.lerp((float) i / sparks, start.y, end.y) + random.nextFloat() * 0.05f - 0.025f;
@@ -92,7 +96,7 @@ public class SparkGapBlockEntity extends ElectricBlockEntity implements SparkSou
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0, 0);
             }
         }
-        if(level.isClientSide) {
+        if(level.isClientSide()) {
             if (!wasSparking && plasmaChannel.getState()) {
                 makeSparkSound();
             }
@@ -106,9 +110,9 @@ public class SparkGapBlockEntity extends ElectricBlockEntity implements SparkSou
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        plasmaChannel.setState(tag.getBoolean("State"));
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        plasmaChannel.setState(tag.getBooleanOr("State", false));
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,8 +121,8 @@ public class SparkGapBlockEntity extends ElectricBlockEntity implements SparkSou
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putBoolean("State", plasmaChannel.getState());
     }
 

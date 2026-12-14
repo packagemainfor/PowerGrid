@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.info;
 
-import com.simibubi.create.foundation.utility.CreateLang;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import net.minecraft.client.gui.screens.Screen;

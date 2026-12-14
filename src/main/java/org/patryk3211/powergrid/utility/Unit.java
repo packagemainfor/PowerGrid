@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.utility;
 
-import net.createmod.catnip.lang.LangBuilder;
+import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import net.minecraft.network.chat.Component;
 
 public enum Unit {

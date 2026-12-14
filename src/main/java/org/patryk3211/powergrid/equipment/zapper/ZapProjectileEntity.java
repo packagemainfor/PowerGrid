@@ -29,7 +29,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -92,19 +92,18 @@ public class ZapProjectileEntity extends AbstractHurtingProjectile {
             this.onHit(hit);
         }
 
-        checkInsideBlocks();
         var velocity = this.getDeltaMovement();
         var x = this.getX() + velocity.x;
         var y = this.getY() + velocity.y;
         var z = this.getZ() + velocity.z;
         ProjectileUtil.rotateTowardsMovement(this, 1.0f);
         if(this.isInWater()) {
-            kill();
+            discard();
             return;
         }
 
         var world = level();
-        var r = world.random;
+        var r = world.getRandom();
         for(int i = 0; i < 4; ++i) {
             world.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, r.nextFloat() - 0.5f, r.nextFloat() - 0.5f, r.nextFloat() - 0.5f);
         }
@@ -141,20 +140,19 @@ public class ZapProjectileEntity extends AbstractHurtingProjectile {
         var effectBB = new AABB(target.blockPosition()).inflate(2);
         var world = level();
         var source = causeZapDamage();
-        var affectedEntities = world.getEntities(target, effectBB, e -> e instanceof LivingEntity && !e.isInvulnerableTo(source));
+        var affectedEntities = world.getEntities(target, effectBB, e -> e instanceof LivingEntity);
 
-        var onServer = !world.isClientSide;
+        var onServer = !world.isClientSide();
         damage /= Math.min(affectedEntities.size() + 1, 3);
-        if(onServer && !target.hurt(source, damage)) {
-            kill();
-            return;
+        if(onServer) {
+            target.hurt(source, damage);
         }
 
         if(onServer && power > 0.6f) {
             var damagedEntities = new ArrayList<Entity>();
             for(var entity : affectedEntities) {
-                if(entity.hurt(source, damage))
-                    damagedEntities.add(entity);
+                entity.hurt(source, damage);
+                damagedEntities.add(entity);
                 if(damagedEntities.size() >= 2)
                     break;
             }
@@ -165,8 +163,8 @@ public class ZapProjectileEntity extends AbstractHurtingProjectile {
             return;
 
         if(!(target instanceof LivingEntity livingTarget)) {
-//            playHitSound(getWorld(), getPos());
-            kill();
+//            playHitSound(getLevel(), getPos());
+            discard();
             return;
         }
 
@@ -194,30 +192,30 @@ public class ZapProjectileEntity extends AbstractHurtingProjectile {
 //                AllAdvancements.POTATO_CANNON.awardTo(serverplayerentity);
         }
 
-        kill();
+        discard();
 
 //        float damage = projectileType.getDamage() * additionalDamageMult;
 //        float knockback = projectileType.getKnockback() + additionalKnockback;
     }
 
-    @Override
+    
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putFloat("Power", power);
     }
 
-    @Override
+    
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        power = compound.getFloat("Power");
+        power = compound.getFloatOr("Power", 0f);
     }
 
     @Override
     protected void onHitBlock(BlockHitResult hit) {
         super.onHitBlock(hit);
-        if(!level().isClientSide) {
+        if(!level().isClientSide()) {
             ModdedPackets.sendToClientsTracking(new ZapProjectileS2CPacket(hit), this);
         }
-        kill();
+        discard();
     }
 }

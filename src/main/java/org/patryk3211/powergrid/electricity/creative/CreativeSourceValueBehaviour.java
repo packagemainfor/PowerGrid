@@ -15,13 +15,18 @@
  */
 package org.patryk3211.powergrid.electricity.creative;
 
+import org.patryk3211.powergrid.utility.CompatScrollValueBehaviour;
+
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+
+
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +35,7 @@ import org.patryk3211.powergrid.utility.Lang;
 
 import java.util.function.Consumer;
 
-public class CreativeSourceValueBehaviour extends ScrollValueBehaviour {
+public class CreativeSourceValueBehaviour extends CompatScrollValueBehaviour {
     private final float multiplier;
     private Consumer<Float> callback;
 
@@ -52,7 +57,7 @@ public class CreativeSourceValueBehaviour extends ScrollValueBehaviour {
         return new ValueSettingsBoard(this.label, 250, 20, rows, formatter);
     }
 
-    public void setValueSettings(Player player, ValueSettingsBehaviour.ValueSettings valueSetting, boolean ctrlHeld) {
+    public void setValueSettings(Player player, ValueSettings valueSetting, boolean ctrlHeld) {
         int value = Math.max(0, valueSetting.value());
         if (!valueSetting.equals(this.getValueSettings())) {
             this.playFeedbackSound(this);
@@ -94,7 +99,7 @@ public class CreativeSourceValueBehaviour extends ScrollValueBehaviour {
             callback.accept(getMultipliedValue());
     }
 
-    public ValueSettingsBehaviour.ValueSettings getValueSettings() {
+    public ValueSettings getValueSettings() {
         int i = 0, row = 0;
         if(value < -250) {
             row = 3;
@@ -109,10 +114,10 @@ public class CreativeSourceValueBehaviour extends ScrollValueBehaviour {
             row = 0;
             i = value - 250;
         }
-        return new ValueSettingsBehaviour.ValueSettings(row, i);
+        return new ValueSettings(row, i);
     }
 
-    public MutableComponent formatSettings(ValueSettingsBehaviour.ValueSettings settings) {
+    public MutableComponent formatSettings(ValueSettings settings) {
         return Lang
                 .number(Math.max(0, Math.abs(settings.value() * multiplier)))
                 .component();

@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.fabric;
 
-import com.simibubi.create.foundation.item.TooltipModifier;
+import com.zurrtum.create.client.foundation.item.TooltipModifier;
 import com.tterrag.registrate.builders.Builder;
 import com.tterrag.registrate.fabric.RegistryObject;
 import com.tterrag.registrate.util.entry.RegistryEntry;

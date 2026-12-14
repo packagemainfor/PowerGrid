@@ -1,15 +1,14 @@
 package org.patryk3211.powergrid.general.ceilingtile;
 
-import net.createmod.catnip.placement.IPlacementHelper;
-import net.createmod.catnip.placement.PlacementHelpers;
-import net.createmod.catnip.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.catnip.placement.IPlacementHelper;
+import com.zurrtum.create.catnip.placement.PlacementHelpers;
+import com.zurrtum.create.catnip.placement.PlacementOffset;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -34,54 +33,54 @@ public class CeilingTileBlock extends Block implements CeilingBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if(placementHelper(state, level, pos, player, hand, hit) == InteractionResult.SUCCESS)
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         if (ModdedBlocks.FACTORY_LIGHT.is(stack.getItem())) {
             if(!player.isCreative())
                 stack.shrink(1);
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 level.setBlockAndUpdate(pos, ModdedBlocks.CEILING_TILE_LAMP.getDefaultState());
                 level.playSound(null, pos,
                         ModdedBlocks.FACTORY_LIGHT.getDefaultState().getSoundType().getPlaceSound(),
-                        SoundSource.BLOCKS, 1.0f, level.random.nextFloat() * 0.25f + 1.0f);
+                        SoundSource.BLOCKS, 1.0f, level.getRandom().nextFloat() * 0.25f + 1.0f);
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (ModdedBlocks.WIRE_CONNECTOR.is(stack.getItem())) {
             if(!player.isCreative())
                 stack.shrink(1);
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 level.setBlockAndUpdate(pos, ModdedBlocks.CEILING_TILE_CONNECTOR.getDefaultState());
                 level.playSound(null, pos,
                         ModdedBlocks.WIRE_CONNECTOR.getDefaultState().getSoundType().getPlaceSound(),
-                        SoundSource.BLOCKS, 1.0f, level.random.nextFloat() * 0.25f + 1.0f);
+                        SoundSource.BLOCKS, 1.0f, level.getRandom().nextFloat() * 0.25f + 1.0f);
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (ModdedBlocks.CORD_JUNCTION.is(stack.getItem())) {
             if(!player.isCreative())
                 stack.shrink(1);
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 level.setBlockAndUpdate(pos, ModdedBlocks.CEILING_TILE_JUNCTION.getDefaultState());
                 level.playSound(null, pos,
                         ModdedBlocks.CORD_JUNCTION.getDefaultState().getSoundType().getPlaceSound(),
-                        SoundSource.BLOCKS, 1.0f, level.random.nextFloat() * 0.25f + 1.0f);
+                        SoundSource.BLOCKS, 1.0f, level.getRandom().nextFloat() * 0.25f + 1.0f);
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (ModdedBlocks.SOLAR_PANEL.is(stack.getItem())) {
             if(!player.isCreative())
                 stack.shrink(1);
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 level.setBlockAndUpdate(pos, ModdedBlocks.CEILING_TILE_SOLAR.getDefaultState());
                 level.playSound(null, pos,
                         ModdedBlocks.SOLAR_PANEL.getDefaultState().getSoundType().getPlaceSound(),
-                        SoundSource.BLOCKS, 1.0f, level.random.nextFloat() * 0.25f + 1.0f);
+                        SoundSource.BLOCKS, 1.0f, level.getRandom().nextFloat() * 0.25f + 1.0f);
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -89,8 +88,7 @@ public class CeilingTileBlock extends Block implements CeilingBlock {
         return SHAPE;
     }
 
-    @MethodsReturnNonnullByDefault
-    private static class PlacementHelper implements IPlacementHelper {
+        private static class PlacementHelper implements IPlacementHelper {
         @Override
         public Predicate<ItemStack> getItemPredicate() {
             return ModdedBlocks.CEILING_TILE::isIn;

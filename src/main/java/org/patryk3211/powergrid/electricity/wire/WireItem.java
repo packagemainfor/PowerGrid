@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
+import org.patryk3211.powergrid.utility.ColorCompat;
+
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
@@ -29,11 +31,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -68,7 +70,7 @@ public class WireItem extends Item implements IWire {
 
     public static <I extends Item, R extends AbstractRegistrate<?>> NonNullUnaryOperator<ItemBuilder<I, R>> properties(
             float resistance, float maxLength, float itemUseMultiplier, float thermalMass, float maxCurrent,
-            ResourceLocation texture, float horizontalCoeff, float verticalCoeff, float thickness,
+            Identifier texture, float horizontalCoeff, float verticalCoeff, float thickness,
             boolean colorable, boolean cord, boolean insulated) {
         return b -> b.addMiscData(AbstractPowerGridRegistrate.WIRE_ITEMS, prov -> {
             prov.add(b.getName(), new WireItemEntry(
@@ -78,12 +80,12 @@ public class WireItem extends Item implements IWire {
         });
     }
 
-    public static InteractionResultHolder<BlockWireEntity> connect(Level world, ItemStack stack, Player player, IWireEndpoint endpoint1, IWireEndpoint endpoint2) {
+    public static InteractionResult connect(Level world, ItemStack stack, Player player, IWireEndpoint endpoint1, IWireEndpoint endpoint2) {
         if(endpoint1.getSubLevel(world) != endpoint2.getSubLevel(world)) {
             // Abort, block wires must be in the same sublevel.
             if(player != null)
-                player.displayClientMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component(), true);
-            return InteractionResultHolder.fail(null);
+                player.sendSystemMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component());
+            return InteractionResult.FAIL;
         }
         var entry = WireRegistry.forItem(world, stack.getItem());
         if(endpoint1.type() == WireEndpointType.BLOCK_WIRE && endpoint2.type() == WireEndpointType.BLOCK_WIRE)
@@ -104,11 +106,11 @@ public class WireItem extends Item implements IWire {
         if(endpoint1 instanceof BlockWireEntityEndpoint bwe) {
             var entity = bwe.getEntity(world);
             if(entity == null)
-                return InteractionResultHolder.fail(null);
+                return InteractionResult.FAIL;
             var segments = entity.segments;
             if(bwe.getEnd()) {
                 if(segments.size() == 0)
-                    return InteractionResultHolder.fail(null);
+                    return InteractionResult.FAIL;
                 var last = segments.get(segments.size() - 1);
                 continueDir = last.direction;
             } else {
@@ -135,66 +137,66 @@ public class WireItem extends Item implements IWire {
                 var newItems = (int) Math.ceil(addedLength * entry.itemsPerMeter());
                 if(!PlayerUtilities.hasEnoughItems(player, stack, newItems)) {
                     if(player != null)
-                        player.displayClientMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component(), true);
-                    return InteractionResultHolder.fail(null);
+                        player.sendSystemMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component());
+                    return InteractionResult.FAIL;
                 }
-                if(!world.isClientSide) {
+                if(!world.isClientSide()) {
                     var entity = BlockWireEntity.create(world, endpoint1, stack.copyWithCount(newItems), result.points());
                     if(endpoint2.type().isConnectable())
                         entity.setEndpoint2(endpoint2);
                     if(player != null) {
                         var offItem = player.getOffhandItem();
                         if(entry.colorable() && offItem.getItem() instanceof DyeItem dye) {
-                            entity.setColor(dye.getDyeColor());
+                            entity.setColor(ColorCompat.getDyeColor(dye));
                         }
                     }
                     if(!((ServerLevel) world).tryAddFreshEntityWithPassengers(entity)) {
                         PowerGrid.LOGGER.error("Failed to spawn new block wire entity.");
                         if(player != null)
-                            player.displayClientMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component(), true);
-                        return InteractionResultHolder.fail(null);
+                            player.sendSystemMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component());
+                        return InteractionResult.FAIL;
                     }
                     PlayerUtilities.removeItems(player, stack, newItems);
-                    return InteractionResultHolder.success(entity);
+                    return InteractionResult.SUCCESS;
                 }
             } else {
                 // Entity exists, we just need to extend it.
                 var bwEndpoint = (BlockWireEntityEndpoint) endpoint1;
                 var wire = bwEndpoint.getEntity(world);
                 if(wire.getItem() != stack.getItem()) {
-                    player.displayClientMessage(Lang.translate("message.connection_incorrect_wire_type").style(ChatFormatting.RED).component(), true);
-                    return InteractionResultHolder.fail(null);
+                    player.sendSystemMessage(Lang.translate("message.connection_incorrect_wire_type").style(ChatFormatting.RED).component());
+                    return InteractionResult.FAIL;
                 }
 
                 var newItems = (int) Math.ceil((wire.getTotalLength() + addedLength) * entry.itemsPerMeter() - wire.getWireCount());
                 if(!PlayerUtilities.hasEnoughItems(player, stack, newItems)) {
                     if(player != null)
-                        player.displayClientMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component(), true);
-                    return InteractionResultHolder.fail(null);
+                        player.sendSystemMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component());
+                    return InteractionResult.FAIL;
                 }
 
-                if(!world.isClientSide) {
+                if(!world.isClientSide()) {
                     if(!bwEndpoint.getEnd()) {
                         PowerGrid.LOGGER.error("Cannot extend wire at start (must be flipped beforehand)");
-                        return InteractionResultHolder.fail(null);
+                        return InteractionResult.FAIL;
                     }
                     wire.extend(result.points(), newItems);
                     if(endpoint2.type().isConnectable())
                         wire.setEndpoint2(endpoint2);
                     wire.sendExtraData();
                     PlayerUtilities.removeItems(player, stack, newItems);
-                    return InteractionResultHolder.success(wire);
+                    return InteractionResult.SUCCESS;
                 }
             }
 
-            return InteractionResultHolder.success(null);
+            return InteractionResult.SUCCESS;
         }
 
-        return InteractionResultHolder.fail(null);
+        return InteractionResult.FAIL;
     }
 
-    public static InteractionResultHolder<BlockWireEntity> mergeWires(Level world, ItemStack stack, Player player, BlockWireEntityEndpoint endpoint1, BlockWireEntityEndpoint endpoint2) {
-        if(world.isClientSide)
+    public static InteractionResult mergeWires(Level world, ItemStack stack, Player player, BlockWireEntityEndpoint endpoint1, BlockWireEntityEndpoint endpoint2) {
+        if(world.isClientSide())
             throw new IllegalStateException("Wire merging must occur on server");
 
         var lastPoint = endpoint1.getExactPosition(world);
@@ -203,16 +205,16 @@ public class WireItem extends Item implements IWire {
         var entity1 = endpoint1.getEntity(world);
         var entity2 = endpoint2.getEntity(world);
         if(entity1 == entity2)
-            return InteractionResultHolder.fail(null);
+            return InteractionResult.FAIL;
         if(entity1.getItem() != entity2.getItem()) {
             if(player != null)
-                player.displayClientMessage(Lang.translate("message.connection_two_wire_types").style(ChatFormatting.RED).component(), true);
-            return InteractionResultHolder.fail(null);
+                player.sendSystemMessage(Lang.translate("message.connection_two_wire_types").style(ChatFormatting.RED).component());
+            return InteractionResult.FAIL;
         }
         if(entity1.getItem() != stack.getItem()) {
             if(player != null)
-                player.displayClientMessage(Lang.translate("message.connection_incorrect_wire_type").style(ChatFormatting.RED).component(), true);
-            return InteractionResultHolder.fail(null);
+                player.sendSystemMessage(Lang.translate("message.connection_incorrect_wire_type").style(ChatFormatting.RED).component());
+            return InteractionResult.FAIL;
         }
 
         Direction continueDir;
@@ -229,7 +231,7 @@ public class WireItem extends Item implements IWire {
                 ? BlockTrace.alternatePath(lastPoint, targetPoint)
                 : BlockTrace.findPath(world, lastPoint, targetPoint, null, continueDir);
         if(result == null || !result.reachedTarget())
-            return InteractionResultHolder.fail(null);
+            return InteractionResult.FAIL;
 
         float addedLength = 0;
         for(var point : result.points())
@@ -238,8 +240,8 @@ public class WireItem extends Item implements IWire {
         var newItems = (int) Math.ceil(entity1.getTotalLength() + entity2.getTotalLength() + addedLength - entity1.getWireCount() - entity2.getWireCount());
         if(!PlayerUtilities.hasEnoughItems(player, stack, newItems)) {
             if(player != null)
-                player.displayClientMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component(), true);
-            return InteractionResultHolder.fail(null);
+                player.sendSystemMessage(Lang.translate("message.connection_missing_items").style(ChatFormatting.RED).component());
+            return InteractionResult.FAIL;
         }
 
         BlockWireEntity targetEntity, sourceEntity;
@@ -277,7 +279,7 @@ public class WireItem extends Item implements IWire {
         }
 
         sourceEntity.discard();
-        return InteractionResultHolder.success(targetEntity);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -291,8 +293,8 @@ public class WireItem extends Item implements IWire {
             return CompoundEventResult.pass();
         if(stack.has(ModdedDataComponents.CONNECTION_DATA.get()) && user.isShiftKeyDown()) {
             stack.remove(ModdedDataComponents.CONNECTION_DATA.get());
-            if(!user.level().isClientSide)
-                user.displayClientMessage(Lang.translate("message.connection_reset").style(ChatFormatting.GRAY).component(), true);
+            if(!user.level().isClientSide())
+                user.sendSystemMessage(Lang.translate("message.connection_reset").style(ChatFormatting.GRAY).component());
             return CompoundEventResult.interruptTrue(stack);
         }
         return CompoundEventResult.pass();

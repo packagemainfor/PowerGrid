@@ -15,12 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.deviceconnector;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import dev.architectury.injectables.annotations.ExpectPlatform;
-import net.createmod.catnip.lang.LangBuilder;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.client.catnip.lang.LangBuilder;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -65,7 +64,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
 
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class DeviceConnectorBlock extends Rotation4ElectricBlock implements IBE<DeviceConnectorBlockEntity>, IAcceptCord, IHaveElectricProperties {
     public static final BooleanProperty POLARIZED = BooleanProperty.create("polarized");
 
@@ -188,7 +186,7 @@ public class DeviceConnectorBlock extends Rotation4ElectricBlock implements IBE<
 
     @Override
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        super.neighborChanged(state, world, pos, sourceBlock, sourcePos, notify);
+        super.neighborChanged(state, world, pos, sourceBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), notify);
         if(!canSurvive(state, world, pos))
             world.destroyBlock(pos, true);
     }
@@ -211,7 +209,7 @@ public class DeviceConnectorBlock extends Rotation4ElectricBlock implements IBE<
         var facing = state.getValue(FACING);
 
         var center = Vec3.atCenterOf(pos);
-        var normal = facing.getNormal();
+        var normal = facing.getUnitVec3i();
         var point = center.add(normal.getX() * 0.3125, normal.getY() * 0.3125, normal.getZ() * 0.3125);
 
         return new AutoCordEndpoint(context.getClickedPos(), 0, 1, point,

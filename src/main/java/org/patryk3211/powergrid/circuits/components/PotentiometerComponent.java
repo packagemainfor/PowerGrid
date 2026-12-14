@@ -15,15 +15,22 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+
+
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import net.createmod.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -100,7 +107,7 @@ public class PotentiometerComponent extends OrientableComponent implements IInte
                         List.of(Component.literal("Value")));
             }
             CustomValueSettingsScreen.beginInteraction(() -> new CustomValueSettingsScreen(
-                    be.getBlockPos(), BOARD, new ValueSettingsBehaviour.ValueSettings(0, value),
+                    be.getBlockPos(), BOARD, new ValueSettings(0, value),
                     setting -> {
                         component.set(VALUE, setting.value());
                         ModdedPackets.sendToServer(new UpdateComponentBiPacket(be, component, VALUE));
@@ -127,7 +134,7 @@ public class PotentiometerComponent extends OrientableComponent implements IInte
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         var buffer = CachedBuffers.partial(ModdedPartialModels.POTENTIOMETER_KNOB, be.getBlockState());
         var angle = 135 - 135 * 2 * (placed.get(VALUE) / 100.0f);
         buffer
@@ -135,6 +142,6 @@ public class PotentiometerComponent extends OrientableComponent implements IInte
                 .rotateYDegrees(angle)
                 .translate(-2.5 / 16, 0, -2.5 / 16)
                 .light(light)
-                .renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
+                .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.solid()));
     }
 }

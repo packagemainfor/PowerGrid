@@ -1,29 +1,39 @@
 package org.patryk3211.powergrid.equipment.saw;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.Minecraft;
 
-import com.simibubi.create.content.kinetics.saw.TreeCutter;
-import com.simibubi.create.foundation.utility.AbstractBlockBreakQueue;
+import com.zurrtum.create.content.kinetics.saw.TreeCutter;
+import com.zurrtum.create.foundation.utility.AbstractBlockBreakQueue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tiers;
+
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.patryk3211.powergrid.collections.ModdedConfigs;
 import org.patryk3211.powergrid.equipment.ItemBoostUtils;
+import org.patryk3211.powergrid.equipment.PGToolMaterials;
 import org.patryk3211.powergrid.equipment.portablebattery.BatteryUtils;
 
-import java.util.List;
+import java.util.ArrayList;
 import java.util.Optional;
+import java.util.function.Consumer;
 
-public class SawItem extends AxeItem {
+public class SawItem extends Item {
     public SawItem(Properties properties) {
-        super(Tiers.IRON, properties);
+        super(PGToolMaterials.ZINC.applyToolProperties(properties, BlockTags.MINEABLE_WITH_AXE, 1.0f, -3.1f, 0.0f));
     }
 
     @Override
@@ -60,13 +70,13 @@ public class SawItem extends AxeItem {
 
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miningEntity) {
-        if(miningEntity instanceof Player player) {
+        if (miningEntity instanceof Player player) {
             boolean boosted = ItemBoostUtils.useBoost(stack, player);
             float power = BatteryUtils.drawEnergy(player, energyPerUse() * (boosted ? 2 : 1));
-            if(!level.isClientSide && state.getDestroySpeed(level, pos) != 0.0F && power == 0) {
+            if (!level.isClientSide() && state.getDestroySpeed(level, pos) != 0.0F && power == 0) {
                 stack.hurtAndBreak(1, miningEntity, EquipmentSlot.MAINHAND);
             }
-            if(player.isShiftKeyDown() && power >= 0.3f && !level.isClientSide) {
+            if (player.isShiftKeyDown() && power >= 0.3f && !level.isClientSide()) {
                 if (TreeCutter.isLog(state) || TreeCutter.isRoot(state) || TreeCutter.isVerticalPlant(state) ||
                         TreeCutter.isChorus(state)) {
                     Optional<AbstractBlockBreakQueue> dynamicTree = TreeCutter.findDynamicTree(state.getBlock(), pos);
@@ -83,8 +93,10 @@ public class SawItem extends AxeItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        ItemBoostUtils.addTooltip(stack, tooltipComponents);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
+        var list = new ArrayList<Component>();
+        ItemBoostUtils.addTooltip(stack, list);
+        list.forEach(tooltipComponents);
     }
 }

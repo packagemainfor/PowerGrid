@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.collections.fabric;
 
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.AllSoundEvents;
 import org.patryk3211.powergrid.collections.ModdedSoundEvents;
 
 public class ModdedSoundEventsImpl {

@@ -1,5 +1,5 @@
 package org.patryk3211.powergrid.config;
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 public class CCircuit extends ConfigBase{
     public final ConfigBool HighContrastTraces = b(false,"HighContrastTraces", Comments.HighContrastTraces);
     public final ConfigInt traceRedTop = i(255,0,255,"traceRedTop", Comments.traceRed);

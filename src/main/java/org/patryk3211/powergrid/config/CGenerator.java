@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
 public class CGenerator extends ConfigBase {
 	/* Gud Nuff values for the Kp and Kd terms. Tune these to your liking. */

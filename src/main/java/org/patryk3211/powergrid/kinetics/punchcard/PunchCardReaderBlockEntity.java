@@ -15,7 +15,11 @@
  */
 package org.patryk3211.powergrid.kinetics.punchcard;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -52,7 +56,7 @@ public class PunchCardReaderBlockEntity extends ElectricKineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour.reducedSync();
     }
@@ -131,17 +135,17 @@ public class PunchCardReaderBlockEntity extends ElectricKineticBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
         // Always sync
-        prevAngle = angle = compound.getFloat("Angle");
+        prevAngle = angle = compound.getFloatOr("Angle", 0f);
         if(clientPacket)
-            maxAngle = compound.contains("MaxAngle") ? compound.getFloat("MaxAngle") : null;
+            maxAngle = compound.contains("MaxAngle") ? compound.getFloatOr("MaxAngle", 0f) : null;
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         compound.putFloat("Angle", angle);
         if(clientPacket && maxAngle != null)
             compound.putFloat("MaxAngle", maxAngle);

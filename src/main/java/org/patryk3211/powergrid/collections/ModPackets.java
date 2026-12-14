@@ -2,6 +2,7 @@ package org.patryk3211.powergrid.collections;
 
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.network.PacketSet;
+import org.patryk3211.powergrid.equipment.zapper.ElectroZapperS2CPacket;
 import org.patryk3211.powergrid.network.packets.*;
 
 public class ModPackets {
@@ -31,6 +32,7 @@ public class ModPackets {
             .s2c(UpdateComponentBiPacket.class, UpdateComponentBiPacket::new)
             .s2c(DisplayBurnoutS2CPacket.class, DisplayBurnoutS2CPacket::new)
             .s2c(DrillSpeedS2CPacket.class, DrillSpeedS2CPacket::new)
+            .s2c(ElectroZapperS2CPacket.class, ElectroZapperS2CPacket::new)
 
             .build();
 }

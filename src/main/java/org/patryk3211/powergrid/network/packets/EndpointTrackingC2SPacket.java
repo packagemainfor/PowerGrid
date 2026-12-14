@@ -39,7 +39,7 @@ public class EndpointTrackingC2SPacket implements C2SPacket {
     }
 
     public EndpointTrackingC2SPacket(FriendlyByteBuf buf) {
-        endpoint = WireEndpointType.deserialize(buf.readNbt());
+        endpoint = WireEndpointType.deserialize(buf.read());
         end = buf.readBoolean();
     }
 

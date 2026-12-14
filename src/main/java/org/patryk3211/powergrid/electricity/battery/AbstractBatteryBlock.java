@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.battery;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +37,7 @@ public abstract class AbstractBatteryBlock<T extends BatteryBlockEntity> extends
             withBlockEntityDo(world, pos, be -> {
                 var tag = itemStack.get(DataComponents.CUSTOM_DATA).copyTag();
                 if(tag.contains("Energy")) {
-                    be.setEnergy(tag.getDouble("Energy"));
+                    be.setEnergy(tag.getDoubleOr("Energy", 0));
                 }
             });
         }

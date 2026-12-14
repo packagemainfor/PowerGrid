@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.equipment.thermometer;
 
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.collections.ModdedBlockEntities;
 
 public class ThermometerBlock extends Block implements IBE<ThermometerBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     private static final VoxelShaper SHAPER = VoxelShaper.forDirectional(
             box(1, 1, 0, 15, 15, 2), Direction.NORTH
@@ -76,7 +76,7 @@ public class ThermometerBlock extends Block implements IBE<ThermometerBlockEntit
         return true;
     }
 
-    @Override
+    
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return level.getBlockEntity(pos, ModdedBlockEntities.THERMOMETER.get())
                 .map(be -> be.redstoneOutput)

@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.base;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -43,13 +43,13 @@ public abstract class ElectricBlockEntity extends SmartBlockEntity implements IE
     }
 
     public void setUnsaved() {
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             level.blockEntityChanged(worldPosition);
         }
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         electricBehaviour = specifyElectricBehaviour();
         if(electricBehaviour != null) {
             behaviours.add(electricBehaviour);
@@ -80,10 +80,10 @@ public abstract class ElectricBlockEntity extends SmartBlockEntity implements IE
 
     @Override
     public void tick() {
-        if(!level.isClientSide || isVirtual())
+        if(!level.isClientSide() || isVirtual())
             electricalTick();
         super.tick();
-        if(level.isClientSide) {
+        if(level.isClientSide()) {
             tickAudio();
         }
         power = 0;
@@ -117,7 +117,7 @@ public abstract class ElectricBlockEntity extends SmartBlockEntity implements IE
         }
     }
 
-    public void registerAwardables(List<BlockEntityBehaviour> behaviours, PowerGridAdvancement... advancements) {
+    public void registerAwardables(List<BlockEntityBehaviour<?>> behaviours, PowerGridAdvancement... advancements) {
         for(var behaviour : behaviours) {
             if(behaviour instanceof PGAdvancementBehaviour ab) {
                 ab.add(advancements);

@@ -15,9 +15,11 @@
  */
 package org.patryk3211.powergrid.kinetics.punchcard;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
-import net.minecraft.client.gui.GuiGraphics;
+import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class PunchCardButton extends AbstractSimiWidget {
     private final byte[] dataRef;
@@ -41,29 +43,28 @@ public class PunchCardButton extends AbstractSimiWidget {
     }
 
     @Override
-    public void doRender(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void doRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if(visible) {
             isHovered = mouseX >= getX() && mouseY >= getY() && mouseX < getX() + width && mouseY < getY() + height;
             if(locked)
                 isHovered = false;
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             if(!getState()) {
                 if (isHovered) {
-                    graphics.blit(PunchCardScreen.BACKGROUND, getX(), getY(), 240, 20, 10, 7);
+                    GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), 240, 20, 10, 7);
                 } else {
-                    graphics.blit(PunchCardScreen.BACKGROUND, getX(), getY(), 228, 20, 10, 7);
+                    GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), 228, 20, 10, 7);
                 }
             } else {
                 if (isHovered) {
-                    graphics.blit(PunchCardScreen.BACKGROUND, getX(), getY(), 240, 29, 10, 7);
+                    GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), 240, 29, 10, 7);
                 } else {
-                    graphics.blit(PunchCardScreen.BACKGROUND, getX(), getY(), 228, 29, 10, 7);
+                    GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), 228, 29, 10, 7);
                 }
             }
         }
     }
 
-    @Override
+    
     public void onClick(double mouseX, double mouseY) {
         if(locked)
             return;

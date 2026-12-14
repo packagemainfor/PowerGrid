@@ -15,13 +15,13 @@
  */
 package org.patryk3211.powergrid.circuits.schematic;
 
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -63,10 +63,10 @@ public class PlacedComponent {
     public boolean destroyed;
 
     public PlacedComponent(HolderLookup.Provider provider, CompoundTag tag, int version) {
-        this(get(tag.getString("Id")), tag.getInt("X"), tag.getInt("Y"), tag.contains("UUID") ? tag.getUUID("UUID") : null);
+        this(get(tag.getStringOr("Id", "")), tag.getIntOr("X", 0), tag.getIntOr("Y", 0), tag.contains("UUID") ? tag.getIntArray("UUID").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null) : null);
         if(CircuitSchematic.VERSION != version)
             component.dataFixup(tag, version);
-        var propertyMap = tag.getCompound("Properties");
+        var propertyMap = tag.getCompoundOrEmpty("Properties");
         for(var entry : properties) {
             entry.read(provider, propertyMap);
         }
@@ -94,7 +94,7 @@ public class PlacedComponent {
     private static Component get(String id) {
         if ("powergrid:electron_tube".equals(id))
             id = "powergrid:triode";
-        return ComponentRegistry.get(ResourceLocation.parse(id));
+        return ComponentRegistry.get(Identifier.parse(id));
     }
 
     public PlacedComponent(Component component, int x, int y, UUID uuid) {
@@ -112,23 +112,23 @@ public class PlacedComponent {
         this.pos = pos;
     }
 
-    public Level getWorld() {
+    public Level getLevel() {
         return worldSupplier.get();
     }
 
     public boolean isClient() {
-        return getWorld().isClientSide;
+        return getLevel().isClientSide();
     }
 
     public void onClientWorld(Supplier<Consumer<Level>> callback) {
-        var world = getWorld();
-        if(world.isClientSide)
+        var world = getLevel();
+        if(world.isClientSide())
             callback.get().accept(world);
     }
 
     public void onServerWorld(Supplier<Consumer<Level>> callback) {
-        var world = getWorld();
-        if(!world.isClientSide)
+        var world = getLevel();
+        if(!world.isClientSide())
             callback.get().accept(world);
     }
 
@@ -139,7 +139,7 @@ public class PlacedComponent {
         tag.putString("Id", id.toString());
         tag.putInt("X", x);
         tag.putInt("Y", y);
-        tag.putUUID("UUID", uuid);
+        tag.putIntArray("UUID", net.minecraft.core.UUIDUtil.uuidToIntArray(uuid));
 
         if(!properties.isEmpty()) {
             var propertyMap = new CompoundTag();
@@ -198,7 +198,7 @@ public class PlacedComponent {
         });
     }
 
-    public void notifyClients(ResourceLocation propertyId) {
+    public void notifyClients(Identifier propertyId) {
         onServerWorld(() -> world -> {
             var circuit = (CircuitBoardBlockEntity) world.getBlockEntity(pos);
             if(circuit == null)
@@ -223,7 +223,7 @@ public class PlacedComponent {
         return false;
     }
 
-    public PropertyEntry<?> getEntry(ResourceLocation id) {
+    public PropertyEntry<?> getEntry(Identifier id) {
         for(var entry : properties) {
             if(entry.property.id().equals(id)) {
                 return entry;
@@ -298,7 +298,7 @@ public class PlacedComponent {
 
     public @NotNull Vec3 getExactPos() {
         var pos = new Vec3((x + 0.5f) / 16f, 2 / 16f, (y + 0.5f) / 16f);
-        var state = getWorld().getBlockState(this.pos);
+        var state = getLevel().getBlockState(this.pos);
         pos = VecHelper.rotateCentered(pos, CircuitBoardBlock.getAngleX(state), Direction.Axis.X);
         pos = VecHelper.rotateCentered(pos, CircuitBoardBlock.getAngleY(state), Direction.Axis.Y);
         return pos.add(this.pos.getX(), this.pos.getY(), this.pos.getZ());

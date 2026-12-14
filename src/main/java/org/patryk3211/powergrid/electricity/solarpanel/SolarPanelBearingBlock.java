@@ -1,11 +1,11 @@
 package org.patryk3211.powergrid.electricity.solarpanel;
 
-import com.simibubi.create.content.kinetics.base.IRotate;
-import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.content.kinetics.base.IRotate;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -35,7 +35,7 @@ import org.patryk3211.powergrid.electricity.base.terminals.BlockStateTerminalCol
 import org.patryk3211.powergrid.kinetics.base.ElectricKineticBlock;
 
 public class SolarPanelBearingBlock extends ElectricKineticBlock implements IBE<SolarPanelBearingBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final TerminalBoundingBox[] TERMINALS = new TerminalBoundingBox[] {
             new TerminalBoundingBox(IDecoratedTerminal.POSITIVE, 9, 13, 10, 12, 16, 13)
                     .withColor(IDecoratedTerminal.RED),
@@ -87,7 +87,7 @@ public class SolarPanelBearingBlock extends ElectricKineticBlock implements IBE<
                 if(hovering)
                     return InteractionResult.PASS;
             }
-            if (worldIn.isClientSide)
+            if (worldIn.isClientSide())
                 return InteractionResult.SUCCESS;
             withBlockEntityDo(worldIn, pos, be -> {
                 if (be.running) {
@@ -173,7 +173,7 @@ public class SolarPanelBearingBlock extends ElectricKineticBlock implements IBE<
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         var be = context.getLevel().getBlockEntity(context.getClickedPos());
         if (be instanceof SolarPanelBearingBlockEntity blockEntity) {
-            if (!context.getLevel().isClientSide) {
+            if (!context.getLevel().isClientSide()) {
                 blockEntity.disassemble();
             }
             blockEntity.getPlacedBlockRotation();

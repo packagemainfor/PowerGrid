@@ -15,9 +15,13 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.rotor;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import dev.ryanhcode.sable.companion.SableCompanion;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -92,7 +96,7 @@ public class RotorBehaviour extends SegmentedBehaviour<RotorBehaviour> implement
 
     @Override
     protected List<RotorBehaviour> getConnected() {
-        var world = getWorld();
+        var world = getLevel();
         assert world != null;
 
         var state = blockEntity.getBlockState();
@@ -162,18 +166,18 @@ public class RotorBehaviour extends SegmentedBehaviour<RotorBehaviour> implement
     }
 
     @Override
-    public void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    public void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
         if(compound.contains("AngularVelocity")) {
-            angularVelocity = compound.getFloat("AngularVelocity");
+            angularVelocity = compound.getFloatOr("AngularVelocity", 0f);
             if(Float.isNaN(angularVelocity))
                 angularVelocity = 0;
         }
     }
 
     @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    public void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         compound.putFloat("AngularVelocity", angularVelocity);
     }
 
@@ -308,13 +312,13 @@ public class RotorBehaviour extends SegmentedBehaviour<RotorBehaviour> implement
             prevForce = totalForce;
             totalForce = 0;
 
-            if(!getWorld().isClientSide) {
+            if(!getLevel().isClientSide()) {
                 var V = Math.abs(angularVelocity);
                 var Vmax = getMaxRotationSpeed();
                 if(V > Vmax) {
                     if(overspeedTicks++ >= OVERSPEED_TICKS) {
                         // Overspeed for too long
-                        getWorld().destroyBlock(getPos(), false);
+                        getLevel().destroyBlock(getPos(), false);
                         checkConnectivity(this);
                     } else {
                         // Clamp to max speed, if something is still accelerating it, the rotor will be destroyed
@@ -330,7 +334,7 @@ public class RotorBehaviour extends SegmentedBehaviour<RotorBehaviour> implement
             if(Float.isNaN(angle))
                 angle = 0;
 
-            if(getWorld() != null && getWorld().isClientSide)
+            if(getLevel() != null && getLevel().isClientSide())
                 tickAudio();
             /* Set today's AngVel to be tomorrow's oldAngVel */
             setOldAngVel(angularVelocity);
@@ -339,7 +343,7 @@ public class RotorBehaviour extends SegmentedBehaviour<RotorBehaviour> implement
             angularVelocity = getAngularVelocity();
             angle = getAngle();
         }
-        getWorld().blockEntityChanged(getPos());
+        getLevel().blockEntityChanged(getPos());
         damageCalc();
     }
 
@@ -360,7 +364,7 @@ public class RotorBehaviour extends SegmentedBehaviour<RotorBehaviour> implement
                     axis == Direction.Axis.Z ? pos.getZ() + 1 : pos.getZ() + 0.5 + damageRadius
             );
         }
-        var level = getWorld();
+        var level = getLevel();
         if(dmgSource == null)
             dmgSource = ModdedDamageTypes.SPINNING_ROTOR.simpleDamageSource(level);
         var entities = level.getEntitiesOfClass(LivingEntity.class, hurtBB);
@@ -388,7 +392,7 @@ public class RotorBehaviour extends SegmentedBehaviour<RotorBehaviour> implement
             var velocity = heading.scale(-getAngularVelocityRadians() * 0.025);
             e.addDeltaMovement(velocity);
             float d = (float) (velocity.length() / 0.16);
-            if(!level.isClientSide && d > 1)
+            if(!level.isClientSide() && d > 1)
                 e.hurt(dmgSource, d);
         }
     }

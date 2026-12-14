@@ -15,7 +15,11 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.winding;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -119,7 +123,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         if(isMain()) {
             electricBehaviour = new ElectricBehaviour(this);
         } else {
@@ -299,7 +303,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                         be.coilWire = null;
                     }
                 }
-                if(!level.isClientSide || isVirtual()) {
+                if(!level.isClientSide() || isVirtual()) {
                     // Check for parallel windings and housings
                     checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.POSITIVE, parallelCheckAxis), false);
                     checkParallelPosition(pos1, Direction.get(Direction.AxisDirection.NEGATIVE, parallelCheckAxis), false);
@@ -308,7 +312,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         } else {
             var opt = block.getMainBlockEntity(level, worldPosition);
             if(opt.isEmpty()) {
-                if(!level.isClientSide)
+                if(!level.isClientSide())
                     level.destroyBlock(worldPosition, false);
                 return;
             }
@@ -330,7 +334,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         collectedBEs.remove(mainBE);
         collectedBEs.forEach(be -> be.mainBE = this);
         calculateElectricalParameters();
-        if(!level.isClientSide || isVirtual())
+        if(!level.isClientSide() || isVirtual())
             safeRebuildParallels();
     }
 
@@ -338,7 +342,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         assert level != null;
         assert isMain() : "Only main block entities can keep track of parallel windings";
         assert otherMain.isMain() : "Parallel block entities must be the main entities of their windings";
-        assert !level.isClientSide || isVirtual() : "Parallel block entity collection can only occur on server";
+        assert !level.isClientSide() || isVirtual() : "Parallel block entity collection can only occur on server";
         if(otherMain == this)
             return;
         if(adding && ModdedConfigs.logsEnabled()) {
@@ -449,26 +453,26 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         } else {
             coilWire.setLR(resistance * 0.01f, resistance);
         }
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             sendData();
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(clientPacket) {
             ownerPosition = null;
             parallelPositions = null;
             if(isMain()) {
                 if (tag.contains("Owner")) {
-                    var owner = tag.getIntArray("Owner");
+                    var owner = tag.getIntArray("Owner").orElse(new int[0]);
                     ownerPosition = new BlockPos(owner[0], owner[1], owner[2]);
                     removeElectricBehaviour();
                 } else if(mainBE != null) {
                     calculateElectricalParameters();
                 }
                 if (tag.contains("Parallel")) {
-                    var data = tag.getIntArray("Parallel");
+                    var data = tag.getIntArray("Parallel").orElse(new int[0]);
                     parallelPositions = new HashSet<>();
                     for (int i = 0; i < data.length; i += 3) {
                         var pos = new BlockPos(data[i], data[i + 1], data[i + 2]);
@@ -481,8 +485,8 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                 }
             }
         }
-        I = tag.getFloat("I");
-        Vprev = tag.getFloat("Vprev");
+        I = tag.getFloatOr("I", 0f);
+        Vprev = tag.getFloatOr("Vprev", 0f);
         if(coilWire != null) {
             coilWire.setCurrent(I, Vprev);
         }/* else {
@@ -493,8 +497,8 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(coilWire != null) {
             tag.putFloat("I", (float) coilWire.current());
             tag.putFloat("Vprev", (float) coilWire.getVprev());
@@ -529,7 +533,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
 
     private void rebuildParallels() {
         assert level != null;
-        if(level.isClientSide && !isVirtual())
+        if(level.isClientSide() && !isVirtual())
             return;
         if(ownerPosition != null)
             PowerGrid.LOGGER.info("Non-owner winding is rebuilding parallels");
@@ -662,7 +666,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         if(mainBE != null) {
             for(var part : mainBE.wires()) {
                 if(part.owner != null) {
-                    part.owner.kill();
+                    part.owner.kill((net.minecraft.server.level.ServerLevel) level());
                 } else {
                     part.remove();
                 }

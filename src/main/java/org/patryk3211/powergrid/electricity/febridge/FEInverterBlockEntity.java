@@ -1,5 +1,9 @@
 package org.patryk3211.powergrid.electricity.febridge;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -59,17 +63,17 @@ public class FEInverterBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("ControlVoltage", (float) control.capacitorVoltage());
         tag.putFloat("PrevThrottle", prevThrottling);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        control.setVoltage(tag.getFloat("ControlVoltage"));
-        prevThrottling = tag.getFloat("PrevThrottle");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        control.setVoltage(tag.getFloatOr("ControlVoltage", 0f));
+        prevThrottling = tag.getFloatOr("PrevThrottle", 0f);
     }
 
     @Override

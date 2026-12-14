@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.wire.powercord;
 
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,7 +34,7 @@ public interface ICordPlacementHandler {
      * endpoint is used to place down a cord, in all other cases, the value is ignored.
      */
     @NotNull
-    InteractionResultHolder<ICordEndpoint> place(BlockState state, UseOnContext context);
+    InteractionResult place(BlockState state, UseOnContext context);
 
     /**
      * Called to get a visual attachment point that will be displayed as a placement hint to the client

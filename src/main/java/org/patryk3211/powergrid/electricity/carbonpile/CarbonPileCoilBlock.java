@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.electricity.carbonpile;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -72,9 +72,9 @@ public class CarbonPileCoilBlock extends HorizontalElectricBlock implements IBE<
         return ModdedConfigs.server().electricity.carbonPileMaxHeight.get();
     }
 
-    @Override
+    
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), movedByPiston);
         if(neighborPos.equals(pos.above())) {
             // Only the block above matters
             if(level.getBlockState(neighborPos).is(ModdedTags.Block.CARBON_PILE_BLOCK.tag)) {

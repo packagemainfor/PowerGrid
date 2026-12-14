@@ -15,12 +15,15 @@
  */
 package org.patryk3211.powergrid.collections;
 
-import com.simibubi.create.api.behaviour.display.DisplaySource;
+import com.tterrag.registrate.builders.BlockBuilder;
+import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
+import com.zurrtum.create.api.behaviour.display.DisplaySource;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 import org.patryk3211.powergrid.electricity.battery.BatteryDisplaySource;
 import org.patryk3211.powergrid.electricity.gauge.ElectricGaugeDisplaySource;
 import org.patryk3211.powergrid.equipment.thermometer.ThermometerDisplaySource;
 import org.patryk3211.powergrid.kinetics.generator.clutch.ClutchDisplaySource;
+import net.minecraft.world.level.block.Block;
 
 import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
 
@@ -40,6 +43,10 @@ public class ModdedDisplaySources {
     public static final RegistryEntry<DisplaySource, ThermometerDisplaySource> THERMOMETER =
             REGISTRATE.displaySource("thermometer", ThermometerDisplaySource::new)
                     .register();
+
+    public static <T extends Block, P> NonNullUnaryOperator<BlockBuilder<T, P>> displaySource(RegistryEntry<DisplaySource, ? extends DisplaySource> source) {
+        return builder -> builder.onRegister(block -> DisplaySource.BY_BLOCK.add(block, source.get()));
+    }
 
     public static void register() { }
 }

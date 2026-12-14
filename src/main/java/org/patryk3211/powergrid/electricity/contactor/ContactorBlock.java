@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.contactor;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -116,7 +116,7 @@ public class ContactorBlock extends HorizontalAxisElectricBlock implements IBE<C
         return true;
     }
 
-    @Override
+    
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return getBlockEntityOptional(level, pos).map(ContactorBlockEntity::getSignal).orElse(0);
     }

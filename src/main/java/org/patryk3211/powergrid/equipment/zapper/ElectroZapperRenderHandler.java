@@ -16,8 +16,8 @@
 package org.patryk3211.powergrid.equipment.zapper;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.content.equipment.zapper.ShootableGadgetRenderHandler;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
+import com.zurrtum.create.client.content.equipment.zapper.ShootableGadgetRenderHandler;
+import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;

@@ -1,4 +1,28 @@
 package org.patryk3211.powergrid.mixin.fabric;
+import org.patryk3211.powergrid.PowerGrid;
+import org.patryk3211.powergrid.kinetics.generator.winding.WindingBlock;
+import org.patryk3211.powergrid.kinetics.generator.rotor.AbstractRotorBlock;
+import org.patryk3211.powergrid.kinetics.generator.inductionrotor.VerticalCommutatorBlock;
+import org.patryk3211.powergrid.kinetics.generator.housing.GeneratorHousing;
+import org.patryk3211.powergrid.general.ceilingtile.lamp.CeilingTileLampBlock;
+import org.patryk3211.powergrid.electricity.transformer.TransformerSmallBlock;
+import org.patryk3211.powergrid.electricity.transformer.TransformerMediumBlock;
+import org.patryk3211.powergrid.electricity.transformer.NetherTransformerBlock;
+import org.patryk3211.powergrid.electricity.light.fixture.LightFixtureBlock;
+import org.patryk3211.powergrid.electricity.light.factorylight.FactoryLightBlock;
+import org.patryk3211.powergrid.electricity.fuse.FuseState;
+import org.patryk3211.powergrid.electricity.fuse.FuseHolderBlock;
+import org.patryk3211.powergrid.electricity.electricswitch.HvSwitchBlock;
+import org.patryk3211.powergrid.electricity.carbonpile.CarbonPileBlock;
+import org.patryk3211.powergrid.electricity.basinheater.BasinHeaterBlock;
+import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableBlock;
+import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.Direction;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.providers.DataGenContext;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -65,7 +89,7 @@ public abstract class PlayerDrillMixin extends LivingEntity implements PlayerDri
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void powerGrid$tick(CallbackInfo ci) {
-        if(level().isClientSide) {
+        if(level().isClientSide()) {
             var speed = 3f + 7f * powerGrid$drillSpeedMultiplier();
             powerGrid$animationPrev = powerGrid$animation;
             powerGrid$animation += speed;

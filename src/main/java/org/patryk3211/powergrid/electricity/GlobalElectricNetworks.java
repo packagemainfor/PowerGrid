@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity;
 
-import net.createmod.ponder.api.level.PonderLevel;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -76,7 +76,7 @@ public class GlobalElectricNetworks {
         var global = worldNetworks.computeIfAbsent(world, key -> {
             if(key instanceof PonderLevel)
                 return new WorldNetworks(key);
-            if(key.isClientSide) return makeClientWorldNetworks(key);
+            if(key.isClientSide()) return makeClientWorldNetworks(key);
             if(world instanceof ServerLevel server) {
                 var factory = new SavedData.Factory<>(
                         () -> new WorldNetworks(world),

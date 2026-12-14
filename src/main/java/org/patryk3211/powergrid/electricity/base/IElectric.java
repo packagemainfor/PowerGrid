@@ -15,8 +15,10 @@
  */
 package org.patryk3211.powergrid.electricity.base;
 
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -132,18 +134,18 @@ public interface IElectric extends IWrenchable {
     static Vec3 getTerminalPos(Level world, BlockPos position, int terminalIndex) {
         var electric = getAt(world, position);
         if(electric == null)
-            return position.getCenter();
+            return net.minecraft.world.phys.Vec3.atCenterOf(position);
         var state = world.getBlockState(position);
         var terminal = electric.terminal(state, terminalIndex);
         if(terminal == null)
-            return position.getCenter();
+            return net.minecraft.world.phys.Vec3.atCenterOf(position);
         var origin = terminal.getOrigin();
         return new Vec3(position.getX() + origin.x, position.getY() + origin.y, position.getZ() + origin.z);
     }
 
     static void sendMessage(UseOnContext context, Component text) {
         if(context.getPlayer() != null) {
-            context.getPlayer().displayClientMessage(text, true);
+            context.getPlayer().sendSystemMessage(text);
         }
     }
 
@@ -201,7 +203,7 @@ public interface IElectric extends IWrenchable {
             return InteractionResult.FAIL;
         }
 
-        if(world.isClientSide)
+        if(world.isClientSide())
             return InteractionResult.SUCCESS;
         ServerLevel serverWorld = (ServerLevel) world;
 
@@ -212,7 +214,7 @@ public interface IElectric extends IWrenchable {
         if(context.getPlayer() != null) {
             var offItem = context.getPlayer().getOffhandItem();
             if (entry.colorable() && offItem.getItem() instanceof DyeItem dye) {
-                entity.setColor(dye.getDyeColor());
+                entity.setColor(ColorCompat.getDyeColor(dye));
             }
         }
 

@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.light.bulb;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -25,7 +25,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -92,8 +92,8 @@ public abstract class LightBulbState implements ElectricBehaviour.SyncAppender {
 
     private void burnEffect() {
         var world = fixtureBE.getLevel();
-        if(world.isClientSide) {
-            var pos = fixtureBE.getBlockPos().getCenter();
+        if(world.isClientSide()) {
+            var pos = net.minecraft.world.phys.Vec3.atCenterOf(fixtureBE.getBlockPos());
             world.addParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
         }
     }
@@ -105,7 +105,7 @@ public abstract class LightBulbState implements ElectricBehaviour.SyncAppender {
         if(cachedAmbientTemperature == null) {
             cachedAmbientTemperature = ThermalBehaviour.getAmbientTemperature(world, fixtureBE.getBlockPos());
         }
-        if(!world.isClientSide) {
+        if(!world.isClientSide()) {
             var filament = fixtureLogic.getFilament();
             float dissipatedPower = dissipationFactor * (temperature - cachedAmbientTemperature);
             if(filament.isConverged()) {
@@ -147,7 +147,7 @@ public abstract class LightBulbState implements ElectricBehaviour.SyncAppender {
     }
 
     public void runSpecialEffects(Level level, BlockPos pos, @Nullable Direction facing) {
-        if(burned || level.isClientSide || getPowerLevel() == 0)
+        if(burned || level.isClientSide() || getPowerLevel() == 0)
             return;
         specialEffects(pos, facing);
     }
@@ -200,20 +200,20 @@ public abstract class LightBulbState implements ElectricBehaviour.SyncAppender {
     }
 
     public void read(CompoundTag nbt) {
-        var bulbItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(nbt.getString("Bulb")));
+        var bulbItem = BuiltInRegistries.ITEM.get(Identifier.parse(nbt.getStringOr("Bulb", "")));
         if(bulbItem != item) {
             PowerGrid.LOGGER.error("Bulb item validation failed");
             return;
         }
-        temperature = nbt.getFloat("Temperature");
-        burned = nbt.getBoolean("Burned");
+        temperature = nbt.getFloatOr("Temperature", 0f);
+        burned = nbt.getBooleanOr("Burned", false);
         fixtureLogic.getFilament().setState(!burned);
-        if(nbt.getBoolean("Effect")) {
+        if(nbt.getBooleanOr("Effect", false)) {
             burnEffect();
         }
 
         if(bulb.canBeDyed() && nbt.contains("Color")) {
-            color = DyeColor.values()[nbt.getInt("Color")];
+            color = DyeColor.values()[nbt.getIntOr("Color", 0)];
         } else {
             color = null;
         }
@@ -222,7 +222,7 @@ public abstract class LightBulbState implements ElectricBehaviour.SyncAppender {
     public static Item getBulbItem(CompoundTag nbt) {
         if(!nbt.contains("Bulb"))
             return null;
-        var bulbItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(nbt.getString("Bulb")));
+        var bulbItem = BuiltInRegistries.ITEM.get(Identifier.parse(nbt.getStringOr("Bulb", "")));
         if(!(bulbItem instanceof ILightBulb)) {
             PowerGrid.LOGGER.error("Tried to use a non light bulb item for light bulb state");
             return null;

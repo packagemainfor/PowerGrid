@@ -15,12 +15,14 @@
  */
 package org.patryk3211.powergrid.electricity.crt;
 
-import com.simibubi.create.content.decoration.encasing.EncasedBlock;
-import com.simibubi.create.foundation.block.IBE;
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import com.zurrtum.create.content.decoration.encasing.EncasedBlock;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -93,17 +95,17 @@ public class EncasedCRTBlock extends HorizontalElectricBlock implements IBE<CRTB
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof DyeItem dye) {
-            return onBlockEntityUseItemOn(level, pos, be -> be.setColor(dye.getDyeColor()));
+            return onBlockEntityUseItemOn(level, pos, be -> be.setColor(ColorCompat.getDyeColor(dye)));
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
     public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
         var level = context.getLevel();
-        if(level.isClientSide)
+        if(level.isClientSide())
             return InteractionResult.SUCCESS;
         var pos = context.getClickedPos();
         var newState = ModdedBlocks.CRT.getDefaultState()
@@ -115,7 +117,7 @@ public class EncasedCRTBlock extends HorizontalElectricBlock implements IBE<CRTB
 
     @Override
     public void handleEncasing(BlockState state, Level level, BlockPos pos, ItemStack heldItem, Player player, InteractionHand hand, BlockHitResult ray) {
-        if(level.isClientSide)
+        if(level.isClientSide())
             return;
         BlockState encasedState = defaultBlockState()
                 .setValue(HORIZONTAL_FACING, state.getValue(HORIZONTAL_FACING));

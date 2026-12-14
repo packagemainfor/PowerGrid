@@ -15,11 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.gauge;
 
-import com.simibubi.create.Create;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.Create;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,7 +40,7 @@ import java.util.List;
 /**
  * Electric gauge block entity base class.
  * PowerGrid's electric equivalent of the kinetic gauge from Create.
- * @see com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity
+ * @see com.zurrtum.create.content.kinetics.gauge.GaugeBlockEntity
  */
 public abstract class GaugeBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation, IVarSet {
     protected GaugeValueBehaviour gaugeValue;
@@ -62,8 +62,8 @@ public abstract class GaugeBlockEntity extends ElectricBlockEntity implements IH
         if(!Float.isNaN(dialTarget)) {
             prevDialState = dialState;
             dialState += (dialTarget - dialState) * .125f;
-            if (dialState > 1 && level.random.nextFloat() < 1 / 2f)
-                dialState -= (dialState - 1) * level.random.nextFloat();
+            if (dialState > 1 && level.getRandom().nextFloat() < 1 / 2f)
+                dialState -= (dialState - 1) * level.getRandom().nextFloat();
             var newOutput = Mth.floor(Mth.clamp(dialTarget * 15, 0, 15));
             if(newOutput != redstoneOutput) {
                 redstoneOutput = newOutput;
@@ -73,7 +73,7 @@ public abstract class GaugeBlockEntity extends ElectricBlockEntity implements IH
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         display = displayBehaviour();
         behaviours.add(display);
@@ -110,7 +110,7 @@ public abstract class GaugeBlockEntity extends ElectricBlockEntity implements IH
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         // Use default Create header here.
-        Lang.builder(Create.ID).translate("gui.gauge.info_header").forGoggles(tooltip);
+        Lang.builder().translate("gui.gauge.info_header").forGoggles(tooltip);
         return true;
     }
 

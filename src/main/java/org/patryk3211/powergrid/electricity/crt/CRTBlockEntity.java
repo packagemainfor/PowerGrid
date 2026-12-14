@@ -15,12 +15,16 @@
  */
 package org.patryk3211.powergrid.electricity.crt;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import dev.architectury.utils.EnvExecutor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -79,22 +83,22 @@ public class CRTBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putInt("Color", traceColor.ordinal());
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         tag.putInt("Color", traceColor.ordinal());
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if (tag.contains("Color")) {
-            traceColor = DyeColor.values()[tag.getInt("Color")];
+            traceColor = DyeColor.values()[tag.getIntOr("Color", 0)];
         } else {
             traceColor = DyeColor.RED;
         }
@@ -167,7 +171,7 @@ public class CRTBlockEntity extends ElectricBlockEntity {
         var heaterPower = Math.abs(heater.current());
         heaterPower = heaterPower < 0.8 ? 0 : Math.min(heaterPower * heaterPower, 1.2f);
 
-        if(level.isClientSide) {
+        if(level.isClientSide()) {
             // 100 mA is needed for max brightness.
             // 50 mA is the minimum current.
             if((!xDeflect.isConverged() || !yDeflect.isConverged() || !anodeCathode.isConverged())
@@ -212,9 +216,9 @@ public class CRTBlockEntity extends ElectricBlockEntity {
         builder.add(anodeCathode);
     }
 
-    public ItemInteractionResult setColor(DyeColor color) {
+    public InteractionResult setColor(DyeColor color) {
         traceColor = color;
         notifyUpdate();
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 }

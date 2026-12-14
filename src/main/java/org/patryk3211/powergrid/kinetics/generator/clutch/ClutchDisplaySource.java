@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.clutch;
 
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
-import com.simibubi.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
-import com.simibubi.create.foundation.gui.ModularGuiLineBuilder;
-import com.simibubi.create.foundation.utility.CreateLang;
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
+import com.zurrtum.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
+import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
@@ -71,10 +71,10 @@ public class ClutchDisplaySource extends PercentOrProgressBarDisplaySource {
     }
 
     private int getMode(DisplayLinkContext context) {
-        return context.sourceConfig().getInt("Mode");
+        return context.sourceConfig().getIntOr("Mode", 0);
     }
 
-    @Override
+    
     public void initConfigurationWidgets(DisplayLinkContext context, ModularGuiLineBuilder builder, boolean isFirstLine) {
         super.initConfigurationWidgets(context, builder, isFirstLine);
         if(isFirstLine)

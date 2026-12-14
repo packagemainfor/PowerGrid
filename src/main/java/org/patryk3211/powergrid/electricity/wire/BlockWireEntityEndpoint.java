@@ -49,15 +49,15 @@ public class BlockWireEntityEndpoint implements IWireEndpoint {
 
     @Override
     public void read(CompoundTag nbt) {
-        entityId = nbt.getUUID("Id");
-        var posArray = nbt.getIntArray("Pos");
+        entityId = nbt.getIntArray("Id").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null);
+        var posArray = nbt.getIntArray("Pos").orElse(new int[0]);
         entityPos = new BlockPos(posArray[0], posArray[1], posArray[2]);
-        end = nbt.getBoolean("End");
+        end = nbt.getBooleanOr("End", false);
     }
 
     @Override
     public void write(CompoundTag nbt) {
-        nbt.putUUID("Id", entityId);
+        nbt.putIntArray("Id", net.minecraft.core.UUIDUtil.uuidToIntArray(entityId));
         nbt.putIntArray("Pos", new int[] { entityPos.getX(), entityPos.getY(), entityPos.getZ() });
         nbt.putBoolean("End", end);
     }
@@ -74,7 +74,7 @@ public class BlockWireEntityEndpoint implements IWireEndpoint {
     public Vec3 getExactPosition(Level world) {
         var entity = getEntity(world);
         if(entity == null)
-            return entityPos.getCenter();
+            return net.minecraft.world.phys.Vec3.atCenterOf(entityPos);
         if(!end)
             return entity.position();
         var pos = entity.position();

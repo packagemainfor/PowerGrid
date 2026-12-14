@@ -15,12 +15,14 @@
  */
 package org.patryk3211.powergrid.circuits.gui;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
+import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
@@ -36,7 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ComponentPropertiesWidget extends AbstractSimiWidget {
-    public static final ResourceLocation PROPERTIES = PowerGrid.texture("gui/circuit_design_table_properties");
+    public static final Identifier PROPERTIES = PowerGrid.texture("gui/circuit_design_table_properties");
 
     private final Font textRenderer;
     private final int right;
@@ -119,8 +121,8 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
 
     // Port of ctx.blitRepeating method
     private static void blitRepeating(
-            GuiGraphics ctx,
-            ResourceLocation texture,
+            GuiGraphicsExtractor ctx,
+            Identifier texture,
             int x, int y,
             int width, int height,
             int uOffset, int vOffset,
@@ -144,29 +146,29 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
                 int h = Math.min(sliceHeight, y + height - drawY);
                 int v = vOffset + (sourceHeight - h) / 2;
 
-                ctx.blit(texture, drawX, drawY, u, v, w, h);
+                GuiCompat.blit(ctx, texture, drawX, drawY, u, v, w, h);
             }
         }
     }
 
     @Override
-    protected void doRender(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void doRender(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks) {
         if(component == null)
             return;
 
-        PoseStack ms = ctx.pose();
-        ms.translate(getX(), getY(), 0);
+        var ms = ctx.pose();
+        ms.translate(getX(), getY());
 
         // Three sliced texture
         int centerSliceSize = Math.max(width - 120, 0);
-        ctx.blit(PROPERTIES, 0, 0, 0, 0, 60, 16);
+        GuiCompat.blit(ctx, PROPERTIES, 0, 0, 0, 0, 60, 16);
         if(width > 120) {
             blitRepeating(ctx, PROPERTIES, 60, 0, centerSliceSize, 16, 61, 0, 30, 16);
         }
-        ctx.blit(PROPERTIES, 60 + centerSliceSize, 0, 92, 0, 60, 16);
+        GuiCompat.blit(ctx, PROPERTIES, 60 + centerSliceSize, 0, 92, 0, 60, 16);
 
         var key = ComponentRegistry.getItem(component.component).getDescriptionId();
-        ctx.drawCenteredString(textRenderer, Component.translatable(key), getWidth() / 2, 5, 0xFFFFFFFF);
+        ctx.centeredText(textRenderer, Component.translatable(key), getWidth() / 2, 5, 0xFFFFFFFF);
 
         // Draw common background for each property
         blitRepeating(ctx, PROPERTIES, 0, 16, 60, propertyCount * 20, 0, 29, 60, 20);
@@ -174,15 +176,15 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
             blitRepeating(ctx, PROPERTIES, 60, 16, centerSliceSize, propertyCount * 20, 61, 29, 30, 20);
         }
 
-        ms.pushPose();
-        ms.translate(-getX(), -getY(), 0);
+        ms.pushMatrix();
+        ms.translate(-getX(), -getY());
         int yOffset = 16;
         for(var widget : propertyWidgets) {
             yOffset = widget.getY() + widget.getHeight() - getY();
             var propertyKey = widget.property.property.translationKey();
-            int end = ctx.drawString(textRenderer, Component.translatable(propertyKey), getX() + 6, widget.getY() + 6, 0xFF606060, false);
+            ctx.text(textRenderer, Component.translatable(propertyKey), getX() + 6, widget.getY() + 6, 0xFF606060, false); int end = 0;
 
-            widget.render(ctx, mouseX, mouseY, partialTicks);
+            widget.extractRenderState(ctx, mouseX, mouseY, partialTicks);
 
             var summary = Component.translatableWithFallback(propertyKey + ".summary", "");
             if(!summary.getString().isEmpty()) {
@@ -191,28 +193,28 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
                 int y1 = widget.getY() + 6;
                 var lines = textRenderer.split(summary, getWidth());
                 if(mouseX >= x1 && mouseY >= y1 && mouseX < end && mouseY < y1 + 16)
-                    ctx.renderTooltip(textRenderer, lines, mouseX, mouseY);
+                    ctx.setTooltipForNextFrame(textRenderer, lines, mouseX, mouseY);
             }
         }
-        ms.popPose();
+        ms.popMatrix();
 
-        ms.translate(0, yOffset, 0);
-        ctx.blit(PROPERTIES, 0, 0, 0, 50, 60, 6);
+        ms.translate(0, yOffset);
+        GuiCompat.blit(ctx, PROPERTIES, 0, 0, 0, 50, 60, 6);
         if(width > 120) {
             blitRepeating(ctx, PROPERTIES, 60, 0, centerSliceSize, 6, 61, 50, 30, 6);
         }
-        ctx.blit(PROPERTIES, 60 + centerSliceSize, 0, 92, 50, 60, 6);
+        GuiCompat.blit(ctx, PROPERTIES, 60 + centerSliceSize, 0, 92, 50, 60, 6);
 
         var stack = component.footprint().getRenderedStack(component.component);
         if(stack != null) {
-            ctx.blit(PROPERTIES, getWidth() / 2 - 8, 4, 240, 0, 16, 10);
+            GuiCompat.blit(ctx, PROPERTIES, getWidth() / 2 - 8, 4, 240, 0, 16, 10);
 
-            ms.pushPose();
-            ms.translate(getWidth() / 2, 14, 0);
-            ms.scale(3, 3, 1);
-            ms.translate(-8, 0, 0);
-            ctx.renderItem(stack, 0, 0);
-            ms.popPose();
+            ms.pushMatrix();
+            ms.translate(getWidth() / 2, 14);
+            ms.scale(3, 3);
+            ms.translate(-8, 0);
+            ctx.item(stack, 0, 0);
+            ms.popMatrix();
         }
     }
 
@@ -223,14 +225,14 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
         }
     }
 
-    @Override
+    
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if(component == null)
             return false;
 
         boolean result = false;
         for(var widget : propertyWidgets) {
-            result |= widget.mouseClicked(mouseX, mouseY, button);
+            result |= widget.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
         }
         return result;
     }
@@ -248,20 +250,20 @@ public class ComponentPropertiesWidget extends AbstractSimiWidget {
         return result;
     }
 
-    @Override
+    
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         boolean result = false;
         for(var widget : propertyWidgets) {
-            result |= widget.keyPressed(keyCode, scanCode, modifiers);
+            result |= widget.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers));
         }
         return result;
     }
 
-    @Override
+    
     public boolean charTyped(char chr, int modifiers) {
         boolean result = false;
         for(var widget : propertyWidgets) {
-            result |= widget.charTyped(chr, modifiers);
+            result |= widget.charTyped(new net.minecraft.client.input.CharacterEvent(chr));
         }
         return result;
     }

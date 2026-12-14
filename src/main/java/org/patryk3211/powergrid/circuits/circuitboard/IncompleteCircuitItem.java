@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.circuits.circuitboard;
 
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -23,7 +23,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -67,20 +67,20 @@ public class IncompleteCircuitItem extends Item {
     }
 
     private static boolean insertComponent(Level level, CompoundTag assemblyTag, ItemStack component) {
-        var missingComponents = assemblyTag.getCompound("Missing");
+        var missingComponents = assemblyTag.getCompoundOrEmpty("Missing");
         var location = ComponentRegistry.getComponentId(level, component);
         if(location == null)
             return false;
         var id = location.toString();
         if(!missingComponents.contains(id))
             return false;
-        int missingAmount = missingComponents.getInt(id);
+        int missingAmount = missingComponents.getIntOr(id, 0);
         if(--missingAmount <= 0) {
             missingComponents.remove(id);
         } else {
             missingComponents.putInt(id, missingAmount);
         }
-        assemblyTag.putInt("Inserted", assemblyTag.getInt("Inserted") + 1);
+        assemblyTag.putInt("Inserted", assemblyTag.getIntOr("Inserted", 0) + 1);
         return true;
     }
 
@@ -90,11 +90,11 @@ public class IncompleteCircuitItem extends Item {
             return null;
         var tag = circuit.get(DataComponents.CUSTOM_DATA).copyTag();
         if(!tag.contains("Assembly")) {
-            tag.put("Assembly", makeAssemblyTag(level.registryAccess(), tag.getCompound("Schematic")));
+            tag.put("Assembly", makeAssemblyTag(level.registryAccess(), tag.getCompoundOrEmpty("Schematic")));
         }
-        if(!insertComponent(level, tag.getCompound("Assembly"), component))
+        if(!insertComponent(level, tag.getCompoundOrEmpty("Assembly"), component))
             return null;
-        var missing = tag.getCompound("Assembly").getCompound("Missing");
+        var missing = tag.getCompoundOrEmpty("Assembly").getCompoundOrEmpty("Missing");
         ItemStack newStack;
         if(missing.isEmpty()) {
             tag.remove("Assembly");
@@ -107,10 +107,10 @@ public class IncompleteCircuitItem extends Item {
     }
 
     public static float getProgress(ItemStack stack) {
-        if(!stack.has(DataComponents.CUSTOM_DATA) || !stack.get(DataComponents.CUSTOM_DATA).contains("Assembly"))
+        if(!stack.has(DataComponents.CUSTOM_DATA) || !stack.get(DataComponents.CUSTOM_DATA).copyTag().contains("Assembly"))
             return 0;
-        var assemblyTag = stack.get(DataComponents.CUSTOM_DATA).getUnsafe().getCompound("Assembly");
-        return (float) assemblyTag.getInt("Inserted") / assemblyTag.getInt("Total");
+        var assemblyTag = stack.get(DataComponents.CUSTOM_DATA).getUnsafe().childOrEmpty("Assembly");
+        return (float) assemblyTag.getIntOr("Inserted", 0) / assemblyTag.getIntOr("Total", 0);
     }
 
     @Override
@@ -128,35 +128,35 @@ public class IncompleteCircuitItem extends Item {
         return Color.mixColors(0xFFFFC074, 0xFF46FFE0, getProgress(stack));
     }
 
-    @Override
+    
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
         if(!stack.has(DataComponents.CUSTOM_DATA))
             return;
         CompoundTag assemblyTag;
-        if(!stack.get(DataComponents.CUSTOM_DATA).contains("Assembly")) {
-            if(!stack.get(DataComponents.CUSTOM_DATA).contains("Schematic"))
+        if(!stack.get(DataComponents.CUSTOM_DATA).copyTag().contains("Assembly")) {
+            if(!stack.get(DataComponents.CUSTOM_DATA).copyTag().contains("Schematic"))
                 return;
             ClientLevel level = Minecraft.getInstance().level;
             if (level == null) return;
-            assemblyTag = makeAssemblyTag(level.registryAccess(), stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompound("Schematic"));
+            assemblyTag = makeAssemblyTag(level.registryAccess(), stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("Schematic"));
         } else {
-            assemblyTag = stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompound("Assembly");
+            assemblyTag = stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("Assembly");
         }
         tooltip.add(Component.empty());
         tooltip.add(Lang.translate("tooltip.circuit_assembly")
                 .style(ChatFormatting.GRAY)
                 .component());
 
-        var inserted = assemblyTag.getInt("Inserted");
-        var total = assemblyTag.getInt("Total");
+        var inserted = assemblyTag.getIntOr("Inserted", 0);
+        var total = assemblyTag.getIntOr("Total", 0);
         tooltip.add(Lang.translate("tooltip.circuit_assembly.progress")
                 .add(Component.literal(String.format(": %d/%d", inserted, total)))
                 .style(ChatFormatting.DARK_GRAY)
                 .component());
-        var missing = assemblyTag.getCompound("Missing");
+        var missing = assemblyTag.getCompoundOrEmpty("Missing");
         int index = 0;
         for(var componentId : missing.getAllKeys()) {
-            var component = ComponentRegistry.get(ResourceLocation.parse(componentId));
+            var component = ComponentRegistry.get(Identifier.parse(componentId));
             var item = ComponentRegistry.getItem(component);
             var key = item.getDescriptionId();
             var line = switch(index) {

@@ -22,7 +22,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -144,13 +144,13 @@ public abstract class Component {
 
     @NotNull
     @Environment(EnvType.CLIENT)
-    public ResourceLocation getModelId(@NotNull PlacedComponent component) {
+    public Identifier getModelId(@NotNull PlacedComponent component) {
         return ComponentRegistry.getId(this);
     }
 
     @NotNull
     @Environment(EnvType.CLIENT)
-    public Collection<ResourceLocation> requestedModels() {
+    public Collection<Identifier> requestedModels() {
         return List.of(ComponentRegistry.getId(this));
     }
 

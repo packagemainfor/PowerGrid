@@ -15,18 +15,19 @@
  */
 package org.patryk3211.powergrid.electricity.light.fixture;
 
-import com.simibubi.create.foundation.block.IBE;
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import com.zurrtum.create.foundation.block.IBE;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
-import net.createmod.catnip.math.VoxelShaper;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -59,7 +60,6 @@ import org.patryk3211.powergrid.electricity.wire.powercord.IAcceptCord;
 import java.util.ArrayList;
 import java.util.List;
 
-@MethodsReturnNonnullByDefault
 public class LightFixtureBlock extends DirectionalElectricBlock implements IBE<LightFixtureBlockEntity>, IAcceptCord {
     public static final IntegerProperty POWER = IntegerProperty.create("power", 0, 2);
     public static final BooleanProperty ALONG_FIRST_AXIS = CustomProperties.ALONG_FIRST_AXIS;
@@ -159,19 +159,19 @@ public class LightFixtureBlock extends DirectionalElectricBlock implements IBE<L
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if(hand != InteractionHand.MAIN_HAND)
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         if(stack.getItem() instanceof ILightBulb) {
             return onBlockEntityUseItemOn(level, pos, be ->
                     be.replaceBulb(player, hand, stack)
-                            ? ItemInteractionResult.SUCCESS
-                            : ItemInteractionResult.FAIL);
+                            ? InteractionResult.SUCCESS
+                            : InteractionResult.FAIL);
         } else if(stack.getItem() instanceof DyeItem dye) {
-            return onBlockEntityUseItemOn(level, pos, be -> be.setColor(dye.getDyeColor()));
+            return onBlockEntityUseItemOn(level, pos, be -> be.setColor(ColorCompat.getDyeColor(dye)));
         } else {
             // Holding something else.
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
     }
 
@@ -212,7 +212,7 @@ public class LightFixtureBlock extends DirectionalElectricBlock implements IBE<L
         var facing = state.getValue(FACING);
 
         var center = Vec3.atCenterOf(pos);
-        var normal = facing.getNormal();
+        var normal = facing.getUnitVec3i();
         var point = center.add(normal.getX() * -0.40625, normal.getY() * -0.40625, normal.getZ() * -0.40625);
 
         return new AutoCordEndpoint(context.getClickedPos(), 0, 1, point,

@@ -25,7 +25,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +56,7 @@ public class ComponentRegistry {
         if(component == null)
             return null;
         return level.registryAccess()
-                .registryOrThrow(ITEM_REGISTRY_KEY)
+                .lookupOrThrow(ITEM_REGISTRY_KEY)
                 .get(getId(component)).item();
     }
 
@@ -65,19 +65,19 @@ public class ComponentRegistry {
         if(component == null)
             return null;
         return level.registryAccess()
-                .registryOrThrow(ITEM_REGISTRY_KEY)
+                .lookupOrThrow(ITEM_REGISTRY_KEY)
                 .get(getId(component)).tag();
     }
 
-    public static ResourceLocation getComponentId(@NotNull Level level, ItemStack stack) {
+    public static Identifier getComponentId(@NotNull Level level, ItemStack stack) {
         var registry = level.registryAccess()
-                .registryOrThrow(ComponentRegistry.ITEM_REGISTRY_KEY);
+                .lookupOrThrow(ComponentRegistry.ITEM_REGISTRY_KEY);
         for(var entry : registry.entrySet()) {
             if(stack.is(entry.getValue().item()))
-                return remapId(entry.getKey().location());
+                return remapId(entry.getKey().identifier());
             var tag = entry.getValue().tag();
             if(tag.isPresent() && stack.is(tag.get()))
-                return remapId(entry.getKey().location());
+                return remapId(entry.getKey().identifier());
         }
         return null;
     }
@@ -87,27 +87,27 @@ public class ComponentRegistry {
         if(component == null)
             return null;
         return Minecraft.getInstance().getConnection().registryAccess()
-                .registryOrThrow(ITEM_REGISTRY_KEY)
+                .lookupOrThrow(ITEM_REGISTRY_KEY)
                 .get(getId(component)).item();
     }
 
     @Environment(EnvType.CLIENT)
     public static Component getComponent(Item item) {
         var registry = Minecraft.getInstance().getConnection().registryAccess()
-                .registryOrThrow(ComponentRegistry.ITEM_REGISTRY_KEY);
+                .lookupOrThrow(ComponentRegistry.ITEM_REGISTRY_KEY);
         for(var entry : registry.entrySet()) {
             if(entry.getValue().item() == item)
-                return get(remapId(entry.getKey().location()));
+                return get(remapId(entry.getKey().identifier()));
             var tag = entry.getValue().tag();
             if(tag.isPresent() && item.builtInRegistryHolder().is(tag.get()))
-                return get(remapId(entry.getKey().location()));
+                return get(remapId(entry.getKey().identifier()));
         }
         return null;
     }
 
     // Leftover component_items/electron_tube.json still maps create:electron_tube
     // after the component was renamed to triode.
-    private static ResourceLocation remapId(ResourceLocation id) {
+    private static Identifier remapId(Identifier id) {
         if ("powergrid:electron_tube".equals(id.toString()))
             return PowerGrid.asResource("triode");
         return id;
@@ -115,13 +115,13 @@ public class ComponentRegistry {
 
     @NotNull
     @ExpectPlatform
-    public static ResourceLocation getId(@NotNull Component component) {
+    public static Identifier getId(@NotNull Component component) {
         throw new AssertionError();
     }
 
     @NotNull
     @ExpectPlatform
-    public static Component get(@NotNull ResourceLocation id) {
+    public static Component get(@NotNull Identifier id) {
         throw new AssertionError();
     }
 }

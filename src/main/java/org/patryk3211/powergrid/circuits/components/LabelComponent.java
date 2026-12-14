@@ -15,16 +15,20 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.render.RenderTypes;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.render.CachedBuffers;
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.NotNull;
@@ -91,12 +95,12 @@ public class LabelComponent extends Component implements IRenderedComponent, IGo
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         for (int i = 1; i < placed.get(SIZE); i++) {
             var tint = SEGMENT_TINT[i];
             var model = CachedBuffers.partial(ModdedPartialModels.LABEL, be.getBlockState());
             model.translate((1/16f) * (float) i, 0, 0).light(light).color(tint, tint, tint, 255);
-            model.renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
+            model.renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGPGRenderTypes.solid()));
         }
 
         ms.pushPose();

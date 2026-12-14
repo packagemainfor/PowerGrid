@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.ponder.api.level.PonderLevel;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
@@ -133,10 +133,10 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
         return entity;
     }
 
-    @Override
-    protected AABB makeBoundingBox() {
+    
+    protected AABB powerGrid$boundingBox() {
         if(terminalPos1 != null && terminalPos2 != null) {
-            if(level().isClientSide) {
+            if(level().isClientSide()) {
                 var box = calculateClientBoundingBox();
                 if(box != null)
                     return box;
@@ -217,8 +217,8 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
             setYRot(facingAngle);
             updateCurveParams();
         }
-        if(!world.isClientSide && curveParams != null && !curveParams.valid) {
-            kill();
+        if(!world.isClientSide() && curveParams != null && !curveParams.valid) {
+            kill((net.minecraft.server.level.ServerLevel) level());
             return;
         }
 
@@ -226,7 +226,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
 
         var pos = position();
         if(isOverheated()) {
-            if(world.isClientSide && !particlesSpawned) {
+            if(world.isClientSide() && !particlesSpawned) {
                 float dx = (float) curveParams.getCurveSpan();
                 int pointCount = Math.round(dx / 0.25f);
                 curveParams.runForPoints(pointCount, (x, y, z) -> {
@@ -236,7 +236,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
                 });
                 particlesSpawned = true;
             }
-        } else if(temperature >= overheatTemperature - 50 && world.isClientSide && curveParams != null) {
+        } else if(temperature >= overheatTemperature - 50 && world.isClientSide() && curveParams != null) {
             var curvePoint = curveParams.getRandomPoint(random);
             double x = curvePoint.x + pos.x;
             double y = curvePoint.y + pos.y;
@@ -248,7 +248,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
     @Override
     public void endpointRemoved(IWireEndpoint endpoint) {
         if(endpoint.equals(getEndpoint1()) || endpoint.equals(getEndpoint2()))
-            kill();
+            kill((net.minecraft.server.level.ServerLevel) level());
     }
 
     @Override
@@ -260,10 +260,10 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
     @Override
     public void onEntityDataPacket(CompoundTag data) {
         if(data.contains("V")) {
-            var list = data.getList("V", Tag.TAG_DOUBLE);
-            terminalPos1 = new Vec3(list.getDouble(0), list.getDouble(1), list.getDouble(2));
-            terminalPos2 = new Vec3(list.getDouble(3), list.getDouble(4), list.getDouble(5));
-            dynamic = data.getByte("D");
+            var list = data.getListOrEmpty("V");
+            terminalPos1 = new Vec3(list.getDoubleOr(0, 0), list.getDoubleOr(1, 0), list.getDoubleOr(2, 0));
+            terminalPos2 = new Vec3(list.getDoubleOr(3, 0), list.getDoubleOr(4, 0), list.getDoubleOr(5, 0));
+            dynamic = data.getByteOr("D", (byte) 0);
             updateCurveParams();
         } else {
             super.onEntityDataPacket(data);
@@ -282,13 +282,13 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
         super.readAdditionalSaveData(nbt);
 
         if(getEndpoint1() == null || getEndpoint2() == null) {
-            kill();
+            kill((net.minecraft.server.level.ServerLevel) level());
             return;
         }
 
-        dynamic = nbt.getByte("Dynamic");
+        dynamic = nbt.getByteOr("Dynamic", (byte) 0);
         var world = level();
-        if(!world.isClientSide) {
+        if(!world.isClientSide()) {
             var terminalPos1 = getEndpoint1().getExactPosition(world);
             var sublevel1 = SableCompanion.INSTANCE.getContaining(world, terminalPos1);
             if((dynamic & 1) != 0 && sublevel1 == null)
@@ -304,7 +304,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
         }
 
         if(nbt.contains("PlacedLength")) {
-            placedLength = nbt.getFloat("PlacedLength");
+            placedLength = nbt.getFloatOr("PlacedLength", 0f);
         } else {
             var dX = terminalPos2.x - terminalPos1.x;
             var dY = terminalPos2.y - terminalPos1.y;
@@ -409,7 +409,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
                     player.addItem(new ItemStack(getItem(), 1));
                     setItem(getItem(), getWireCount() - 1);
                 }
-                return InteractionResult.SUCCESS_NO_ITEM_USED;
+                return InteractionResult.SUCCESS;
             } else {
                 placedLength += 0.1f;
                 if (l0 != (int) placedLength && !player.isCreative()) {
@@ -417,7 +417,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
                     setItem(getItem(), getWireCount() + 1);
                     return InteractionResult.SUCCESS;
                 }
-                return InteractionResult.SUCCESS_NO_ITEM_USED;
+                return InteractionResult.SUCCESS;
             }
         }
         return InteractionResult.PASS;
@@ -446,7 +446,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
     public void refreshTerminalPositions() {
         var world = level();
         grabEndpointPositions();
-        if(world != null && (!world.isClientSide || world instanceof PonderLevel)) {
+        if(world != null && (!world.isClientSide() || world instanceof PonderLevel)) {
             var vect = terminalPos2.subtract(terminalPos1);
             var facing = vect.cross(UP);
             float facingAngle = (float) (Math.atan2(facing.x, -facing.z) * 180 / Math.PI);
@@ -459,7 +459,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
             setYRot(facingAngle);
 
             updateCurveParams();
-            if(!world.isClientSide) {
+            if(!world.isClientSide()) {
                 // I guess we have to do position update like that because otherwise,
                 // the update method would have to go into the tick function
                 // and that is probably slower.

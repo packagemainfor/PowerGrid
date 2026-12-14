@@ -15,10 +15,12 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.winding;
 
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
+import org.patryk3211.powergrid.utility.DirectionCompat;
+
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -154,7 +156,7 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
     public void playerDestroy(Level world, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
         super.playerDestroy(world, player, pos, state, blockEntity, tool);
         if(state.getValue(PART) != 1) {
-            popResource(world, pos, AllBlocks.SHAFT.asStack());
+            popResource(world, pos, new net.minecraft.world.item.ItemStack(AllBlocks.SHAFT));
         }
     }
 
@@ -244,14 +246,14 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
         }
     }
 
-    @Override
+    
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        super.neighborChanged(state, world, pos, sourceBlock, sourcePos, notify);
+        super.neighborChanged(state, world, pos, sourceBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), notify);
         updateCase(state, world, pos);
 
         var dir = sourcePos.subtract(pos);
         var axis = state.getValue(AXIS);
-        if(Direction.fromDelta(dir.getX(), dir.getY(), dir.getZ()).getAxis() == axis) {
+        if(DirectionCompat.fromDelta(dir.getX(), dir.getY(), dir.getZ()).getAxis() == axis) {
             // Check if it's not broken
             int part = state.getValue(PART);
             if(part == 0) {
@@ -432,7 +434,7 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
                 Block.getDrops(state1, serverLevel, pos1, world.getBlockEntity(pos1), player, context.getItemInHand())
                         .forEach(stack -> player.getInventory().placeItemBackInInventory(stack));
                 if(pos.equals(pos1) && state1.getValue(PART) != 1) {
-                    player.getInventory().placeItemBackInInventory(AllBlocks.SHAFT.asStack());
+                    player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(AllBlocks.SHAFT));
                 }
             }
             state1.spawnAfterBreak(serverLevel, pos1, ItemStack.EMPTY, true);
@@ -446,7 +448,7 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
         return InteractionResult.SUCCESS;
     }
 
-    @Override
+    
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ModdedItems.COPPER_COIL.asStack();
     }

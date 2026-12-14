@@ -15,11 +15,17 @@
  */
 package org.patryk3211.powergrid.electricity.info.customdisplay;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.architectury.registry.menu.MenuRegistry;
-import net.createmod.catnip.lang.LangBuilder;
+import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -74,7 +80,7 @@ public class CustomDisplayBehaviour extends BlockEntityBehaviour implements Menu
         var behaviour = BlockEntityBehaviour.get(level, pos, TYPE);
         if(behaviour == null)
             return false;
-        if(!level.isClientSide && player instanceof ServerPlayer serverPlayer)
+        if(!level.isClientSide() && player instanceof ServerPlayer serverPlayer)
             MenuRegistry.openExtendedMenu(serverPlayer, behaviour, buf ->
                     behaviour.blockEntity.sendToMenu(new RegistryFriendlyByteBuf(buf, level.registryAccess())));
         return true;
@@ -142,27 +148,27 @@ public class CustomDisplayBehaviour extends BlockEntityBehaviour implements Menu
     }
 
     @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
-        if(nbt.contains("Fmt", CompoundTag.TAG_COMPOUND)) {
-            var tag = nbt.getCompound("Fmt");
-            equationStr = tag.getString("Eq");
+    public void read(ValueInput nbt, boolean clientPacket) {
+        super.read(nbt, clientPacket);
+        if((!nbt.childrenListOrEmpty("Fmt").isEmpty())) {
+            var tag = nbt.childOrEmpty("Fmt");
+            equationStr = tag.getStringOr("Eq", "");
             if(equationStr.isEmpty())
                 equationStr = "x";
             expr = Expression.tryParse(equationStr).orElse(null);
             if(tag.contains("Unit")) {
-                unit = Unit.values()[tag.getByte("Unit")];
+                unit = Unit.values()[tag.getByteOr("Unit", (byte) 0)];
             } else if(tag.contains("UnitS")) {
                 unit = null;
-                unitStr = tag.getString("UnitS");
+                unitStr = tag.getStringOr("UnitS", "");
             }
-            prefixes = tag.getBoolean("Prefix");
+            prefixes = tag.getBooleanOr("Prefix", false);
         }
     }
 
     @Override
-    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(nbt, registries, clientPacket);
+    public void write(ValueOutput nbt, boolean clientPacket) {
+        super.write(nbt, clientPacket);
         var tag = new CompoundTag();
         if(unit == null && unitStr != null) {
             tag.putString("UnitS", unitStr);
@@ -171,7 +177,7 @@ public class CustomDisplayBehaviour extends BlockEntityBehaviour implements Menu
         }
         tag.putString("Eq", equationStr);
         tag.putBoolean("Prefix", prefixes);
-        nbt.put("Fmt", tag);
+        org.patryk3211.powergrid.utility.NbtCompat.put(nbt, "Fmt", tag);
     }
 
     @Override

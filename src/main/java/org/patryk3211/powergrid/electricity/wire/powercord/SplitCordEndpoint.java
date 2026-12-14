@@ -54,13 +54,13 @@ public class SplitCordEndpoint implements ICordEndpoint {
     public void read(CompoundTag nbt) {
         if(nbt.contains("Endpoint1")) {
             endpoint1 = new BlockWireEndpoint();
-            endpoint1.read(nbt.getCompound("Endpoint1"));
+            endpoint1.read(nbt.getCompoundOrEmpty("Endpoint1"));
         } else {
             endpoint1 = null;
         }
         if(nbt.contains("Endpoint2")) {
             endpoint2 = new BlockWireEndpoint();
-            endpoint2.read(nbt.getCompound("Endpoint2"));
+            endpoint2.read(nbt.getCompoundOrEmpty("Endpoint2"));
         } else {
             endpoint2 = null;
         }

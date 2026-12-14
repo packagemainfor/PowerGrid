@@ -15,16 +15,16 @@
  */
 package org.patryk3211.powergrid.electricity.light.bulb;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +65,7 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
         };
     }
 
-    public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setModelNameProvider(Supplier<Function<State, ResourceLocation>> provider) {
+    public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setModelNameProvider(Supplier<Function<State, Identifier>> provider) {
         return b -> {
             EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
                 // Build a model map and use that
@@ -88,7 +88,7 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
         };
     }
 
-    public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setDyedModelNameProvider(Supplier<Function<DyedState, ResourceLocation>> provider) {
+    public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setDyedModelNameProvider(Supplier<Function<DyedState, Identifier>> provider) {
         return b -> {
             EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
                 // Build a model map and use that

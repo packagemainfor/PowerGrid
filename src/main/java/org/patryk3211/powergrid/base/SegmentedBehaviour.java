@@ -15,9 +15,15 @@
  */
 package org.patryk3211.powergrid.base;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
@@ -62,14 +68,14 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
 
     @Override
     public void initialize() {
-        if((!getWorld().isClientSide || blockEntity.isVirtual()) && checkSizeConstraint()) {
+        if((!getLevel().isClientSide() || blockEntity.isVirtual()) && checkSizeConstraint()) {
             makeController();
             checkConnectivity(null);
         }
     }
 
     private void sync() {
-        if(!getWorld().isClientSide) {
+        if(!getLevel().isClientSide()) {
             rebuildClient = true;
             blockEntity.notifyUpdate();
         }
@@ -120,8 +126,8 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
         if(isCounted()) {
             if (controller.getLimitedSize() + 1 > maxSize) {
                 // This assembly is too big.
-                var world = getWorld();
-                if (!world.isClientSide)
+                var world = getLevel();
+                if (!world.isClientSide())
                     world.destroyBlock(getPos(), true);
                 return;
             }
@@ -144,7 +150,7 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
     public Optional<T> getController() {
         if(controllerPos == null)
             return Optional.empty();
-        var world = getWorld();
+        var world = getLevel();
         if(world == null)
             throw new IllegalCallerException("Tried to get controller before receiving world");
         if(world.hasChunk(SectionPos.blockToSectionCoord(controllerPos.getX()), SectionPos.blockToSectionCoord(controllerPos.getZ())))
@@ -158,17 +164,17 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
     }
 
     @Override
-    public void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    public void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
         if(compound.contains("LastKnownPos")) {
-            var posArray = compound.getIntArray("LastKnownPos");
+            var posArray = compound.getIntArray("LastKnownPos").orElse(new int[0]);
             lastKnownPos = new BlockPos(posArray[0], posArray[1], posArray[2]);
         }
-        boolean rebuild = compound.getBoolean("SegmentedRebuild") || segments == null;
+        boolean rebuild = compound.getBooleanOr("SegmentedRebuild", false) || segments == null;
         if(clientPacket && !rebuild)
             return;
         if(compound.contains("Controller")) {
-            var posArray = compound.getIntArray("Controller");
+            var posArray = compound.getIntArray("Controller").orElse(new int[0]);
             controllerPos = new BlockPos(posArray[0], posArray[1], posArray[2]);
             segments = null;
         } else {
@@ -178,10 +184,10 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
             segments.clear();
             if(clientPacket) {
                 makeController();
-                var segments = compound.getList("Segments", ListTag.TAG_INT_ARRAY);
-                var level = getWorld();
+                var segments = compound.childrenListOrEmpty("Segments");
+                var level = getLevel();
                 for(int i = 0; i < segments.size(); ++i) {
-                    var ints = segments.getIntArray(i);
+                    var ints = segments.getIntArray(i).orElse(new int[0]);
                     if(ints.length != 3)
                         continue;
                     var pos = new BlockPos(ints[0], ints[1], ints[2]);
@@ -194,9 +200,9 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
         }
     }
 
-    @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    
+    public void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         if(lastKnownPos != null) {
             compound.putIntArray("LastKnownPos", new int[]{lastKnownPos.getX(), lastKnownPos.getY(), lastKnownPos.getZ()});
         }
@@ -206,9 +212,9 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
             if(segments != null && isController()) {
                 var segments = new ListTag();
                 for (var segment : this.segments) {
-                    segments.add(NbtUtils.writeBlockPos(segment.getPos()));
+                    segments.add(NbtCompat.writeBlockPos(segment.getPos()));
                 }
-                compound.put("Segments", segments);
+                org.patryk3211.powergrid.utility.NbtCompat.put(compound, "Segments", segments);
             }
         }
         if (!isController()) {
@@ -226,8 +232,8 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
             totalSize += connected.getLimitedSize();
         }
         if(totalSize > maxSize) {
-            var world = getWorld();
-            if(!world.isClientSide)
+            var world = getLevel();
+            if(!world.isClientSide())
                 world.destroyBlock(getPos(), true);
             return false;
         }
@@ -322,7 +328,7 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
     }
 
     public void remove() {
-        if(getWorld().isClientSide)
+        if(getLevel().isClientSide())
             return;
         var controller = getControllerOrThis();
         controller.checkConnectivity((T) this);

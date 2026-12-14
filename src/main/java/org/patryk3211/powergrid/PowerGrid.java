@@ -15,11 +15,11 @@
  */
 package org.patryk3211.powergrid;
 
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.api.contraption.BlockMovementChecks;
-import com.simibubi.create.api.registry.CreateRegistries;
-import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
-import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.api.contraption.BlockMovementChecks;
+import com.zurrtum.create.api.registry.CreateRegistries;
+import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
 import dev.architectury.event.events.common.*;
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import dev.architectury.registry.registries.DeferredRegister;
@@ -31,7 +31,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -45,10 +45,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.patryk3211.powergrid.circuits.components.Components;
 import org.patryk3211.powergrid.collections.*;
 import org.patryk3211.powergrid.compat.sable.SableUtils;
-import org.patryk3211.powergrid.compat.simulated.SimulatedBridge;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 import org.patryk3211.powergrid.electricity.deviceconnector.DeviceConnectorBlockEntity;
-import org.patryk3211.powergrid.electricity.electromagnet.recipe.MagnetizingRecipe;
 import org.patryk3211.powergrid.electricity.fan.ElectricFanBlockEntity;
 import org.patryk3211.powergrid.electricity.febridge.FEInverterBlockEntity;
 import org.patryk3211.powergrid.electricity.heater.HeaterFanProcessingTypes;
@@ -59,7 +57,6 @@ import org.patryk3211.powergrid.electricity.sim.solver.NativeMNA;
 import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBlock;
 import org.patryk3211.powergrid.electricity.wire.EntityWireInteraction;
 import org.patryk3211.powergrid.electricity.wire.WireItem;
-import org.patryk3211.powergrid.equipment.BoostRecipe;
 import org.patryk3211.powergrid.equipment.thunder.LightningRodMovementBehaviour;
 import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryItem;
 import org.patryk3211.powergrid.kinetics.punchcard.PunchCardReaderBlockEntity;
@@ -76,7 +73,7 @@ public class PowerGrid {
 
 	public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(MOD_ID, Registries.RECIPE_SERIALIZER);
 	public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(MOD_ID, Registries.RECIPE_TYPE);
-	public static final DeferredRegister<FanProcessingType> FAN_PROCESSING_TYPES = DeferredRegister.create(MOD_ID, CreateRegistries.FAN_PROCESSING_TYPE);
+	public static final DeferredRegister<FanProcessingType> FAN_PROCESSING_TYPES = DeferredRegister.create(MOD_ID, CreateRegistries.FAN_PROCESSING_TYPE.key());
 
 	public static AbstractPowerGridRegistrate REGISTRATE;
 
@@ -99,12 +96,6 @@ public class PowerGrid {
 		register();
 
 		registerArchitecturyEvents();
-
-		if(dev.architectury.platform.Platform.isModLoaded("simulated")) {
-			SimulatedBridge.init();
-		}
-
-		ModdedPackets.register();
 		ModPackets.PACKETS.registerC2SListener();
 		ModPackets.PACKETS.registerS2CListener();
 	}
@@ -120,7 +111,6 @@ public class PowerGrid {
 		PlayerEvent.PLAYER_QUIT.register(PowerGrid::playerQuit);
 		PlayerEvent.CHANGE_DIMENSION.register(PowerGrid::playerChangeDimension);
 		InteractionEvent.RIGHT_CLICK_BLOCK.register(WireItem::useOn);
-		InteractionEvent.RIGHT_CLICK_ITEM.register(WireItem::use);
     TickEvent.PLAYER_PRE.register(PowerGrid::playerPre);
 	}
 
@@ -134,16 +124,16 @@ public class PowerGrid {
 	}
 
 	private static void playerJoin(ServerPlayer player) {
-		if(player.hasPermissions(3) && !ModdedConfigs.server().isUpToDate()) {
+		if(player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN) && !ModdedConfigs.server().isUpToDate()) {
 			player.sendSystemMessage(Lang.translateDirect("message.outdated_configs"));
 			player.sendSystemMessage(Component.empty()
 					.append(Lang.translateDirect("message.reset_configs")
 							.withStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)
-									.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/powergrid reset_configs")))
+									.withClickEvent(new ClickEvent.RunCommand("/powergrid reset_configs")))
 					).append(Component.literal(" "))
 					.append(Lang.translateDirect("message.disable_config_message")
 							.withStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)
-									.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/powergrid ignore_configs")))
+									.withClickEvent(new ClickEvent.RunCommand("/powergrid ignore_configs")))
 					)
 			);
 		}
@@ -204,11 +194,11 @@ public class PowerGrid {
 		}
 	}
 
-	public static ResourceLocation asResource(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+	public static Identifier asResource(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
-	public static ResourceLocation texture(String path) {
+	public static Identifier texture(String path) {
 		return asResource("textures/" + path + ".png");
 	}
 
@@ -218,13 +208,8 @@ public class PowerGrid {
 	}
 
 	public static void registerRecipes() {
-		var magnetizing = MagnetizingRecipe.TYPE_INFO;
-		RECIPE_SERIALIZERS.register(magnetizing.getId(), magnetizing::getSerializer);
-		RECIPE_TYPES.register(magnetizing.getId(), magnetizing::getType);
 
 		RECIPE_SERIALIZERS.register("crafting_special_string_light_cord", () -> StringLightCordRecipe.SERIALIZER);
-
-		RECIPE_SERIALIZERS.register("boost_recipe", () -> BoostRecipe.SERIALIZER);
 	}
 
 	public static void registerBlockMovementChecks(){

@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.circuits.editor;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.gui.menu.MenuBase;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.gui.menu.MenuBase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -39,7 +39,7 @@ public abstract class AbstractCircuitDesignTableMenu<T extends SmartBlockEntity>
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());
         if(clazz().isInstance(be)) {
-            ((T) be).readClient(extraData.readNbt(), extraData.registryAccess());
+            ((T) be).readClient(extraData.read(), extraData.registryAccess());
             return (T) be;
         }
         return null;

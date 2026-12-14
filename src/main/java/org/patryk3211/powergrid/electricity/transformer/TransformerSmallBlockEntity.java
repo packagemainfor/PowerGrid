@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.transformer;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;

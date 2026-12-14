@@ -15,10 +15,14 @@
  */
 package org.patryk3211.powergrid.equipment.thermometer;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.utility.CreateLang;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -68,8 +72,8 @@ public class ThermometerBlockEntity extends SmartBlockEntity implements IHaveGog
             prevDialState = dialState;
 
             dialState += (dialTarget - dialState) * .125f;
-            if (dialState > 1 && level.random.nextFloat() < 1 / 2f)
-                dialState -= (dialState - 1) * level.random.nextFloat();
+            if (dialState > 1 && level.getRandom().nextFloat() < 1 / 2f)
+                dialState -= (dialState - 1) * level.getRandom().nextFloat();
             if(maxState < dialState) {
                 maxState = dialState;
                 level.blockEntityChanged(worldPosition);
@@ -83,7 +87,7 @@ public class ThermometerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -94,17 +98,17 @@ public class ThermometerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Max", maxTemperature);
         tag.putFloat("MaxState", maxState);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        maxTemperature = tag.getFloat("Max");
-        maxState = tag.getFloat("MaxState");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        maxTemperature = tag.getFloatOr("Max", 0f);
+        maxState = tag.getFloatOr("MaxState", 0f);
     }
 
     private ChatFormatting color(float temperature) {

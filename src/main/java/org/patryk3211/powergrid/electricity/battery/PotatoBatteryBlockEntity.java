@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.battery;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,7 +31,7 @@ public class PotatoBatteryBlockEntity extends BatteryBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         registerAwardables(behaviours, ModdedAdvancements.POTATO_BATTERY);
     }
@@ -60,7 +60,7 @@ public class PotatoBatteryBlockEntity extends BatteryBlockEntity {
         } else {
             super.electricalTick();
         }
-        if(thermalBehaviour != null && thermalBehaviour.isOverheated() && !level.isClientSide) {
+        if(thermalBehaviour != null && thermalBehaviour.isOverheated() && !level.isClientSide()) {
             awardIfNear(ModdedAdvancements.POTATO_BATTERY, 8);
             thermalBehaviour.setTemperature(150);
             level.setBlockAndUpdate(worldPosition, getBlockState().setValue(PotatoBatteryBlock.BAKED, true));

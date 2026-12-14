@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.resistor;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.electricity.base.SurfaceElectricBlock;
 

@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.fabric;
 
-import com.simibubi.create.foundation.item.TooltipModifier;
+import com.zurrtum.create.client.foundation.item.TooltipModifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;

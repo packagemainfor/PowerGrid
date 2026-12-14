@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.circuits.components;
 
 import com.google.common.collect.ImmutableCollection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -79,7 +79,7 @@ public class ButtonComponent extends OrientableComponent implements IInteractabl
     }
 
     @Override
-    public @NotNull ResourceLocation getModelId(@NotNull PlacedComponent component) {
+    public @NotNull Identifier getModelId(@NotNull PlacedComponent component) {
         if(component.get(STATE) == 0)
             return PowerGrid.asResource("button");
         else
@@ -87,7 +87,7 @@ public class ButtonComponent extends OrientableComponent implements IInteractabl
     }
 
     @Override
-    public @NotNull Collection<ResourceLocation> requestedModels() {
+    public @NotNull Collection<Identifier> requestedModels() {
         return List.of(
                 PowerGrid.asResource("button"),
                 PowerGrid.asResource("button_on")

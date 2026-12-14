@@ -15,12 +15,14 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.render.RenderTypes;
-import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import org.patryk3211.powergrid.utility.PGRenderTypes;
+import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -103,14 +105,14 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
     @Override
     public void dataFixup(@NotNull CompoundTag tag, int version) {
         if(version == 1) {
-            var props = tag.getCompound("Properties");
+            var props = tag.getCompoundOrEmpty("Properties");
             // tube_kp present means saved under the full Koren model (or already migrated)
             if (props.contains(K_P.id().toString()))
                 return;
 
             var fromAnodeResistance = props.contains("powergrid:tube_anode_resistance");
             if (fromAnodeResistance) {
-                var resistance = props.getFloat("powergrid:tube_anode_resistance");
+                var resistance = props.getFloatOr("powergrid:tube_anode_resistance", 0f);
                 var kg = ElectronTubeWire.calculateKg1(
                         1, 0,
                         props.getFloat(GAIN.id().toString()),
@@ -140,7 +142,7 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, MultiBufferSource bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         int a = 0;
         if(placed.customData instanceof RenderData data) {
             a = (int) (Mth.lerp(partialTicks, data.prev, data.current) * 160);
@@ -151,7 +153,7 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
         buffer
                 .disableDiffuse()
                 .color(a, a, a, 255)
-                .light(LightTexture.FULL_BRIGHT)
-                .renderInto(ms, bufferSource.getBuffer(RenderTypes.additive()));
+                .light(LightCoordsUtil.FULL_BRIGHT)
+                .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
     }
 }

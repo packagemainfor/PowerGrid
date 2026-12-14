@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.battery;
 
-import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
+import com.zurrtum.create.foundation.blockEntity.IMultiBlockEntityContainer;
 
 public interface IMultiBlockBattery extends IMultiBlockEntityContainer {
     BatterySpec getSpec();

@@ -20,7 +20,7 @@ import org.lwjgl.glfw.GLFW;
 import org.patryk3211.powergrid.PowerGrid;
 
 /**
- * @see com.simibubi.create.AllKeys
+ * @see com.zurrtum.create.client.AllKeys
  */
 public enum ModdedKeys {
     CATEGORY_POWER_GRID("Power Grid"),

@@ -18,12 +18,12 @@ package org.patryk3211.powergrid;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
-import com.simibubi.create.api.behaviour.display.DisplaySource;
-import com.simibubi.create.api.behaviour.display.DisplayTarget;
-import com.simibubi.create.api.registry.CreateRegistries;
-import com.simibubi.create.api.registry.registrate.SimpleBuilder;
-import com.simibubi.create.foundation.item.TooltipModifier;
+import com.zurrtum.create.api.behaviour.display.DisplaySource;
+import com.zurrtum.create.api.behaviour.display.DisplayTarget;
+import com.zurrtum.create.api.registry.CreateRegistries;
+import com.zurrtum.create.client.foundation.item.TooltipModifier;
 import com.tterrag.registrate.AbstractRegistrate;
+import com.tterrag.registrate.builders.AbstractBuilder;
 import com.tterrag.registrate.builders.BlockEntityBuilder;
 import com.tterrag.registrate.builders.BuilderCallback;
 import com.tterrag.registrate.providers.ProviderType;
@@ -33,7 +33,7 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
-import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -90,10 +90,22 @@ public abstract class AbstractPowerGridRegistrate extends AbstractRegistrate<Abs
         return this.entry(name, callback ->  ComponentBuilder.create(this, parent, name, callback, factory));
     }
 
-    public <T extends DisplaySource> SimpleBuilder<DisplaySource, T, AbstractPowerGridRegistrate> displaySource(String name, Supplier<T> supplier) {
-        return this.entry(name, callback ->
-                new SimpleBuilder<>(this, this, name, callback, CreateRegistries.DISPLAY_SOURCE, supplier)
-                        .byBlock(DisplaySource.BY_BLOCK).byBlockEntity(DisplaySource.BY_BLOCK_ENTITY));
+    public <T extends DisplaySource> DisplaySourceBuilder<T> displaySource(String name, Supplier<T> supplier) {
+        return this.entry(name, callback -> new DisplaySourceBuilder<>(this, name, callback, supplier));
+    }
+
+    public static class DisplaySourceBuilder<T extends DisplaySource> extends AbstractBuilder<DisplaySource, T, AbstractPowerGridRegistrate, DisplaySourceBuilder<T>> {
+        private final Supplier<T> supplier;
+
+        public DisplaySourceBuilder(AbstractPowerGridRegistrate owner, String name, BuilderCallback callback, Supplier<T> supplier) {
+            super(owner, owner, name, callback, CreateRegistries.DISPLAY_SOURCE.key());
+            this.supplier = supplier;
+        }
+
+        @Override
+        protected T createEntry() {
+            return supplier.get();
+        }
     }
 
     public static class PowerGridBlockEntityBuilder<T extends BlockEntity, P> extends BlockEntityBuilder<T, P> {
@@ -194,7 +206,7 @@ public abstract class AbstractPowerGridRegistrate extends AbstractRegistrate<Abs
             tagJson.add("values", array);
             entries.values().stream().map(item -> {
                 var id = BuiltInRegistries.ITEM.getResourceKey(item);
-                return id.get().location().toString();
+                return id.get().identifier().toString();
             }).forEach(array::add);
             var tag = DataProvider.saveStable(output, tagJson, this.output.getOutputFolder()
                     .resolve("data/" + namespace + "/tags/item/circuit_component.json"));
@@ -204,10 +216,10 @@ public abstract class AbstractPowerGridRegistrate extends AbstractRegistrate<Abs
             return CompletableFuture.allOf(CompletableFuture.allOf(entries.entrySet().stream().map(entry -> {
                 var json = new JsonObject();
                 var id = BuiltInRegistries.ITEM.getResourceKey(entry.getValue());
-                json.addProperty("item", id.get().location().toString());
+                json.addProperty("item", id.get().identifier().toString());
                 var tag1 = tags.get(entry.getKey());
                 if(tag1 != null) {
-                    json.addProperty("tag", tag1.location().toString());
+                    json.addProperty("tag", tag1.identifier().toString());
                 }
                 return DataProvider.saveStable(output, json, path.resolve(entry.getKey() + ".json"));
             }).toArray(CompletableFuture[]::new)), tag);

@@ -1,8 +1,8 @@
 package org.patryk3211.powergrid.collections;
 
 
-import com.simibubi.create.api.contraption.ContraptionType;
-import com.simibubi.create.api.registry.CreateRegistries;
+import com.zurrtum.create.api.contraption.ContraptionType;
+import com.zurrtum.create.api.registry.CreateRegistries;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import org.patryk3211.powergrid.PowerGrid;

@@ -1,8 +1,12 @@
 package org.patryk3211.powergrid.electricity.modulardisplay;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -79,7 +83,7 @@ public class DisplaySlotThermal extends BlockEntityBehaviour {
         if (hasOverheated())
             return;
 
-        if (!getWorld().isClientSide) {
+        if (!getLevel().isClientSide()) {
             if (blockEntity instanceof ModularDisplayBlockEntity be) {
                 SlotData slot = be.getSlot(slotIndex);
                 if (slot.isEmpty()) return;
@@ -115,7 +119,7 @@ public class DisplaySlotThermal extends BlockEntityBehaviour {
         }
 
         if (temperature >= SMOKE_START_TEMPERATURE) {
-            var world = getWorld();
+            var world = getLevel();
             var pos = getPos();
             spawnSmokeParticles(world, pos, world.getRandom());
         }
@@ -178,16 +182,16 @@ public class DisplaySlotThermal extends BlockEntityBehaviour {
     }
 
     @Override
-    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(nbt, registries, clientPacket);
+    public void write(ValueOutput nbt, boolean clientPacket) {
+        super.write(nbt, clientPacket);
         nbt.putFloat("SlotTemp_" + slotIndex, temperature);
     }
 
     @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
+    public void read(ValueInput nbt, boolean clientPacket) {
+        super.read(nbt, clientPacket);
         if (nbt.contains("SlotTemp_" + slotIndex)) {
-            temperature = nbt.getFloat("SlotTemp_" + slotIndex);
+            temperature = nbt.getFloatOr("SlotTemp_" + slotIndex, 0f);
         }
     }
 }

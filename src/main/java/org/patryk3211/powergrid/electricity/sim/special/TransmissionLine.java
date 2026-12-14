@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.sim.special;
 
-import net.createmod.ponder.api.level.PonderLevel;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
@@ -53,7 +53,7 @@ public class TransmissionLine extends ElectricWire {
 
     public TransmissionLine(double resistance, IWireEndpoint endpoint1, IWireEndpoint endpoint2, WorldNetworks global) {
         super(resistance, endpoint1.getNode(global.world), endpoint2.getNode(global.world));
-        if(global.world.isClientSide && !(global.world instanceof PonderLevel))
+        if(global.world.isClientSide() && !(global.world instanceof PonderLevel))
             PowerGrid.LOGGER.warn("This method probably shouldn't be used on client-side");
         this.global = global;
         this.endpoint1 = endpoint1;
@@ -64,7 +64,7 @@ public class TransmissionLine extends ElectricWire {
     // This should only be utilized by the client
     public TransmissionLine(int id, double resistance, OwnedFloatingNode node1, OwnedFloatingNode node2, WorldNetworks global) {
         super(resistance, node1, node2);
-        if(!global.world.isClientSide)
+        if(!global.world.isClientSide())
             PowerGrid.LOGGER.warn("This method probably shouldn't be used on server-side");
         this.global = global;
         this.id = id;
@@ -388,7 +388,7 @@ public class TransmissionLine extends ElectricWire {
     }
 
     private void optimizeNode(IElectricNode node) {
-        if(global.world.isClientSide)
+        if(global.world.isClientSide())
             return;
         if(global.globalGraph.connectionCount(node) == 2) {
             // We can possibly merge two transmission lines here.

@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.electricity.carbonpile;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -43,7 +43,7 @@ public class CarbonPileBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> list) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> list) {
         thermal = ThermalBehaviour.fromConfig(this);
         if(thermal != null) {
             thermal.particleGenerator((consumer, random) -> {
@@ -91,7 +91,7 @@ public class CarbonPileBlockEntity extends SmartBlockEntity {
 
     @Override
     public void tick() {
-        if(thermal != null && coil != null && !level.isClientSide)
+        if(thermal != null && coil != null && !level.isClientSide())
             thermal.applyWirePower(coil.getPileWire());
         super.tick();
     }

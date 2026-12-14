@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.circuits.editor;
 
-import com.simibubi.create.AllItems;
+import com.zurrtum.create.AllItems;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -53,13 +53,13 @@ public class CircuitDesignTableMenu extends AbstractCircuitDesignTableMenu<Circu
         addSlot(new Slot(beInv, 0, X_OFFSET + 16, Y_OFFSET + 44) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return ModdedItems.CIRCUIT_SCHEMATIC.isIn(stack) || ModdedBlocks.CIRCUIT_BOARD.isIn(stack);
+                return ModdedItems.CIRCUIT_SCHEMATIC.is(stack) || ModdedBlocks.CIRCUIT_BOARD.is(stack);
             }
         });
         addSlot(new Slot(beInv, 1, X_OFFSET + 117, Y_OFFSET + 21) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return AllItems.EMPTY_SCHEMATIC.isIn(stack) || ModdedItems.CIRCUIT_SCHEMATIC.isIn(stack);
+                return stack.is(AllItems.EMPTY_SCHEMATIC) || ModdedItems.CIRCUIT_SCHEMATIC.is(stack);
             }
         });
         addSlot(new Slot(beInv, 2, X_OFFSET + 145, Y_OFFSET + 44) {

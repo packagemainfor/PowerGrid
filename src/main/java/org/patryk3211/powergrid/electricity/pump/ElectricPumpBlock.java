@@ -1,10 +1,10 @@
 package org.patryk3211.powergrid.electricity.pump;
 
-import com.simibubi.create.content.fluids.FluidPropagator;
-import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.content.fluids.FluidPropagator;
+import com.zurrtum.create.content.fluids.pipes.FluidPipeBlock;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -36,7 +36,7 @@ import org.patryk3211.powergrid.electricity.info.Voltage;
 import java.util.List;
 
 /**
- * @see com.simibubi.create.content.fluids.pump.PumpBlock
+ * @see com.zurrtum.create.content.fluids.pump.PumpBlock
  */
 public class ElectricPumpBlock extends DirectionalElectricBlock implements IBE<ElectricPumpBlockEntity>, IAcceptConnector, IHaveElectricProperties {
     private static final VoxelShaper SHAPER = VoxelShaper.forDirectional(Shapes.or(
@@ -50,7 +50,7 @@ public class ElectricPumpBlock extends DirectionalElectricBlock implements IBE<E
     }
 
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, BlockPos neighborPos, boolean isMoving) {
-        super.neighborChanged(state, world, pos, otherBlock, neighborPos, isMoving);
+        super.neighborChanged(state, world, pos, otherBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), isMoving);
         Direction dir = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock, neighborPos, isMoving);
         if(dir != null) {
             if(isOpenAt(state, dir)) {
@@ -73,7 +73,7 @@ public class ElectricPumpBlock extends DirectionalElectricBlock implements IBE<E
             BlockPos adjPos = pos.relative(d);
             BlockState adjState = level.getBlockState(adjPos);
             if (FluidPipeBlock.canConnectTo(level, adjPos, adjState, d)) {
-                double distance = Vec3.atLowerCornerOf(d.getNormal()).distanceTo(Vec3.atLowerCornerOf(targetDirection.getNormal()));
+                double distance = Vec3.atLowerCornerOf(d.getUnitVec3i()).distanceTo(Vec3.atLowerCornerOf(targetDirection.getUnitVec3i()));
                 if (!(distance > bestDistance)) {
                     bestDistance = distance;
                     bestConnectedDirection = d;
@@ -103,7 +103,7 @@ public class ElectricPumpBlock extends DirectionalElectricBlock implements IBE<E
 
     public void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean isMoving) {
         super.onPlace(state, world, pos, oldState, isMoving);
-        if(world.isClientSide)
+        if(world.isClientSide())
             return;
         if(state != oldState)
             world.scheduleTick(pos, this, 1, TickPriority.HIGH);
@@ -123,7 +123,7 @@ public class ElectricPumpBlock extends DirectionalElectricBlock implements IBE<E
 
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
         boolean blockTypeChanged = !state.is(newState.getBlock());
-        if (blockTypeChanged && !world.isClientSide) {
+        if (blockTypeChanged && !world.isClientSide()) {
             FluidPropagator.propagateChangedPipe(world, pos, state);
         }
 

@@ -15,11 +15,11 @@
  */
 package org.patryk3211.powergrid.mixin.fabric;
 
-import com.simibubi.create.content.kinetics.belt.BeltHelper;
-import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
-import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
-import com.simibubi.create.content.kinetics.mechanicalArm.AllArmInteractionPointTypes;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
+import com.zurrtum.create.content.kinetics.belt.BeltHelper;
+import com.zurrtum.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
+import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.zurrtum.create.content.kinetics.mechanicalArm.AllArmInteractionPointTypes;
+import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import io.github.fabricators_of_create.porting_lib.transfer.callbacks.TransactionCallback;
 import io.github.fabricators_of_create.porting_lib.transfer.item.ItemHandlerHelper;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
@@ -91,7 +91,7 @@ public abstract class ArmInteractionPointMixin {
         var found = new MutableBoolean(false);
         var inserted = new MutableBoolean(false);
         transport.handleCenteredProcessingOnAllItems(0.05f, tis -> {
-            if(found.isFalse() && ModdedItems.INCOMPLETE_CIRCUIT.isIn(tis.stack)) {
+            if(found.isFalse() && ModdedItems.INCOMPLETE_CIRCUIT.is(tis.stack)) {
                 found.setTrue();
                 var newCircuit = IncompleteCircuitItem.insert(getLevel(), tis.stack, stack);
                 if(newCircuit != null) {

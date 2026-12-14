@@ -18,16 +18,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-          "org.patryk3211.powergrid.fabric.PowerGridImpl"
+			"org.patryk3211.powergrid.fabric.PowerGridImpl"
 		],
 		"client": [
 			"org.patryk3211.powergrid.fabric.PowerGridClientImpl"
-		],
-		"fabric-datagen": [
-			"org.patryk3211.powergrid.fabric.PowerGridDataGenerator"
-		],
-		"rei_client": [
-			"org.patryk3211.powergrid.compat.rei.PowerGridREI"
 		]
 	},
 	"mixins": [
@@ -36,21 +30,10 @@
 		"powergrid-fabric.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.16.10",
-		"minecraft": "~1.20.1",
-		"java": ">=17",
+		"fabricloader": ">=0.20.1",
+		"minecraft": ">=26.2- <26.3-",
+		"java": ">=25",
 		"fabric-api": "*",
-		"create": "${create_fabric_version}"
-	},
-	"custom": {
-		"loom:injected_interfaces": {
-			"org/patryk3211/powergrid/electricity/zapper/ElectroZapperItem": [
-				"io/github/fabricators_of_create/porting_lib/item/EntitySwingListenerItem",
-				"io/github/fabricators_of_create/porting_lib/item/ReequipAnimationItem"
-			],
-			"org/patryk3211/powergrid/electricity/light/fixture/LightFixtureBlockEntity": [
-				"io/github/fabricators_of_create/porting_lib/block/CustomRenderBoundingBoxBlockEntity"
-			]
-		}
+		"create": "${create_fly_fabric_range}"
 	}
 }

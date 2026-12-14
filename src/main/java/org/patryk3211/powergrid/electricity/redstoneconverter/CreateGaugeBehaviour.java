@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.electricity.redstoneconverter;
 
-import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
+import com.zurrtum.create.content.kinetics.gauge.GaugeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;

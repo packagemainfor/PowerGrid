@@ -16,9 +16,9 @@
 package org.patryk3211.powergrid.electricity.electricswitch;
 
 import com.google.common.collect.ImmutableMap;
-import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.content.kinetics.base.HorizontalKineticBlock;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -105,7 +105,7 @@ public class HvSwitchBlock extends HorizontalKineticBlock implements IElectric, 
         this.terminals = terminals;
         var mapper = terminals.shapeMapper();
         if(mapper != null)
-            outlines = getShapeForEachState(mapper);
+            outlines = getShapeForEachState(org.patryk3211.powergrid.utility.ShapeCompat.shapeMap(this, mapper));
     }
 
     @Override
@@ -156,7 +156,7 @@ public class HvSwitchBlock extends HorizontalKineticBlock implements IElectric, 
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(world, pos, state, placer, stack);
-        if(world.isClientSide || state.getValue(PART) != 0)
+        if(world.isClientSide() || state.getValue(PART) != 0)
             return;
         var facing = state.getValue(HORIZONTAL_FACING);
         world.setBlockAndUpdate(pos.relative(facing), state.setValue(PART, 1));

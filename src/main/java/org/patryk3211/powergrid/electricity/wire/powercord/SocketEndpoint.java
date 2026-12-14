@@ -15,7 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.wire.powercord;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -81,14 +83,14 @@ public class SocketEndpoint implements ICordEndpoint {
 
     @Override
     public void read(CompoundTag nbt) {
-        var optionalPos = NbtUtils.readBlockPos(nbt,"Pos");
+        var optionalPos = NbtCompat.readBlockPos(nbt,"Pos");
         if (optionalPos.isPresent())
-            pos = NbtUtils.readBlockPos(nbt,"Pos").get();
+            pos = NbtCompat.readBlockPos(nbt,"Pos").get();
     }
 
     @Override
     public void write(CompoundTag nbt) {
-        nbt.put("Pos", NbtUtils.writeBlockPos(pos));
+        nbt.put("Pos", NbtCompat.writeBlockPos(pos));
     }
 
     @Override

@@ -15,11 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.fuse;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -65,16 +65,16 @@ public class FuseHolderBlock extends SurfaceElectricBlock implements IBE<FuseHol
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         return onBlockEntityUseItemOn(level, pos, be -> {
             if(stack.is(ModdedTags.Item.FUSE_RESETTING.tag)) {
                 if(be.resetFuse()) {
                     if(!player.isCreative())
                         stack.shrink(1);
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
             }
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         });
     }
 

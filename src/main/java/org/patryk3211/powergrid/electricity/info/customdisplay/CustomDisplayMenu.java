@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.info.customdisplay;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.gui.menu.MenuBase;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.gui.menu.MenuBase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -44,7 +44,7 @@ public class CustomDisplayMenu extends MenuBase<SmartBlockEntity> {
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());
         if(be instanceof SmartBlockEntity sbe) {
-            sbe.readClient(extraData.readNbt(), extraData.registryAccess());
+            sbe.readClient(extraData.read(), extraData.registryAccess());
             return sbe;
         }
         return null;

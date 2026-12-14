@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
 public class CClient extends ConfigBase {
     public final ConfigInt crtRed = i(64, 0, 255, "crtRed", Comments.crtRed);

@@ -15,12 +15,16 @@
  */
 package org.patryk3211.powergrid.electricity.fan;
 
-import com.simibubi.create.content.kinetics.fan.AirCurrent;
-import com.simibubi.create.content.kinetics.fan.IAirCurrentSource;
-import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.infrastructure.config.AllConfigs;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.content.kinetics.fan.AirCurrent;
+import com.zurrtum.create.content.kinetics.fan.IAirCurrentSource;
+import com.zurrtum.create.content.logistics.chute.ChuteBlockEntity;
+import com.zurrtum.create.AllAdvancements;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -38,7 +42,7 @@ import java.util.List;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 
 /**
- * @see com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity
+ * @see com.zurrtum.create.content.kinetics.fan.EncasedFanBlockEntity
  */
 public class ElectricFanBlockEntity extends ElectricBlockEntity implements IAirCurrentSource {
     public AirCurrent airCurrent;
@@ -56,21 +60,21 @@ public class ElectricFanBlockEntity extends ElectricBlockEntity implements IAirC
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         registerAwardables(behaviours, AllAdvancements.FAN_PROCESSING);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if (clientPacket)
             airCurrent.rebuild();
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
     }
 
     @Override
@@ -151,7 +155,7 @@ public class ElectricFanBlockEntity extends ElectricBlockEntity implements IAirC
     public void tick() {
         super.tick();
 
-        boolean server = !level.isClientSide || isVirtual();
+        boolean server = !level.isClientSide() || isVirtual();
         var speed = (int) getSpeed();
         if(speed != prevSpeed) {
             onSpeedChanged();

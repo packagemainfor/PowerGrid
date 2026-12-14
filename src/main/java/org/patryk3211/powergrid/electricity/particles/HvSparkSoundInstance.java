@@ -1,4 +1,6 @@
 package org.patryk3211.powergrid.electricity.particles;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.Camera;
 
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
@@ -10,10 +12,10 @@ public class HvSparkSoundInstance extends AbstractTickableSoundInstance {
     private final SparkSoundOwner owner;
 
     public <T extends BlockEntity&SparkSoundOwner> HvSparkSoundInstance(T be) {
-        super(ModdedSoundEvents.SPARK.getMainEvent(), SoundSource.BLOCKS, be.getLevel().random);
+        super(ModdedSoundEvents.SPARK.getMainEvent(), SoundSource.BLOCKS, be.getLevel().getRandom());
         this.be = be;
         this.owner = be;
-        var pos = be.getBlockPos().getCenter();
+        var pos = net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos());
         this.x = pos.x;
         this.y = pos.y;
         this.z = pos.z;

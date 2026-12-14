@@ -1,5 +1,9 @@
 package org.patryk3211.powergrid.electricity.redstoneconverter;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -61,18 +65,18 @@ public class RedstoneConverterBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(tag.contains("SignalOverride")) {
-            signalOverride = tag.getFloat("SignalOverride");
+            signalOverride = tag.getFloatOr("SignalOverride", 0f);
         } else {
             signalOverride = null;
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(signalOverride != null) {
             tag.putFloat("SignalOverride", signalOverride);
         }

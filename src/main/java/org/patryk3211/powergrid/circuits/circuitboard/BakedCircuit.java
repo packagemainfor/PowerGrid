@@ -168,7 +168,7 @@ public class BakedCircuit {
 
     public void read(HolderLookup.Provider registries, CompoundTag tag, boolean clientPacket) {
         if(tag.contains("Thermal")) {
-            var thermalTag = tag.getCompound("Thermal");
+            var thermalTag = tag.getCompoundOrEmpty("Thermal");
             for(var unit : thermalUnits) {
                 var overheated = unit.hasOverheated();
                 unit.read(thermalTag);
@@ -177,7 +177,7 @@ public class BakedCircuit {
                     var world = be.getLevel();
                     if(world != null) {
                         // Spawn a spark explosion
-                        var random = world.random;
+                        var random = world.getRandom();
                         var pos = unit.getPosition();
                         var x = pos.x() + (random.nextFloat() - 0.5) / 16.0;
                         var y = pos.y() + (random.nextFloat() - 0.5) / 16.0;
@@ -206,16 +206,16 @@ public class BakedCircuit {
         isDamaged = false;
         if(!clientPacket)
             return;
-        var schematic = tag.getCompound("Schematic");
+        var schematic = tag.getCompoundOrEmpty("Schematic");
         if(schematic.contains("Components")) {
-            for(var generic : schematic.getList("Components", Tag.TAG_COMPOUND)) {
+            for(var generic : schematic.getListOrEmpty("Components")) {
                 var compound = (CompoundTag) generic;
-                var id = compound.getUUID("UUID");
+                var id = compound.getIntArray("UUID").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null);
                 for(var placed : tickedComponents) {
                     if(!placed.uuid.equals(id))
                         continue;
                     var changed = false;
-                    var tagProperties = compound.getCompound("Properties");
+                    var tagProperties = compound.getCompoundOrEmpty("Properties");
                     for(var property : placed.component.getProperties()) {
                         var tagEntry = tagProperties.get(property.id().toString());
                         var readValue = property.read(registries, tagEntry);
@@ -254,7 +254,7 @@ public class BakedCircuit {
             }
             return;
         }
-        var client = be.getLevel().isClientSide;
+        var client = be.getLevel().isClientSide();
         if(ThermalBehaviour.shouldOverheat()) {
             for (var unit : thermalUnits) {
                 var overheated = unit.hasOverheated();
@@ -262,7 +262,7 @@ public class BakedCircuit {
                     unit.tick(be.totalCoolingFactorMultiplier);
                 if(client) {
                     var world = this.be.getLevel();
-                    var random = world.random;
+                    var random = world.getRandom();
                     var pos = unit.getPosition();
                     var x = pos.x() + (random.nextFloat() - 0.5) / 16.0;
                     var y = pos.y() + (random.nextFloat() - 0.5) / 16.0;

@@ -14,9 +14,14 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.equipment.zapper;
+import org.patryk3211.powergrid.PowerGrid;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.Minecraft;
 
-import com.simibubi.create.content.equipment.zapper.ShootableGadgetItemMethods;
-import com.simibubi.create.foundation.item.CustomArmPoseItem;
+import com.zurrtum.create.content.equipment.zapper.ShootableGadgetItemMethods;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -27,7 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +56,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-public class ElectroZapperItem extends ProjectileWeaponItem implements CustomArmPoseItem {
+public class ElectroZapperItem extends ProjectileWeaponItem {
     public static final int MAX_DAMAGE = 50;
 
     public ElectroZapperItem(Properties settings) {
@@ -77,7 +82,7 @@ public class ElectroZapperItem extends ProjectileWeaponItem implements CustomArm
 
     }
 
-    @Override
+    
     public boolean canAttackBlock(BlockState state, Level world, BlockPos pos, Player miner) {
         return false;
     }
@@ -107,17 +112,17 @@ public class ElectroZapperItem extends ProjectileWeaponItem implements CustomArm
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         var stack = user.getItemInHand(hand);
         boolean boosted = ItemBoostUtils.useBoost(stack, user);
         if(!boosted) {
             var otherStack = user.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
             if(otherStack.getItem() instanceof BoostingChipItem)
-                return InteractionResultHolder.pass(stack);
+                return InteractionResult.PASS;
         }
-        if(world.isClientSide) {
+        if(world.isClientSide()) {
             clientUse(hand);
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
 
         float power = BatteryUtils.drawEnergy(user, energyPerUse());
@@ -141,13 +146,13 @@ public class ElectroZapperItem extends ProjectileWeaponItem implements CustomArm
         ModdedPackets.sendToClient(factory.apply(true), (ServerPlayer) user);
         if(power == 0)
             stack.hurtAndBreak(1, user, EquipmentSlot.MAINHAND);
-        return InteractionResultHolder.success(user.getItemInHand(hand));
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.empty());
-        tooltip.add(Component.translatable("powergrid.electrozapper.bolt").append(Component.literal(":"))
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.empty());
+        tooltip.accept(Component.translatable("powergrid.electrozapper.bolt").append(Component.literal(":"))
                 .withStyle(ChatFormatting.GRAY));
         var spacing = Component.literal(" ");
 
@@ -157,18 +162,11 @@ public class ElectroZapperItem extends ProjectileWeaponItem implements CustomArm
 
 //        damage = damage.formatted(Formatting.DARK_GREEN);
 
-        tooltip.add(spacing.plainCopy().append(Lang.translateDirect("electrozapper.bolt.damage", damage).withStyle(ChatFormatting.DARK_GREEN)));
-        tooltip.add(spacing.plainCopy().append(Lang.translateDirect("electrozapper.bolt.reload", reloadTicks).withStyle(ChatFormatting.DARK_GREEN)));
-        super.appendHoverText(stack, context, tooltip, flag);
+        tooltip.accept(spacing.plainCopy().append(Lang.translateDirect("electrozapper.bolt.damage", damage).withStyle(ChatFormatting.DARK_GREEN)));
+        tooltip.accept(spacing.plainCopy().append(Lang.translateDirect("electrozapper.bolt.reload", reloadTicks).withStyle(ChatFormatting.DARK_GREEN)));
+        super.appendHoverText(stack, context, display, tooltip, flag);
     }
 
-    @Override
-    public HumanoidModel.@Nullable ArmPose getArmPose(ItemStack stack, AbstractClientPlayer player, InteractionHand hand) {
-        if(!player.swinging) {
-            return HumanoidModel.ArmPose.CROSSBOW_HOLD;
-        }
-        return null;
-    }
 
     public boolean onEntitySwing(ItemStack itemStack, LivingEntity livingEntity) {
         return true;

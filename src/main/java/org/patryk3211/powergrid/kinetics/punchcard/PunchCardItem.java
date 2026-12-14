@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -52,14 +52,14 @@ public class PunchCardItem extends Item implements MenuProvider {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if(!player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND) {
-            if(!world.isClientSide && player instanceof ServerPlayer serverPlayer)
+            if(!world.isClientSide() && player instanceof ServerPlayer serverPlayer)
                 MenuRegistry.openExtendedMenu(serverPlayer, this, buf -> ItemStack.OPTIONAL_STREAM_CODEC.encode(new RegistryFriendlyByteBuf(buf.unwrap(), serverPlayer.registryAccess()), stack));
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -67,13 +67,13 @@ public class PunchCardItem extends Item implements MenuProvider {
         return Component.literal("Punch Card");
     }
 
-    @Override
+    
     public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
         super.appendHoverText(stack, tooltipContext, tooltipComponents, isAdvanced);
         if(!stack.has(DataComponents.CUSTOM_DATA))
             return;
-        if(stack.get(DataComponents.CUSTOM_DATA).copyTag().getBoolean("Locked")) {
-            var author = stack.get(DataComponents.CUSTOM_DATA).copyTag().getString("Author");
+        if(stack.get(DataComponents.CUSTOM_DATA).copyTag().getBooleanOr("Locked", false)) {
+            var author = stack.get(DataComponents.CUSTOM_DATA).copyTag().getStringOr("Author", "");
             if(author.isEmpty())
                 return;
             var line = Lang.translate("gui.punch_card.author")

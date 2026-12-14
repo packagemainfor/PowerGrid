@@ -1,8 +1,8 @@
 package org.patryk3211.powergrid.electricity.solarpanel;
 
-import com.simibubi.create.api.contraption.ContraptionType;
-import com.simibubi.create.content.contraptions.AssemblyException;
-import com.simibubi.create.content.contraptions.bearing.BearingContraption;
+import com.zurrtum.create.api.contraption.ContraptionType;
+import com.zurrtum.create.content.contraptions.AssemblyException;
+import com.zurrtum.create.content.contraptions.bearing.BearingContraption;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -42,7 +42,7 @@ public class SolarPanelBearingContraption extends BearingContraption {
             if (!(info.state().getBlock() instanceof SolarPanelBlock))
                 continue;
             Direction panelFacing = info.state().getValue(SolarPanelBlock.FACING).getOpposite();
-            var n = panelFacing.getNormal();
+            var n = panelFacing.getUnitVec3i();
             if (panelNormal == null) {
                 panelNormal = new Vector3d(n.getX(), n.getY(), n.getZ());
             } else if (!panelNormal.equals(new Vector3d(n.getX(), n.getY(), n.getZ()))) {
@@ -88,10 +88,10 @@ public class SolarPanelBearingContraption extends BearingContraption {
 
     @Override
     public void readNBT(Level world, CompoundTag tag, boolean spawnData) {
-        panelBlocks = tag.getInt("Panels");
-        facing = Direction.from3DDataValue(tag.getInt("Facing"));
-        panelNormal = new Vector3d(tag.getDouble(("normalX")), tag.getDouble("normalY"), tag.getDouble("normalZ"));
-        super.readNBT(world, tag, spawnData);
+        panelBlocks = tag.getIntOr("Panels", 0);
+        facing = Direction.from3DDataValue(tag.getIntOr("Facing", 0));
+        panelNormal = new Vector3d(tag.getDouble(("normalX")), tag.getDoubleOr("normalY", 0), tag.getDoubleOr("normalZ", 0));
+        super.read(world, tag, spawnData);
     }
 
     @Override

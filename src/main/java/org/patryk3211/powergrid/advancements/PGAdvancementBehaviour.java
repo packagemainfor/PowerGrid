@@ -1,8 +1,12 @@
 package org.patryk3211.powergrid.advancements;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +43,7 @@ public class PGAdvancementBehaviour extends BlockEntityBehaviour {
     }
 
     public void setPlayer(UUID id) {
-        Player player = getWorld().getPlayerByUUID(id);
+        Player player = getLevel().getPlayerByUUID(id);
         if (player == null)
             return;
         playerId = id;
@@ -89,21 +93,21 @@ public class PGAdvancementBehaviour extends BlockEntityBehaviour {
     private Player getPlayer() {
         if (playerId == null)
             return null;
-        return getWorld().getPlayerByUUID(playerId);
+        return getLevel().getPlayerByUUID(playerId);
     }
 
-    @Override
-    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(nbt, registries, clientPacket);
+    
+    public void write(ValueOutput nbt, boolean clientPacket) {
+        super.write(nbt, clientPacket);
         if (playerId != null)
-            nbt.putUUID("Owner", playerId);
+            nbt.putIntArray("Owner", net.minecraft.core.UUIDUtil.uuidToIntArray(playerId));
     }
 
-    @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
+    
+    public void read(ValueInput nbt, boolean clientPacket) {
+        super.read(nbt, clientPacket);
         if (nbt.contains("Owner"))
-            playerId = nbt.getUUID("Owner");
+            playerId = nbt.getIntArray("Owner").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null);
     }
 
     @Override

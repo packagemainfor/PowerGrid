@@ -15,6 +15,10 @@
  */
 package org.patryk3211.powergrid.electricity.grounding;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -94,7 +98,7 @@ public class GroundingRodBlockEntity extends ElectricBlockEntity {
     public void lazyTick() {
         assert level != null;
         super.lazyTick();
-        if(!level.isClientSide) {
+        if(!level.isClientSide()) {
             var prevConductiveCount = conductiveCount;
             groundCount = 0;
             conductiveCount = 0;
@@ -120,7 +124,7 @@ public class GroundingRodBlockEntity extends ElectricBlockEntity {
     public void tick() {
         assert level != null;
         super.tick();
-        if(!level.isClientSide && damageTickCounter++ >= 10) {
+        if(!level.isClientSide() && damageTickCounter++ >= 10) {
             damageTickCounter = 0;
             // Limit radius to 10 block to avoid having to scan the whole world
             var sourceDamage = Math.abs(wire.getResistance() * wire.current() / DANGER_POTENTIAL);
@@ -128,9 +132,9 @@ public class GroundingRodBlockEntity extends ElectricBlockEntity {
                 return;
             var dangerRadius = Math.min(Math.abs(wire.getResistance() * wire.current() / (2 * Math.PI * DANGER_POTENTIAL)), 10);
             var blockRadius = (int) Math.round(dangerRadius);
-            var bb = new AABB(worldPosition.offset(-blockRadius, -blockRadius, -blockRadius).getCenter(), worldPosition.offset(blockRadius, blockRadius, blockRadius).getCenter());
+            var bb = new AABB(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition.offset(-blockRadius, -blockRadius, -blockRadius)), net.minecraft.world.phys.Vec3.atCenterOf(worldPosition.offset(blockRadius, blockRadius, blockRadius)));
             var sqrDist = dangerRadius * dangerRadius;
-            var center = worldPosition.getCenter();
+            var center = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition);
             var entities = level.getEntitiesOfClass(LivingEntity.class, bb, e -> e.position().distanceToSqr(center) <= sqrDist && e.onGround());
 
             var source = new GroundingRodDamageSource(ModdedDamageTypes.ZAP.holder(level), this.getBlockState().getBlock());
@@ -171,10 +175,10 @@ public class GroundingRodBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(tag.contains("Resistance")) {
-            var R = tag.getFloat("Resistance");
+            var R = tag.getFloatOr("Resistance", 0f);
             wire.setState(false);
             wire.setResistance(R);
             wire.setState(R > 0);
@@ -184,8 +188,8 @@ public class GroundingRodBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(wire.getState())
             tag.putFloat("Resistance", (float) wire.getResistance());
     }

@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.ApiStatus;
 import org.patryk3211.powergrid.PowerGrid;
@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 public class PacketSetImpl extends PacketSet {
-    public static final Map<ResourceLocation, PacketSet> HANDLERS = new HashMap<>();
+    public static final Map<Identifier, PacketSet> HANDLERS = new HashMap<>();
 
     protected PacketSetImpl(String id, int version,
                             List<Function<FriendlyByteBuf, S2CPacket>> s2cPackets,

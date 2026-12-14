@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.light.bulb;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.world.item.Item;
 
 import java.util.function.Function;

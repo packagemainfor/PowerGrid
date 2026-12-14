@@ -14,49 +14,77 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.collections.fabric;
-
-import com.tterrag.registrate.fabric.SimpleFlowableFluid;
-import com.tterrag.registrate.util.entry.FluidEntry;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
-import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
-import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributeHandler;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.level.material.Fluid;
+import net.minecraft.core.registries.Registries;
+import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
+import com.tterrag.registrate.builders.ItemBuilder;
 
-import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.WaterFluid;
+import org.patryk3211.powergrid.PowerGrid;
+
+import static net.minecraft.world.level.material.FlowingFluid.LEVEL;
 
 public class ModdedFluidsImpl {
-    public static final FluidEntry<SimpleFlowableFluid.Flowing> ACID =
-            REGISTRATE.fluid("acid", new ResourceLocation("block/water_still"), new ResourceLocation("block/water_flowing"))
-                    .renderType(() -> RenderType::translucent)
-                    .tag(FluidTags.WATER)
-                    .source(SimpleFlowableFluid.Source::new)
-                    .fluidAttributes(() -> new FluidVariantAttributeHandler() { })
-                    .onRegisterAfter(Registries.FLUID, flowing -> EnvExecutor.runInEnv(Env.CLIENT, () -> () -> registerSimpleFluidRenderer(flowing, 0xFFFFEE80)))
-                    .register();
+    public static final AcidFluid.Source ACID_SOURCE = new AcidFluid.Source();
+    public static final AcidFluid.Flowing ACID_FLOWING = new AcidFluid.Flowing();
 
-    @Environment(EnvType.CLIENT)
-    private static void registerSimpleFluidRenderer(SimpleFlowableFluid.Flowing fluid, int tint) {
-        var handler = SimpleFluidRenderHandler.coloredWater(tint);
-        FluidRenderHandlerRegistry.INSTANCE.register(fluid.getSource(), fluid.getFlowing(), handler);
+    public abstract static class AcidFluid extends WaterFluid {
+        @Override
+        public Fluid getFlowing() {
+            return ACID_FLOWING;
+        }
+
+        @Override
+        public Fluid getSource() {
+            return ACID_SOURCE;
+        }
+
+        public static class Source extends AcidFluid {
+            @Override
+            public int getAmount(FluidState state) {
+                return 8;
+            }
+
+            @Override
+            public boolean isSource(FluidState state) {
+                return true;
+            }
+        }
+
+        public static class Flowing extends AcidFluid {
+            @Override
+            protected void createFluidStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Fluid, FluidState> builder) {
+                super.createFluidStateDefinition(builder);
+                builder.add(LEVEL);
+            }
+
+            @Override
+            public int getAmount(FluidState state) {
+                return state.getValue(LEVEL);
+            }
+
+            @Override
+            public boolean isSource(FluidState state) {
+                return false;
+            }
+        }
     }
 
     public static Fluid acid() {
-        return ACID.getSource().getSource();
+        return ACID_SOURCE;
     }
 
     public static Fluid acidFlowing() {
-        return ACID.getSource().getFlowing();
+        return ACID_FLOWING;
     }
 
     public static void platformInit() {
-
+        Registry.register(BuiltInRegistries.FLUID, PowerGrid.asResource("acid"), ACID_SOURCE);
+        Registry.register(BuiltInRegistries.FLUID, PowerGrid.asResource("acid_flowing"), ACID_FLOWING);
     }
 }

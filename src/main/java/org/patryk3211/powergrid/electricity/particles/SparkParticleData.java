@@ -14,11 +14,17 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.electricity.particles;
+import org.patryk3211.powergrid.collections.ModdedRenderLayers;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.Camera;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.Direction;
@@ -30,7 +36,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 import org.patryk3211.powergrid.collections.ModdedParticles;
 
-public class SparkParticleData implements ParticleOptions, ICustomParticleDataWithSprite<SparkParticleData> {
+public class SparkParticleData implements ParticleOptions {
     public static final SparkParticleData INSTANCE = new SparkParticleData();
     public static final Codec<SparkParticleData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.fieldOf("life").forGetter(SparkParticleData::getLife),
@@ -68,7 +74,7 @@ public class SparkParticleData implements ParticleOptions, ICustomParticleDataWi
     }
 
     public static void explodeParticles(Level world, double x, double y, double z, Direction dir, int count) {
-        var r = world.random;
+        var r = world.getRandom();
         var offset = dir.step().mul(0.1f);
         for(int i = 0; i < count; ++i) {
             var heading = dir.step();
@@ -84,19 +90,11 @@ public class SparkParticleData implements ParticleOptions, ICustomParticleDataWi
     public ParticleType<?> getType() {
         return ModdedParticles.CUBE_SPARK;
     }
-
-    @Override
     public StreamCodec<? super RegistryFriendlyByteBuf, SparkParticleData> getStreamCodec() {
         return STREAM_CODEC;
     }
-
-    @Override
     public MapCodec<SparkParticleData> getCodec(ParticleType<SparkParticleData> type) {
         return MAP_CODEC;
     }
 
-    @Override
-    public ParticleEngine.SpriteParticleRegistration<SparkParticleData> getMetaFactory() {
-        return SparkParticle.Factory::new;
-    }
 }

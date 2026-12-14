@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.kinetics.base;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,14 +41,14 @@ public abstract class ElectricKineticBlockEntity extends KineticBlockEntity impl
     }
 
     public void setUnsaved() {
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             level.blockEntityChanged(worldPosition);
         }
     }
 
     @Override
     public void tick() {
-        if(!level.isClientSide || isVirtual())
+        if(!level.isClientSide() || isVirtual())
             electricalTick();
         super.tick();
     }
@@ -58,7 +58,7 @@ public abstract class ElectricKineticBlockEntity extends KineticBlockEntity impl
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour = new ElectricBehaviour(this);
         behaviours.add(electricBehaviour);
@@ -88,7 +88,7 @@ public abstract class ElectricKineticBlockEntity extends KineticBlockEntity impl
         }
     }
 
-    public void registerAwardables(List<BlockEntityBehaviour> behaviours, PowerGridAdvancement... advancements) {
+    public void registerAwardables(List<BlockEntityBehaviour<?>> behaviours, PowerGridAdvancement... advancements) {
         for(var behaviour : behaviours) {
             if(behaviour instanceof PGAdvancementBehaviour ab) {
                 ab.add(advancements);

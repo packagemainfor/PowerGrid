@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.sim;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -75,7 +75,7 @@ public class DebugItem extends Item {
         if(be instanceof WindingBlockEntity windingBE) {
             windingBE.debugDump(user);
         }
-        if(be instanceof CircuitBoardBlockEntity circuitBE && !context.getLevel().isClientSide) {
+        if(be instanceof CircuitBoardBlockEntity circuitBE && !context.getLevel().isClientSide()) {
             var pos = context.getClickedPos();
             var hitLocalPos = context.getClickLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
             var state = context.getLevel().getBlockState(pos);
@@ -97,7 +97,7 @@ public class DebugItem extends Item {
     private static void printWire(Player user, ElectricWire wire) {
         user.sendSystemMessage(Component.literal(" - " + wire)
                 .withStyle(ChatFormatting.BLUE));
-        if(!user.level().isClientSide && wire instanceof TransmissionLinePart part) {
+        if(!user.level().isClientSide() && wire instanceof TransmissionLinePart part) {
             var line = part.getLine();
             var R = line == null ? 0 : line.getResistance();
             user.sendSystemMessage(Component.literal(String.format("    %s R=%f", line, R))

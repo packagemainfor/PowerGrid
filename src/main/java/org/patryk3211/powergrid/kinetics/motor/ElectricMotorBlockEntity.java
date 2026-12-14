@@ -15,9 +15,13 @@
  */
 package org.patryk3211.powergrid.kinetics.motor;
 
-import com.simibubi.create.api.stress.BlockStressValues;
-import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.stress.BlockStressValues;
+import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -83,7 +87,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity imple
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour = new ElectricBehaviour(this);
         behaviours.add(electricBehaviour);
@@ -114,15 +118,15 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity imple
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-        generatedSpeed = compound.getFloat("GeneratedSpeed");
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
+        generatedSpeed = compound.getFloatOr("GeneratedSpeed", 0f);
         updateGeneratedRotation();
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         compound.putFloat("GeneratedSpeed", generatedSpeed);
     }
 
@@ -132,7 +136,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity imple
         super.lazyTick();
         var newSpeed = (int) (avgSpeed / AVERAGING_TICKS);
         avgSpeed = 0;
-        if(!level.isClientSide || isVirtual()) {
+        if(!level.isClientSide() || isVirtual()) {
             // Max speed constraints.
             if(newSpeed > maxRPM())
                 newSpeed = maxRPM();
@@ -155,7 +159,7 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity imple
     @Override
     public void tick() {
         assert level != null;
-        if(!level.isClientSide || isVirtual()) {
+        if(!level.isClientSide() || isVirtual()) {
             applyPower(coil);
             var V = coil.potentialDifference();
             avgSpeed += (float) (calculateSpeed(V * V / resistance(), torque()) * Math.signum(coil.current()));

@@ -18,7 +18,6 @@ package org.patryk3211.powergrid.electricity.particles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.foundation.particle.ICustomParticleData;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.particles.ParticleOptions;
@@ -29,7 +28,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.collections.ModdedParticles;
 
-public class ZapParticleData implements ParticleOptions, ICustomParticleData<ZapParticleData> {
+public class ZapParticleData implements ParticleOptions {
     private static final Codec<ZapParticleData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.DOUBLE.fieldOf("x").forGetter(data -> data.getEnd().x),
             Codec.DOUBLE.fieldOf("y").forGetter(data -> data.getEnd().y),
@@ -115,7 +114,7 @@ public class ZapParticleData implements ParticleOptions, ICustomParticleData<Zap
         return factor;
     }
 
-    @Override
+    
     public ParticleProvider<ZapParticleData> getFactory() {
         return ZapParticle::new;
     }
@@ -124,13 +123,9 @@ public class ZapParticleData implements ParticleOptions, ICustomParticleData<Zap
     public ParticleType<?> getType() {
         return ModdedParticles.ZAP;
     }
-
-    @Override
     public MapCodec<ZapParticleData> getCodec(ParticleType<ZapParticleData> type) {
         return MAP_CODEC;
     }
-
-    @Override
     public StreamCodec<? super RegistryFriendlyByteBuf, ZapParticleData> getStreamCodec() {
         return STREAM_CODEC;
     }

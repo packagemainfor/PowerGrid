@@ -71,7 +71,7 @@ public class InductorComponent extends OrientableComponent {
     @Override
     public void dataFixup(@NotNull CompoundTag tag, int version) {
         if(version == 1) {
-            var props = tag.getCompound("Properties");
+            var props = tag.getCompoundOrEmpty("Properties");
             props.putFloat(INDUCTANCE.id().toString(), props.getFloat(INDUCTANCE.id().toString()) / 1000);
         }
     }

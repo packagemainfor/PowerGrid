@@ -14,8 +14,12 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.collections.fabric;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.Minecraft;
 
-import net.createmod.catnip.client.ConflictSafeKeyMapping;
+import com.zurrtum.create.catnip.client.ConflictSafeKeyMapping;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import org.patryk3211.powergrid.collections.ModdedKeys;
 

@@ -2,7 +2,7 @@ package org.patryk3211.powergrid.circuits.components;
 
 import com.google.common.collect.ImmutableCollection;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -131,7 +131,7 @@ public class FuseHolderComponent extends OrientableComponent implements IInterac
     }
     
     @Override
-    public @NotNull ResourceLocation getModelId(@NotNull PlacedComponent component) {
+    public @NotNull Identifier getModelId(@NotNull PlacedComponent component) {
         return switch (component.get(STATE)) {
             case OPEN -> PowerGrid.asResource("fuse");
             case BLOWN -> PowerGrid.asResource("fuse_blown");
@@ -140,7 +140,7 @@ public class FuseHolderComponent extends OrientableComponent implements IInterac
     }
 
     @Override
-    public @NotNull Collection<ResourceLocation> requestedModels() {
+    public @NotNull Collection<Identifier> requestedModels() {
         return List.of(
                 PowerGrid.asResource("fuse"),
                 PowerGrid.asResource("fuse_blown"),

@@ -15,17 +15,17 @@
  */
 package org.patryk3211.powergrid.data.recipe.fabric;
 
-import com.simibubi.create.AllRecipeTypes;
-import com.simibubi.create.api.data.recipe.ProcessingRecipeGen;
-import com.simibubi.create.content.processing.recipe.HeatCondition;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
+import com.zurrtum.create.AllRecipeTypes;
+import com.zurrtum.create.api.data.recipe.ProcessingRecipeGen;
+import com.zurrtum.create.content.processing.recipe.HeatCondition;
+import com.zurrtum.create.content.processing.recipe.ProcessingRecipe;
+import com.zurrtum.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.zurrtum.create.content.processing.recipe.ProcessingRecipeParams;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -66,7 +66,7 @@ public class MixingRecipes<P extends ProcessingRecipeParams,R extends Processing
     }
 
     @Override
-    protected B getBuilder(ResourceLocation id) {
+    protected B getBuilder(Identifier id) {
         return null;
     }
 }

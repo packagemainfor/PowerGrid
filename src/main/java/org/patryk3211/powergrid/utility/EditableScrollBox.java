@@ -1,7 +1,7 @@
 package org.patryk3211.powergrid.utility;
 
-import com.simibubi.create.AllKeys;
-import com.simibubi.create.AllSoundEvents;
+import com.zurrtum.create.client.AllKeys;
+import com.zurrtum.create.AllSoundEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static net.createmod.catnip.gui.widget.AbstractSimiWidget.HEADER_RGB;
+import static com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget.HEADER_RGB;
 
 public class EditableScrollBox extends EditBox {
     protected final List<String> options = new ArrayList<>();

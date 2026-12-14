@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 import org.patryk3211.powergrid.electricity.sim.ElectricalNetwork;
 import org.patryk3211.powergrid.electricity.sim.solver.IMNA;
 import org.patryk3211.powergrid.electricity.sim.solver.JavaMNA;

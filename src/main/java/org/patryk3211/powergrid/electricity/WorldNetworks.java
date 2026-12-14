@@ -76,7 +76,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
     public WorldNetworks(Level world) {
         this.world = world;
         this.globalGraph.hooks = this;
-        this.perf = new PerformanceCounter(world.dimension().location().toString());
+        this.perf = new PerformanceCounter(world.dimension().identifier().toString());
     }
 
     public WorldNetworks(Level world, CompoundTag nbt) {
@@ -293,7 +293,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
             while(checkIter.hasNext()) {
                 var entry = checkIter.next();
                 var chunk = entry.getKey();
-                if(!world.hasChunk(chunk.x, chunk.z)) {
+                if(!world.hasChunk(chunk.x(), chunk.z())) {
                     if(expectedInChunks.containsKey(chunk)) {
                         expectedInChunks.get(chunk).addAll(entry.getValue().entities);
                     } else {
@@ -864,7 +864,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
     }
 
     protected void readNbt(CompoundTag nbt) {
-        var partList = nbt.getList("Parts", Tag.TAG_COMPOUND);
+        var partList = nbt.getListOrEmpty("Parts");
         for(var entryGeneric : partList) {
             var partEntry = (CompoundTag) entryGeneric;
             TransmissionLinePart.uniquePart(partEntry, this);
@@ -907,7 +907,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
             // But just in case, remove any part that still exists.
             for(var part : parts) {
                 if(part.owner != null) {
-                    part.owner.kill();
+                    part.owner.kill((net.minecraft.server.level.ServerLevel) world);
                 } else {
                     part.remove();
                 }
@@ -1130,7 +1130,7 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
      * @param lastKnownChunk Last known chunk of the entity
      */
     public void bounty(PartId entityId, ChunkPos lastKnownChunk) {
-        if(world.hasChunk(lastKnownChunk.x, lastKnownChunk.z)) {
+        if(world.hasChunk(lastKnownChunk.x(), lastKnownChunk.z())) {
             checkForExistence.computeIfAbsent(lastKnownChunk, $ -> new CheckChunk()).add(entityId);
             return;
         }

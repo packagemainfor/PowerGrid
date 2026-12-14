@@ -15,9 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
-import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.SubLevelAccess;
+import org.patryk3211.powergrid.compat.sable.SubLevelAssemblyHelper;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.SubLevelAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;

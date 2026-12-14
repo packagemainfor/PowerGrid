@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.utility.sound;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -28,7 +28,7 @@ import java.util.function.BiFunction;
 
 /**
  * Kindly taken from Create
- * @see com.simibubi.create.foundation.sound.SoundScapes
+ * @see com.zurrtum.create.foundation.sound.SoundScapes
  */
 public class SoundScapes {
     static final int MAX_AMBIENT_SOURCE_DISTANCE = 16;

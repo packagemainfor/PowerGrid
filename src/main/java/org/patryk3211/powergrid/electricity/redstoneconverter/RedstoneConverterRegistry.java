@@ -1,7 +1,7 @@
 package org.patryk3211.powergrid.electricity.redstoneconverter;
 
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.api.registry.SimpleRegistry;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.api.registry.SimpleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -20,8 +20,8 @@ public class RedstoneConverterRegistry {
         REGISTRY.register(Blocks.TRAPPED_CHEST, ContainerRedstoneConverterBehaviour.chest((ChestBlock) Blocks.TRAPPED_CHEST));
 
         var createGauge = new CreateGaugeBehaviour();
-        REGISTRY.register(AllBlocks.STRESSOMETER.get(), createGauge);
-        REGISTRY.register(AllBlocks.SPEEDOMETER.get(), createGauge);
+        REGISTRY.register(AllBlocks.STRESSOMETER, createGauge);
+        REGISTRY.register(AllBlocks.SPEEDOMETER, createGauge);
         var pgGauge = new PowerGridGaugeBehaviour();
         REGISTRY.register(ModdedBlocks.VOLTAGE_METER.get(), pgGauge);
         REGISTRY.register(ModdedBlocks.CURRENT_METER.get(), pgGauge);

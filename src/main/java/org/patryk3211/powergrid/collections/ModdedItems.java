@@ -15,9 +15,7 @@
  */
 package org.patryk3211.powergrid.collections;
 
-import com.simibubi.create.content.equipment.armor.BacktankItem;
-import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
+import com.zurrtum.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
@@ -33,24 +31,24 @@ import org.patryk3211.powergrid.electricity.light.bulb.GrowthLamp;
 import org.patryk3211.powergrid.electricity.light.bulb.LightBulb;
 import org.patryk3211.powergrid.electricity.light.bulb.LvLightBulb;
 import org.patryk3211.powergrid.electricity.light.string.StringLightCordItem;
+import org.patryk3211.powergrid.equipment.ZincArmorMaterial;
+import org.patryk3211.powergrid.equipment.multimeter.MultimeterItem;
+import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryItem;
+import org.patryk3211.powergrid.equipment.zapper.ElectroZapperItem;
+import org.patryk3211.powergrid.kinetics.generator.winding.WindingItem;
 import org.patryk3211.powergrid.electricity.modulardisplay.DisplayModuleItem;
 import org.patryk3211.powergrid.electricity.sim.DebugItem;
 import org.patryk3211.powergrid.electricity.wire.WireItem;
 import org.patryk3211.powergrid.electricity.wire.powercord.CordItem;
 import org.patryk3211.powergrid.equipment.BoostingChipItem;
-import org.patryk3211.powergrid.equipment.BoostingChipRenderer;
-import org.patryk3211.powergrid.equipment.ZincArmorMaterial;
+
 import org.patryk3211.powergrid.equipment.baton.ElectroBatonItem;
 import org.patryk3211.powergrid.equipment.drill.DrillItem;
-import org.patryk3211.powergrid.equipment.drill.DrillItemRenderer;
-import org.patryk3211.powergrid.equipment.multimeter.MultimeterItem;
-import org.patryk3211.powergrid.equipment.multimeter.MultimeterItemRenderer;
-import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryItem;
+
+
 import org.patryk3211.powergrid.equipment.saw.SawItem;
-import org.patryk3211.powergrid.equipment.saw.SawItemRenderer;
-import org.patryk3211.powergrid.equipment.zapper.ElectroZapperItem;
-import org.patryk3211.powergrid.equipment.zapper.ElectroZapperItemRenderer;
-import org.patryk3211.powergrid.kinetics.generator.winding.WindingItem;
+
+
 import org.patryk3211.powergrid.kinetics.punchcard.PunchCardItem;
 import org.patryk3211.powergrid.utility.proxy.SubstituteItemProvider;
 
@@ -59,9 +57,6 @@ import java.util.function.Supplier;
 import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
 import static org.patryk3211.powergrid.collections.ModdedTags.forgeItemTag;
 import static org.patryk3211.powergrid.collections.ModdedTags.wires;
-import static org.patryk3211.powergrid.utility.DataProviderUtility.barrier;
-import static org.patryk3211.powergrid.utility.DataProviderUtility.generated;
-import static org.patryk3211.powergrid.utility.DataProviderUtility.itemWithParent;
 
 public class ModdedItems {
     public static final ItemEntry<WireItem> WIRE = REGISTRATE.item("wire", WireItem::new)
@@ -124,7 +119,7 @@ public class ModdedItems {
                 case BULB -> "block/lamps/dyed_light_bulb_bulb";
             })))
             .transform(LightBulb.setProperties(3, 12, 20, 0.001f))
-            .model(itemWithParent("block/lamps/light_bulb"))
+            
             .lang("LV Light Bulb")
             .register();
 
@@ -143,7 +138,7 @@ public class ModdedItems {
                 case BULB -> "block/lamps/dyed_light_bulb_bulb";
             })))
             .transform(LightBulb.setProperties(30, 120, 120, 0.005f))
-            .model(itemWithParent("block/lamps/light_bulb"))
+            
             .register();
 
     public static final ItemEntry<GrowthLamp> GROWTH_LAMP = REGISTRATE.item("growth_lamp", GrowthLamp::new)
@@ -154,7 +149,7 @@ public class ModdedItems {
                 case LIGHT -> "block/lamps/growth_lamp_light";
             })))
             .transform(LightBulb.setProperties(120, 240, 120, 0.01f))
-            .model(itemWithParent("block/lamps/growth_lamp"))
+            
             .register();
 
     public static final ItemEntry<Item> RESISTIVE_COIL = ingredient("resistive_coil", forgeItemTag("iron_coils"), ModdedTags.Item.COILS.tag);
@@ -164,7 +159,7 @@ public class ModdedItems {
     public static final ItemEntry<Item> MAGNET = ingredient("magnet");
 
     public static final ItemEntry<BoostingChipItem> INTEGRATED_CIRCUIT = REGISTRATE.item("integrated_circuit", BoostingChipItem::new)
-            .transform(customRenderer(() -> BoostingChipRenderer::new))
+            
             .register();
     public static final ItemEntry<Item> ELECTRICAL_GIZMO = ingredient("electrical_gizmo");
     public static final ItemEntry<Item> ZINC_SHEET = ingredient("zinc_sheet", ModdedTags.Item.PLATES.tag);
@@ -190,15 +185,15 @@ public class ModdedItems {
     public static final ItemEntry<Item> POTENTIOMETER = ingredient("potentiometer");
     public static final ItemEntry<Item> TRIODE = REGISTRATE.item("triode", Item::new)
             .lang("Triode")
-            .model(generated())
+            
             .register();
     public static final ItemEntry<Item> PENTODE = REGISTRATE.item("pentode", Item::new)
             .lang("Pentode")
-            .model(generated())
+            
             .register();
     public static final ItemEntry<Item> THYRATRON = REGISTRATE.item("thyratron", Item::new)
             .lang("Thyratron")
-            .model(generated())
+            
             .register();
     public static final ItemEntry<Item> REGULATOR_TUBE = ingredient("regulator_tube");
     public static final ItemEntry<Item> NEON_BULB = ingredient("neon_bulb");
@@ -224,39 +219,39 @@ public class ModdedItems {
     public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_SOLAR_PANEL = sequencedIngredient("incomplete_solar_panel");
 
     public static final ItemEntry<ElectroZapperItem> ELECTROZAPPER = REGISTRATE.item("electrozapper", ElectroZapperItem::new)
-            .transform(customRenderer(() -> ElectroZapperItemRenderer::new))
-            .model(itemWithParent("item/electrozapper/item"))
+            
+            
             .lang("Electro-Zapper")
             .tag(ItemTags.DURABILITY_ENCHANTABLE)
             .register();
 
     public static final ItemEntry<ElectroBatonItem> ELECTROBATON = REGISTRATE.item("electrobaton", ElectroBatonItem::new)
-            .model(itemWithParent("item/electrobaton/item"))
+            
             .lang("Electro-Baton")
             .tag(ItemTags.SWORDS)
             .register();
 
     public static final ItemEntry<DrillItem> PORTABLE_DRILL = REGISTRATE.item("portable_drill", DrillItem::new)
-            .transform(customRenderer(() -> DrillItemRenderer::new))
-            .model(itemWithParent("item/drill/item"))
+            
+            
             .tag(ItemTags.PICKAXES)
             .register();
 
     public static final ItemEntry<SawItem> PORTABLE_SAW = REGISTRATE.item("portable_saw", SawItem::new)
-            .transform(customRenderer(() -> SawItemRenderer::new))
-            .model(itemWithParent("item/saw/item"))
+            
+            
             .tag(ItemTags.AXES)
             .register();
 
-    public static final ItemEntry<BacktankItem.BacktankBlockItem> PORTABLE_BATTERY_PLACEABLE = REGISTRATE.item("portable_battery_placeable",
-                    p -> new BacktankItem.BacktankBlockItem(ModdedBlocks.PORTABLE_BATTERY.get(), ModdedItems.PORTABLE_BATTERY::get, p))
-            .model(barrier())
+    public static final ItemEntry<PortableBatteryPlaceableItem> PORTABLE_BATTERY_PLACEABLE = REGISTRATE.item("portable_battery_placeable",
+                    p -> new PortableBatteryPlaceableItem(ModdedBlocks.PORTABLE_BATTERY.get(), p))
+            
             .register();
 
     public static final ItemEntry<PortableBatteryItem> PORTABLE_BATTERY = REGISTRATE.item("portable_battery",
                     p -> SubstituteItemProvider.INSTANCE.invoke(PortableBatteryItem.class, ZincArmorMaterial.INSTANCE, p, PowerGrid.asResource("zinc"), PORTABLE_BATTERY_PLACEABLE))
             //p -> new PortableBatteryItem(ZincArmorMaterial.INSTANCE, p, PowerGrid.asResource("zinc"), PORTABLE_BATTERY_PLACEABLE))
-            .model(itemWithParent("block/portable_battery/block"))
+            
 			.tag(forgeItemTag("chestplates"))
             .register();
 
@@ -267,8 +262,8 @@ public class ModdedItems {
     public static final ItemEntry<Item> UNETCHED_CIRCUIT = ingredient("unetched_circuit", ModdedTags.Item.CIRCUIT_SCHEMATIC_HOLDER.tag);
 
     public static final ItemEntry<MultimeterItem> MULTIMETER = REGISTRATE.item("multimeter", MultimeterItem::new)
-            .model(itemWithParent("item/multimeter/base"))
-            .transform(customRenderer(() -> MultimeterItemRenderer::new))
+            
+            
             .register();
 
     public static final ItemEntry<PunchCardItem> PUNCH_CARD = REGISTRATE.item("punch_card", PunchCardItem::new)
@@ -296,10 +291,5 @@ public class ModdedItems {
     @SafeVarargs
     private static ItemEntry<Item> ingredient(String name, TagKey<Item>... tags) {
         return REGISTRATE.item(name, Item::new).tag(tags).register();
-    }
-
-    @ExpectPlatform
-    public static <T extends Item, P> NonNullUnaryOperator<ItemBuilder<T, P>> customRenderer(Supplier<Supplier<CustomRenderedItemModelRenderer>> renderer) {
-        throw new AssertionError();
     }
 }

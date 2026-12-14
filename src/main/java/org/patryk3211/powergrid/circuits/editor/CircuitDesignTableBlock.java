@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.circuits.editor;
 
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.foundation.block.IBE;
 import dev.architectury.registry.menu.MenuRegistry;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -94,15 +94,15 @@ public class CircuitDesignTableBlock extends HorizontalElectricBlock implements 
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (AllItems.WRENCH.isIn(player.getItemInHand(InteractionHand.MAIN_HAND)))
+        if (player.getItemInHand(InteractionHand.MAIN_HAND).is(AllItems.WRENCH))
             return InteractionResult.PASS;
-        if(level.isClientSide)
+        if(level.isClientSide())
             return InteractionResult.SUCCESS;
         withBlockEntityDo(level, pos, be -> {
             if(!player.isCreative() && !be.isPowered()) {
-                player.displayClientMessage(Lang.translate("message.circuit_table.no_power")
+                player.sendSystemMessage(Lang.translate("message.circuit_table.no_power")
                         .style(ChatFormatting.RED)
-                        .component(), true);
+                        .component());
                 return;
             }
             MenuRegistry.openExtendedMenu((ServerPlayer) player, be, buf -> {

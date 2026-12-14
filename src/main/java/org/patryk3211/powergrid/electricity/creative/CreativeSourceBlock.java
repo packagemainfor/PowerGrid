@@ -15,8 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.creative;
 
-import com.simibubi.create.foundation.block.IBE;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +26,6 @@ import org.patryk3211.powergrid.electricity.base.HorizontalElectricBlock;
 import org.patryk3211.powergrid.electricity.base.IDecoratedTerminal;
 import org.patryk3211.powergrid.electricity.base.TerminalBoundingBox;
 
-@MethodsReturnNonnullByDefault
 public class CreativeSourceBlock extends HorizontalElectricBlock implements IBE<CreativeSourceBlockEntity> {
 
     private static final VoxelShape SHAPE = box(1, 0, 2, 15, 14, 14);

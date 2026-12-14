@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -54,10 +54,10 @@ public class CircuitBoardEndpoint implements IWireEndpoint {
 
     @Override
     public void read(CompoundTag nbt) {
-        var posArr = nbt.getIntArray("Pos");
+        var posArr = nbt.getIntArray("Pos").orElse(new int[0]);
         pos = new BlockPos(posArr[0], posArr[1], posArr[2]);
-        x = nbt.getByte("X");
-        y = nbt.getByte("Y");
+        x = nbt.getByteOr("X", (byte) 0);
+        y = nbt.getByteOr("Y", (byte) 0);
     }
 
     @Override

@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.kinetics.punchcard;
 
-import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
+import com.zurrtum.create.foundation.gui.menu.GhostItemMenu;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -49,13 +49,13 @@ public abstract class PunchCardMenu extends GhostItemMenu<ItemStack> {
     public boolean isLocked() {
         if(!contentHolder.has(DataComponents.CUSTOM_DATA))
             return false;
-        return contentHolder.get(DataComponents.CUSTOM_DATA).copyTag().getBoolean("Locked");
+        return contentHolder.get(DataComponents.CUSTOM_DATA).copyTag().getBooleanOr("Locked", false);
     }
 
     public String getAuthor() {
         if(!contentHolder.has(DataComponents.CUSTOM_DATA))
             return "";
-        return contentHolder.get(DataComponents.CUSTOM_DATA).copyTag().getString("Author");
+        return contentHolder.get(DataComponents.CUSTOM_DATA).copyTag().getStringOr("Author", "");
     }
 
     @Override
@@ -63,7 +63,7 @@ public abstract class PunchCardMenu extends GhostItemMenu<ItemStack> {
         return false;
     }
 
-    @Override
+    
     protected ItemStack createOnClient(RegistryFriendlyByteBuf extraData) {
         return ItemStack.STREAM_CODEC.decode(extraData);
     }

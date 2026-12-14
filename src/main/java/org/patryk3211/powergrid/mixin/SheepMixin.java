@@ -1,4 +1,5 @@
 package org.patryk3211.powergrid.mixin;
+import org.patryk3211.powergrid.PowerGrid;
 
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -8,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +38,7 @@ public abstract class SheepMixin extends Animal implements Shearable {
         ItemStack itemStack = player.getItemInHand(hand);
         if(itemStack.is(ModdedTags.Item.WIRE_CUTTERS.tag)) {
             Level level = level();
-            if(!level.isClientSide && readyForShearing()) {
+            if(!level.isClientSide() && readyForShearing()) {
                 level.playSound(null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
                 setSheared(true);
 

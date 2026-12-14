@@ -28,7 +28,7 @@ public class RecipeNbtTransfer {
             if(consumed.is(ModdedTags.Item.CIRCUIT_SCHEMATIC_HOLDER.tag) && consumed.has(DataComponents.CUSTOM_DATA)) {
                 var root = consumed.get(DataComponents.CUSTOM_DATA).copyTag();
                 if(root.contains("Schematic")) {
-                    schematic = consumed.get(DataComponents.CUSTOM_DATA).copyTag().getCompound("Schematic").copy();
+                    schematic = consumed.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("Schematic").copy();
                 }
             }
         }

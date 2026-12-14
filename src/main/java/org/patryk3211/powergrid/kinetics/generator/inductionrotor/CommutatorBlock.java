@@ -16,9 +16,8 @@
 package org.patryk3211.powergrid.kinetics.generator.inductionrotor;
 
 import com.google.common.collect.ImmutableMap;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -33,7 +32,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -46,9 +45,8 @@ import org.patryk3211.powergrid.electricity.base.terminals.BlockStateTerminalCol
 import org.patryk3211.powergrid.kinetics.generator.rotor.AbstractRotorBlock;
 import org.patryk3211.powergrid.utility.Directions;
 
-@MethodsReturnNonnullByDefault
 public class CommutatorBlock extends AbstractRotorBlock implements IBE<CommutatorBlockEntity>, ICommutator {
-    public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private final BlockStateTerminalCollection terminals;
     private final BlockStateTerminalCollection terminalsFlipped;
@@ -123,7 +121,7 @@ public class CommutatorBlock extends AbstractRotorBlock implements IBE<Commutato
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         var result = super.onWrenched(state, context);
-        if(result == InteractionResult.SUCCESS && !context.getLevel().isClientSide)
+        if(result == InteractionResult.SUCCESS && !context.getLevel().isClientSide())
             ElectricBlock.refreshConnectionEntities(context.getLevel(), context.getClickedPos());
         return result;
     }

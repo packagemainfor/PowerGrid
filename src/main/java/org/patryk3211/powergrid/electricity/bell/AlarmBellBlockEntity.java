@@ -50,8 +50,8 @@ public class AlarmBellBlockEntity extends ElectricBlockEntity {
             Minecraft.getInstance().getSoundManager().play(new AlarmBellSoundInstance(this));
             hasSoundInstance = true;
         } else if(getVolume() == 0 && hasSoundInstance) {
-            var pos = worldPosition.getCenter();
-            Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(ModdedSoundEvents.ALARM_BELL_END.getMainEvent(), SoundSource.BLOCKS, prevVolume, prevPitch, level.random, pos.x, pos.y, pos.z));
+            var pos = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition);
+            Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(ModdedSoundEvents.ALARM_BELL_END.getMainEvent(), SoundSource.BLOCKS, prevVolume, prevPitch, level.getRandom(), pos.x, pos.y, pos.z));
             hasSoundInstance = false;
         }
         prevVolume = getVolume();

@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.mixin;
 
-import com.simibubi.create.AllItems;
+import com.zurrtum.create.AllItems;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
@@ -39,7 +39,7 @@ public abstract class EntityMixin {
         if((Object) this instanceof ItemEntity item) {
             var stack = item.getItem();
             if(stack.is(AllItems.ANDESITE_ALLOY.asItem())) {
-                var r = world.random;
+                var r = world.getRandom();
                 if(r.nextFloat() < ModdedConfigs.server().recipes.lightningMagnetizationChance.getF()) {
                     // Success
                     var magnetItemEntity = new ItemEntity(world, item.getX(), item.getY(), item.getZ(), ModdedItems.MAGNET.asStack());

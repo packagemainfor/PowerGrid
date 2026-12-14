@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.base;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -46,9 +46,9 @@ public class ProxyElectricBehaviour extends ElectricBehaviour {
         var pos = behaviourPosition.get();
         if(getPos().equals(pos) || pos == null)
             return Optional.empty();
-        if(getWorld() == null || !getWorld().isLoaded(pos))
+        if(getLevel() == null || !getLevel().isLoaded(pos))
             return Optional.empty();
-        return Optional.ofNullable(get(getWorld(), pos, TYPE));
+        return Optional.ofNullable(get(getLevel(), pos, TYPE));
     }
 
     @Override
@@ -100,7 +100,7 @@ public class ProxyElectricBehaviour extends ElectricBehaviour {
                 // Make an endpoint using the main's terminal index and proxy's position.
                 var thisEndpoint = new BlockWireEndpoint(getPos(), endpoint.getTerminal());
                 // Nodes from main behaviour are considered "new" and "up-to-date"
-                GlobalElectricNetworks.getWorldNetworks(getWorld())
+                GlobalElectricNetworks.getWorldNetworks(getLevel())
                         .addAndMigrateNode(thisEndpoint, node);
             }
         }

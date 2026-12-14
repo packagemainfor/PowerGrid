@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.electricity.fan;
 
-import com.simibubi.create.content.logistics.chute.AbstractChuteBlock;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.levelWrappers.WrappedLevel;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.content.logistics.chute.AbstractChuteBlock;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.levelWrappers.WrappedLevel;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -49,7 +49,7 @@ import org.patryk3211.powergrid.electricity.info.Voltage;
 import java.util.List;
 
 /**
- * @see com.simibubi.create.content.kinetics.fan.EncasedFanBlock
+ * @see com.zurrtum.create.content.kinetics.fan.EncasedFanBlock
  */
 public class ElectricFanBlock extends DirectionalElectricBlock implements IBE<ElectricFanBlockEntity>, IHaveElectricProperties {
     private static final TerminalBoundingBox[] UP_TERMINALS = new TerminalBoundingBox[] {
@@ -115,7 +115,7 @@ public class ElectricFanBlock extends DirectionalElectricBlock implements IBE<El
         blockUpdate(stateIn, worldIn, pos);
     }
 
-    @Override
+    
     public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
         blockUpdate(state, worldIn, pos);
     }

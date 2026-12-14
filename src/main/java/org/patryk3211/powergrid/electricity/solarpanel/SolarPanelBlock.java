@@ -1,12 +1,11 @@
 package org.patryk3211.powergrid.electricity.solarpanel;
 
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
-import net.createmod.catnip.placement.IPlacementHelper;
-import net.createmod.catnip.placement.PlacementHelpers;
-import net.createmod.catnip.placement.PlacementOffset;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
+import com.zurrtum.create.catnip.placement.IPlacementHelper;
+import com.zurrtum.create.catnip.placement.PlacementHelpers;
+import com.zurrtum.create.catnip.placement.PlacementOffset;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -144,7 +143,7 @@ public class SolarPanelBlock extends DirectionalElectricBlock implements IBE<Sol
             if(controller.isEmpty())
                 return InteractionResult.FAIL;
             SolarPanelBlockEntity.splitMultiblock(controller.get(), pos.get(maxDir.getAxis()), maxDir);
-            if(level.isClientSide)
+            if(level.isClientSide())
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
         } else {
             var controller1 = thisSolarBE.getController();
@@ -152,7 +151,7 @@ public class SolarPanelBlock extends DirectionalElectricBlock implements IBE<Sol
             if(controller1.isEmpty() || controller2.isEmpty())
                 return InteractionResult.FAIL;
             SolarPanelBlockEntity.mergeMultiblock(controller1.get(), controller2.get());
-            if(level.isClientSide)
+            if(level.isClientSide())
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
         }
         return InteractionResult.SUCCESS;
@@ -163,11 +162,10 @@ public class SolarPanelBlock extends DirectionalElectricBlock implements IBE<Sol
         return defaultBlockState().setValue(FACING, context.getNearestLookingDirection());
     }
 
-    @MethodsReturnNonnullByDefault
-    private static class PlacementHelper implements IPlacementHelper {
+        private static class PlacementHelper implements IPlacementHelper {
         @Override
         public Predicate<ItemStack> getItemPredicate() {
-            return i -> ModdedBlocks.SOLAR_PANEL.isIn(i);
+            return i -> ModdedBlocks.SOLAR_PANEL.is(i);
         }
 
         @Override

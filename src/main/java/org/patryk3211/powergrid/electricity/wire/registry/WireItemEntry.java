@@ -2,7 +2,7 @@ package org.patryk3211.powergrid.electricity.wire.registry;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record WireItemEntry(
         float resistancePerItem,
@@ -10,7 +10,7 @@ public record WireItemEntry(
         float maximumLength,
         float thermalMass,
         float maximumCurrent,
-        ResourceLocation texture,
+        Identifier texture,
         float horizontalCoefficient,
         float verticalCoefficient,
         float wireThickness,
@@ -24,7 +24,7 @@ public record WireItemEntry(
             Codec.FLOAT.fieldOf("maximumLength").forGetter(WireItemEntry::maximumLength),
             Codec.FLOAT.fieldOf("thermalMass").forGetter(WireItemEntry::thermalMass),
             Codec.FLOAT.fieldOf("maximumCurrent").forGetter(WireItemEntry::maximumCurrent),
-            ResourceLocation.CODEC.fieldOf("texture").forGetter(WireItemEntry::texture),
+            Identifier.CODEC.fieldOf("texture").forGetter(WireItemEntry::texture),
             Codec.FLOAT.fieldOf("horizontalCoefficient").forGetter(WireItemEntry::horizontalCoefficient),
             Codec.FLOAT.fieldOf("verticalCoefficient").forGetter(WireItemEntry::verticalCoefficient),
             Codec.FLOAT.fieldOf("wireThickness").forGetter(WireItemEntry::wireThickness),

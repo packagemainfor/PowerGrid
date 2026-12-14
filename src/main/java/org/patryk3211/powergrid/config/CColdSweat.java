@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 
 public class CColdSweat extends ConfigBase {
     public final ConfigFloat coldSweatTempScalar = f(0.04f, 0, "coldSweatTempScalar", Comments.coldSweatTempScalar);

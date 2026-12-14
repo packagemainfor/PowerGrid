@@ -15,10 +15,14 @@
  */
 package org.patryk3211.powergrid.electricity.base;
 
-import com.simibubi.create.content.kinetics.fan.AirCurrent;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.content.kinetics.fan.AirCurrent;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -210,7 +214,7 @@ public class ThermalBehaviour extends BlockEntityBehaviour implements ISynchroni
     public void addCoolingMultiplier(AirCurrent current, float value) {
         if((behaviourFlags & IGNORE_EXTRA_COOLING) != 0)
             return;
-        var tracked = trackedBehaviour != null ? get(getWorld(), trackedBehaviour, TYPE) : null;
+        var tracked = trackedBehaviour != null ? get(getLevel(), trackedBehaviour, TYPE) : null;
         if(tracked != null) {
             tracked.addCoolingMultiplier(current, value);
         } else {
@@ -228,7 +232,7 @@ public class ThermalBehaviour extends BlockEntityBehaviour implements ISynchroni
     public void removeCoolingMultiplier(AirCurrent current) {
         if((behaviourFlags & IGNORE_EXTRA_COOLING) != 0)
             return;
-        var tracked = trackedBehaviour != null ? get(getWorld(), trackedBehaviour, TYPE) : null;
+        var tracked = trackedBehaviour != null ? get(getLevel(), trackedBehaviour, TYPE) : null;
         if(tracked != null) {
             tracked.removeCoolingMultiplier(current);
         } else {
@@ -244,16 +248,16 @@ public class ThermalBehaviour extends BlockEntityBehaviour implements ISynchroni
 
         if(firstTick) {
             firstTick = false;
-            cachedAmbientTemperature = getAmbientTemperature(getWorld(), getPos());
+            cachedAmbientTemperature = getAmbientTemperature(getLevel(), getPos());
             return;
         }
         if(temperature < ABSOLUTE_ZERO) {
             temperature = cachedAmbientTemperature;
         }
 
-        var world = getWorld();
+        var world = getLevel();
         var pos = getPos();
-        if(!world.isClientSide || blockEntity.isVirtual()) {
+        if(!world.isClientSide() || blockEntity.isVirtual()) {
             var tracked = trackedBehaviour != null ? get(world, trackedBehaviour, TYPE) : null;
             if (tracked != null) {
                 this.temperature = tracked.temperature;
@@ -313,7 +317,7 @@ public class ThermalBehaviour extends BlockEntityBehaviour implements ISynchroni
             }
 
             if(((behaviourFlags & OVERHEAT_PARTICLES) != 0) && temperature >= overheatTemperature - 50) {
-                var random = getWorld().getRandom();
+                var random = getLevel().getRandom();
                 float chance = (temperature - overheatTemperature + 100) / 100;
                 if (random.nextFloat() < chance) {
                     if (particleGenerator == null) {
@@ -369,15 +373,15 @@ public class ThermalBehaviour extends BlockEntityBehaviour implements ISynchroni
         }
     }
 
-    @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
-        temperature = nbt.getFloat("Temperature");
+    
+    public void read(ValueInput nbt, boolean clientPacket) {
+        super.read(nbt, clientPacket);
+        temperature = nbt.getFloatOr("Temperature", 0f);
     }
 
-    @Override
-    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(nbt, registries, clientPacket);
+    
+    public void write(ValueOutput nbt, boolean clientPacket) {
+        super.write(nbt, clientPacket);
         nbt.putFloat("Temperature", temperature);
     }
 

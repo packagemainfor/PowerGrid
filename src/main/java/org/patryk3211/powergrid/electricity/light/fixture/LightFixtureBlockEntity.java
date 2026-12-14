@@ -15,9 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.light.fixture;
 
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -66,13 +66,13 @@ public class LightFixtureBlockEntity extends AbstractLightFixtureBlockEntity {
         return ItemRequirement.NONE;
     }
 
-    public ItemInteractionResult setColor(DyeColor color) {
+    public InteractionResult setColor(DyeColor color) {
         if(bulbState == null)
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         if(bulbState.setColor(color)) {
             notifyUpdate();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 }

@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.circuits.components;
 
 import com.google.common.collect.ImmutableCollection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -68,7 +68,7 @@ public class SwitchComponent extends OrientableComponent implements IInteractabl
         var newState = !placed.get(STATE);
         placed.set(STATE, newState);
 
-        if(be.getLevel().isClientSide) {
+        if(be.getLevel().isClientSide()) {
             Component.modelChanged(be.getBlockPos());
         } else {
             if(newState) {
@@ -93,14 +93,14 @@ public class SwitchComponent extends OrientableComponent implements IInteractabl
     }
 
     @Override
-    public @NotNull ResourceLocation getModelId(@NotNull PlacedComponent component) {
+    public @NotNull Identifier getModelId(@NotNull PlacedComponent component) {
         return component.get(STATE)
                 ? PowerGrid.asResource("switch_on")
                 : PowerGrid.asResource("switch");
     }
 
     @Override
-    public @NotNull Collection<ResourceLocation> requestedModels() {
+    public @NotNull Collection<Identifier> requestedModels() {
         return List.of(
                 PowerGrid.asResource("switch"),
                 PowerGrid.asResource("switch_on")

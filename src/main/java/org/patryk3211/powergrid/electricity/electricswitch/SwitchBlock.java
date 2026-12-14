@@ -15,12 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.electricswitch;
 
-import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.foundation.block.IBE;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -48,7 +47,6 @@ import org.patryk3211.powergrid.utility.Lang;
 
 import java.util.List;
 
-@MethodsReturnNonnullByDefault
 public abstract class SwitchBlock extends ElectricBlock implements IBE<SwitchBlockEntity>, IHaveElectricProperties {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
@@ -76,11 +74,11 @@ public abstract class SwitchBlock extends ElectricBlock implements IBE<SwitchBlo
         if(terminal != null)
             return InteractionResult.PASS;
         if(!player.isShiftKeyDown()) {
-            if(!AllItems.WRENCH.isIn(player.getItemInHand(hand))) {
+            if(!AllItems.WRENCH.is(player.getItemInHand(hand))) {
                 var isOpen = !state.getValue(OPEN);
                 if(!isButton) {
                     world.setBlockAndUpdate(pos, state.setValue(OPEN, isOpen));
-                    if(!world.isClientSide)
+                    if(!world.isClientSide())
                         withBlockEntityDo(world, pos, be -> be.setState(!isOpen));
                     useSound(world, pos, isOpen);
                 } else {
@@ -88,12 +86,12 @@ public abstract class SwitchBlock extends ElectricBlock implements IBE<SwitchBlo
                         world.setBlockAndUpdate(pos, state.setValue(OPEN, false));
                         useSound(world, pos, false);
                     }
-                    if(!world.isClientSide)
+                    if(!world.isClientSide())
                         withBlockEntityDo(world, pos, be -> be.setState(true));
                 }
                 return InteractionResult.SUCCESS;
             } else if (isButton) {
-                if(!world.isClientSide)
+                if(!world.isClientSide())
                     withBlockEntityDo(world, pos, be -> {
                         be.setNormallyClosed(!be.isNormallyClosed());
                         be.setState(false);
@@ -132,7 +130,7 @@ public abstract class SwitchBlock extends ElectricBlock implements IBE<SwitchBlo
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Component overlayText(Player player) {
-        if(!AllItems.WRENCH.isIn(player.getItemInHand(InteractionHand.MAIN_HAND)))
+        if(!player.getItemInHand(InteractionHand.MAIN_HAND).is(AllItems.WRENCH))
             return null;
         HitResult hit = Minecraft.getInstance().hitResult;
         if(!(hit instanceof BlockHitResult blockHit) || blockHit.getType() == HitResult.Type.MISS)

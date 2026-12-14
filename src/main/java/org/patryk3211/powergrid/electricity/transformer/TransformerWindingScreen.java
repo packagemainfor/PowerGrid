@@ -15,22 +15,27 @@
  */
 package org.patryk3211.powergrid.electricity.transformer;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsScreen;
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsScreen;
+import com.zurrtum.create.client.catnip.gui.ScreenOpener;
+import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.collections.ModdedPackets;
@@ -41,7 +46,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public class TransformerWindingScreen extends ValueSettingsScreen {
-    public static final ResourceLocation CAP_TEXTURE = PowerGrid.texture("gui/brass_cover");
+    public static final Identifier CAP_TEXTURE = PowerGrid.texture("gui/brass_cover");
 
     public static ValueSettingsBoard makeBoard(TransformerBlock block) {
         return new ValueSettingsBoard(
@@ -53,7 +58,7 @@ public class TransformerWindingScreen extends ValueSettingsScreen {
         );
     }
 
-    public static MutableComponent formatSettings(ValueSettingsBehaviour.ValueSettings settings) {
+    public static MutableComponent formatSettings(ValueSettings settings) {
         return Lang
                 .number(Math.max(1, Math.abs(settings.value())))
                 .component();
@@ -75,20 +80,20 @@ public class TransformerWindingScreen extends ValueSettingsScreen {
     }
 
     public TransformerWindingScreen(TransformerBlock block, InteractionHand hand, int current, int primaryTurns) {
-        super(null, makeBoard(block), new ValueSettingsBehaviour.ValueSettings(0, current), setting -> {}, 1000);
+        super(null, makeBoard(block), new ValueSettings(0, current), setting -> {}, 1000);
         this.hand = hand;
         this.cap = block.getMaxTurns() - primaryTurns;
     }
 
     @Override
-    public ValueSettingsBehaviour.ValueSettings getClosestCoordinate(int mouseX, int mouseY) {
+    public ValueSettings getClosestCoordinate(int mouseX, int mouseY) {
         var value = super.getClosestCoordinate(mouseX, mouseY);
         if(value.value() > cap)
-            return new ValueSettingsBehaviour.ValueSettings(value.row(), cap);
+            return new ValueSettings(value.row(), cap);
         return value;
     }
 
-    public static void renderCropped(GuiGraphics graphics, int x, int y, int width, int height, int u, int v) {
+    public static void renderCropped(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int u, int v) {
         var left = x;
         var top = y;
         var right = left + width;
@@ -118,7 +123,7 @@ public class TransformerWindingScreen extends ValueSettingsScreen {
         RenderSystem.disableBlend();
     }
 
-    public void renderBarCap(GuiGraphics graphics, int x, int y, int width, ValueSettingsBoard board) {
+    public void renderBarCap(GuiGraphicsExtractor graphics, int x, int y, int width, ValueSettingsBoard board) {
         int milestoneCount = board.maxValue() / board.milestoneInterval();
         int milestoneSegmentWidth = width / milestoneCount;
         int scale = board.maxValue() > 128 ? 1 : 2;
@@ -153,15 +158,15 @@ public class TransformerWindingScreen extends ValueSettingsScreen {
         }
     }
 
-    public void renderBarCapMilestone(GuiGraphics graphics, int x, int y, int milestone, ValueSettingsBoard board) {
+    public void renderBarCapMilestone(GuiGraphicsExtractor graphics, int x, int y, int milestone, ValueSettingsBoard board) {
         var milestoneValue = milestone * board.milestoneInterval();
         if(milestoneValue > cap) {
-            graphics.blit(CAP_TEXTURE, x, y + 1, 0, 11, 7, 8);
+            GuiCompat.blit(graphics, CAP_TEXTURE, x, y + 1, 0, 11, 7, 8);
         }
     }
 
     protected void saveAndClose(double pMouseX, double pMouseY) {
-        ValueSettingsBehaviour.ValueSettings closest = getClosestCoordinate((int) pMouseX, (int) pMouseY);
+        ValueSettings closest = getClosestCoordinate((int) pMouseX, (int) pMouseY);
         var value = Math.max(closest.value(), 1);
         ModdedPackets.sendToServer(new TransformerWindingC2SPacket(value, hand));
         onClose();

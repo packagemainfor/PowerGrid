@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.electricity.battery;
 
-import com.simibubi.create.content.equipment.symmetryWand.SymmetryWandItem;
+import com.zurrtum.create.content.equipment.symmetryWand.SymmetryWandItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;

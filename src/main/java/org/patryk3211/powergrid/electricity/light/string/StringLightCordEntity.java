@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.light.string;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.ponder.api.level.PonderLevel;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -114,9 +114,9 @@ public class StringLightCordEntity extends CordEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        filamentTemperature = nbt.getFloat("Filament");
+        filamentTemperature = nbt.getFloatOr("Filament", 0f);
         if(nbt.contains("Pattern")) {
-            colorPattern = nbt.getIntArray("Pattern");
+            colorPattern = nbt.getIntArray("Pattern").orElse(new int[0]);
             if (colorPattern.length == 0) {
                 colorPattern = null;
             }
@@ -162,7 +162,7 @@ public class StringLightCordEntity extends CordEntity {
             pWire2 = GlobalElectricNetworks.makeSimpleConnection(world, cordEnd2.getEndpoint1(), cordEnd2.getEndpoint2(), parallelResistance * 2);
         } catch(RuntimeException e) {
             PowerGrid.LOGGER.error("Failed to create wire for entity", e);
-            kill();
+            kill((net.minecraft.server.level.ServerLevel) level());
         }
     }
 
@@ -178,7 +178,7 @@ public class StringLightCordEntity extends CordEntity {
 
     @Override
     public void tick() {
-        if(!level().isClientSide || level() instanceof PonderLevel) {
+        if(!level().isClientSide() || level() instanceof PonderLevel) {
             if(pWire1 != null && pWire2 != null) {
                 filamentPower = (float) ((pWire1.power() + pWire2.power()) / Math.max(itemCount, 1));
                 var power = filamentPower - DISSIPATION_FACTOR * filamentTemperature;
@@ -220,7 +220,7 @@ public class StringLightCordEntity extends CordEntity {
     }
 
     public void lazyTick() {
-        if(!level().isClientSide) {
+        if(!level().isClientSide()) {
             var x = Mth.clamp((filamentTemperature - 600f) / (1400f - 600f), 0, 1);
             var power = x * x;
             if (power > 0.75f) {

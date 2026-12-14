@@ -15,7 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.gauge;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -41,7 +43,7 @@ public class CurrentGaugeBlockEntity extends GaugeBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         gaugeValue = new GaugeValueBehaviour(Component.translatable("powergrid.devices.gauge.current"),
                 Unit.CURRENT.get().component(), MAX_VALUES, this, new BoxTransform());
@@ -53,8 +55,8 @@ public class CurrentGaugeBlockEntity extends GaugeBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         maxValue = MAX_VALUES[gaugeValue.getValue()];
     }
 

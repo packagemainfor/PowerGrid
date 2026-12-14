@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.heater;
 
-import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
+import com.zurrtum.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import org.patryk3211.powergrid.collections.ModdedConfigs;

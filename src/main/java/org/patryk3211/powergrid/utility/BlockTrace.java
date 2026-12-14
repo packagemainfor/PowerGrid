@@ -15,7 +15,9 @@
  */
 package org.patryk3211.powergrid.utility;
 
-import net.createmod.catnip.data.Pair;
+import org.patryk3211.powergrid.utility.DirectionCompat;
+
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -237,7 +239,7 @@ public class BlockTrace {
                 return null;
             var p1 = backtrace.position;
             var p2 = position;
-            return Direction.fromDelta(p2.getX() - p1.getX(), p2.getY() - p1.getY(), p2.getZ() - p1.getZ());
+            return DirectionCompat.fromDelta(p2.getX() - p1.getX(), p2.getY() - p1.getY(), p2.getZ() - p1.getZ());
         }
     }
 
@@ -298,7 +300,7 @@ public class BlockTrace {
         public TraceCell createCell(Vec3i position, int length) {
             boolean isSupported = false;
             for(var dir : Direction.values()) {
-                if(position.equals(target) || isSupport(position.offset(dir.getNormal()))) {
+                if(position.equals(target) || isSupport(position.offset(dir.getUnitVec3i()))) {
                     isSupported = true;
                     break;
                 }

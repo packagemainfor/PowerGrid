@@ -15,13 +15,15 @@
  */
 package org.patryk3211.powergrid.circuits.editor;
 
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.minecraft.client.gui.GuiGraphics;
+import org.patryk3211.powergrid.utility.GuiCompat;
+
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.gui.menu.AbstractSimiContainerScreen;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.circuits.gui.CircuitEditButton;
@@ -33,12 +35,12 @@ import org.patryk3211.powergrid.network.packets.ChangeScreenC2SPacket;
 import org.patryk3211.powergrid.network.packets.SaveSchematicC2SPacket;
 import org.patryk3211.powergrid.utility.Lang;
 
-import static com.simibubi.create.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
+import static com.zurrtum.create.client.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
 import static org.patryk3211.powergrid.circuits.schematic.CircuitSchematicRender.COLOR_TRACE_BACK;
 import static org.patryk3211.powergrid.circuits.schematic.CircuitSchematicRender.COLOR_TRACE_FRONT;
 
 public class CircuitDesignTableScreen extends AbstractSimiContainerScreen<CircuitDesignTableMenu> {
-    private static final ResourceLocation BACKGROUND = PowerGrid.texture("gui/circuit_design_table");
+    private static final Identifier BACKGROUND = PowerGrid.texture("gui/circuit_design_table");
     private static final int WIDTH = 180;
     private static final int HEIGHT = 92;
     public static final int SCALE = 4;
@@ -87,13 +89,13 @@ public class CircuitDesignTableScreen extends AbstractSimiContainerScreen<Circui
         addRenderableWidget(openButton);
     }
 
-    @Override
-    protected void renderBg(GuiGraphics ctx, float delta, int mouseX, int mouseY) {
+    
+    protected void renderBg(GuiGraphicsExtractor ctx, float delta, int mouseX, int mouseY) {
         int bgX = getLeftOfCentered(WIDTH);
         int invY = topPos + HEIGHT + 4;
         renderPlayerInventory(ctx, bgX + 2, invY);
 
-        ctx.blit(BACKGROUND, bgX, topPos, 0, 0, WIDTH, HEIGHT);
+        GuiCompat.blit(ctx, BACKGROUND, bgX, topPos, 0, 0, WIDTH, HEIGHT);
 
         int x = leftPos + 44 - 11;
         int y = topPos + 20;
@@ -101,7 +103,7 @@ public class CircuitDesignTableScreen extends AbstractSimiContainerScreen<Circui
         CircuitSchematicRender.renderLayer(schematic.back(), ctx, x, y, SCALE, COLOR_TRACE_BACK);
         CircuitSchematicRender.renderComponents(schematic, ctx, leftPos + 44 - 11, topPos + 20, SCALE);
 
-        ctx.drawCenteredString(font, title, leftPos + (WIDTH - 8) / 2, topPos + 3, 0xFFFFFF);
+        ctx.centeredText(font, title, leftPos + (WIDTH - 8) / 2, topPos + 3, 0xFFFFFF);
     }
 
     @Override

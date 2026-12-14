@@ -39,12 +39,12 @@ public enum ModdedDamageTypes {
     }
 
     public Holder<DamageType> holder(Level level) {
-        var registry = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
+        var registry = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE);
         return registry.getHolderOrThrow(key);
     }
 
     public Holder<DamageType> holder(MinecraftServer server) {
-        var registry = server.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
+        var registry = server.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE);
         return registry.getHolderOrThrow(key);
     }
 

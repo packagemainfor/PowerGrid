@@ -15,12 +15,18 @@
  */
 package org.patryk3211.powergrid.electricity.light.fixture;
 
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -47,7 +53,7 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
     @Override
     public void initialize() {
         super.initialize();
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             electricBehaviour.setSyncAppender(bulbState);
     }
 
@@ -69,7 +75,7 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
             filament.setState(!bulbState.isBurned());
         }
         electricBehaviour.setSyncAppender(bulbState);
-        if(level != null && !level.isClientSide) {
+        if(level != null && !level.isClientSide()) {
             notifyUpdate();
         }
     }
@@ -80,24 +86,24 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(bulbState != null) {
             bulbState.write(tag);
         }
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         if(bulbState != null) {
             bulbState.write(tag);
         }
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         var currentItem = bulbState != null ? bulbState.getItem() : null;
         var nbtItem = LightBulbState.getBulbItem(tag);
         if(currentItem != nbtItem) {
@@ -118,7 +124,7 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
         boolean result = replaceBulbInternal(player, hand, usedStack);
         if(result) {
             lightBulbChanged();
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 setPowerLevel(0);
             }
         }
@@ -130,7 +136,7 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
         if(usedStack == null || usedStack.isEmpty()) {
             if(bulbState == null)
                 return false;
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 if(!bulbState.isBurned())
                     player.setItemInHand(hand, bulbState.toStack());
                 bulbState = null;
@@ -138,12 +144,12 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
             return true;
         } else {
             if(bulbState == null) {
-                if(!level.isClientSide) {
+                if(!level.isClientSide()) {
                     var item = usedStack.getItem();
                     if(item instanceof ILightBulb bulb) {
                         bulbState = bulb.createState(this);
                         if(dyeable && bulb.canBeDyed() && player.getOffhandItem().getItem() instanceof DyeItem dye) {
-                            bulbState.setColor(dye.getDyeColor());
+                            bulbState.setColor(ColorCompat.getDyeColor(dye));
                         }
                         if (!player.isCreative())
                             usedStack.shrink(1);
@@ -151,12 +157,12 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
                 }
                 return true;
             } else if(bulbState.isBurned()) {
-                if(!level.isClientSide) {
+                if(!level.isClientSide()) {
                     bulbState = null;
                 }
                 return true;
             } else if(bulbState.isOf(usedStack.getItem()) && usedStack.getCount() < usedStack.getMaxStackSize()) {
-                if(!level.isClientSide) {
+                if(!level.isClientSide()) {
                     if(!player.isCreative())
                         usedStack.grow(1);
                     bulbState = null;
@@ -182,13 +188,13 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
         return ItemRequirement.NONE;
     }
 
-    public ItemInteractionResult setColor(DyeColor color) {
+    public InteractionResult setColor(DyeColor color) {
         if(bulbState == null || !dyeable)
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         if(bulbState.setColor(color)) {
             notifyUpdate();
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 }

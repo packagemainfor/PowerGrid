@@ -21,17 +21,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -55,8 +55,8 @@ import static org.patryk3211.powergrid.circuits.schematic.CircuitLayer.GRID_SIZE
 
 @Environment(EnvType.CLIENT)
 public class CircuitBoardModel implements UnbakedModel, BakedModel {
-    public static final ModelResourceLocation MODEL_ID = new ModelResourceLocation(new ResourceLocation(PowerGrid.MOD_ID, "circuit_board"), "");
-    public static final ResourceLocation BASE_MODEL = PowerGrid.asResource("block/circuit_board");
+    public static final ModelIdentifier MODEL_ID = new ModelIdentifier(new Identifier(PowerGrid.MOD_ID, "circuit_board"), "");
+    public static final Identifier BASE_MODEL = PowerGrid.asResource("block/circuit_board");
 
     private static final Material COPPER_SPRITE_ID = new Material(InventoryMenu.BLOCK_ATLAS, PowerGrid.asResource("block/circuit_board_trace"));
     private static final Material PAD_SPRITE_ID = new Material(InventoryMenu.BLOCK_ATLAS, PowerGrid.asResource("block/circuit_board_pad"));
@@ -107,17 +107,17 @@ public class CircuitBoardModel implements UnbakedModel, BakedModel {
     }
 
     @Override
-    public Collection<ResourceLocation> getDependencies() {
+    public Collection<Identifier> getDependencies() {
         return List.of(BASE_MODEL);
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> modelLoader) {
+    public void resolveParents(Function<Identifier, UnbakedModel> modelLoader) {
 
     }
 
     @Override
-    public @Nullable BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> textureGetter, ModelState rotationContainer, ResourceLocation modelId) {
+    public @Nullable BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> textureGetter, ModelState rotationContainer, Identifier modelId) {
         copperSprite = textureGetter.apply(COPPER_SPRITE_ID);
         padSprite = textureGetter.apply(PAD_SPRITE_ID);
         baseModel = baker.bake(BASE_MODEL, rotationContainer);

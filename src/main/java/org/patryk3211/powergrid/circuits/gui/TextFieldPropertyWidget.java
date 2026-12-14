@@ -15,9 +15,11 @@
  */
 package org.patryk3211.powergrid.circuits.gui;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.Component;
@@ -47,12 +49,12 @@ public class TextFieldPropertyWidget<T, P extends PropertyEntry<T>> extends Prop
     }
 
     @Override
-    protected void doRender(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void doRender(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks) {
         int x = getX();
         int y = getY();
 
-        ctx.blit(PROPERTIES, x, y, 0, 57, 60, 20);
-        widget.render(ctx, mouseX, mouseY, partialTicks);
+        GuiCompat.blit(ctx, PROPERTIES, x, y, 0, 57, 60, 20);
+        widget.extractRenderState(ctx, mouseX, mouseY, partialTicks);
     }
 
     public void acceptInput() {
@@ -69,9 +71,9 @@ public class TextFieldPropertyWidget<T, P extends PropertyEntry<T>> extends Prop
         return widget.isMouseOver(mouseX, mouseY);
     }
 
-    @Override
+    
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        var clicked = widget.mouseClicked(mouseX, mouseY, button);
+        var clicked = widget.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
         if(widget.isFocused() && !clicked) {
             acceptInput();
         }
@@ -79,18 +81,18 @@ public class TextFieldPropertyWidget<T, P extends PropertyEntry<T>> extends Prop
         return clicked;
     }
 
-    @Override
+    
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ENTER) {
             acceptInput();
             return true;
         }
-        return widget.keyPressed(keyCode, scanCode, modifiers);
+        return widget.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers));
     }
 
-    @Override
+    
     public boolean charTyped(char chr, int modifiers) {
-        return widget.charTyped(chr, modifiers);
+        return widget.charTyped(new net.minecraft.client.input.CharacterEvent(chr));
     }
 
     @Override

@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.mixin.client;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;

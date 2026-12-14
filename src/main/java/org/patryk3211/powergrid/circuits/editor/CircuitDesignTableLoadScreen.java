@@ -15,20 +15,22 @@
  */
 package org.patryk3211.powergrid.circuits.editor;
 
-import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.minecraft.Util;
+import org.patryk3211.powergrid.utility.GuiCompat;
+
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.client.foundation.gui.menu.AbstractSimiContainerScreen;
+import com.zurrtum.create.client.foundation.gui.widget.IconButton;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 import org.patryk3211.powergrid.PowerGrid;
@@ -48,7 +50,7 @@ import java.nio.file.*;
 import java.util.List;
 
 public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<CircuitDesignTableLoadMenu> {
-    private static final ResourceLocation BACKGROUND = PowerGrid.texture("gui/circuit_design_table_load");
+    private static final Identifier BACKGROUND = PowerGrid.texture("gui/circuit_design_table_load");
     private static final int WIDTH = 214;
     private static final int HEIGHT = 85;
 
@@ -189,25 +191,25 @@ public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<Ci
         this.popupTimeout = 60;
     }
 
-    @Override
-    protected void renderBg(GuiGraphics ctx, float partialTick, int mouseX, int mouseY) {
+    
+    protected void renderBg(GuiGraphicsExtractor ctx, float partialTick, int mouseX, int mouseY) {
         int bgX = getLeftOfCentered(WIDTH);
 //        int invY = topPos + HEIGHT + 4;
 //        renderPlayerInventory(ctx, bgX + 2, invY);
 
-        ctx.blit(BACKGROUND, bgX, topPos, 0, 0, WIDTH, HEIGHT);
-        ctx.drawString(font, FILE_DIALOG, leftPos + 5, topPos + 4, 0x404040, false);
+        GuiCompat.blit(ctx, BACKGROUND, bgX, topPos, 0, 0, WIDTH, HEIGHT);
+        ctx.text(font, FILE_DIALOG, leftPos + 5, topPos + 4, 0x404040, false);
 
         if(popupTimeout > 0) {
             int color = 0xFF6060;
             int alpha = Math.min(popupTimeout, 20) * 255 / 20;
             color |= alpha << 24;
-            ctx.drawCenteredString(font, popupText, width / 2, topPos - 12, color);
+            ctx.centeredText(font, popupText, width / 2, topPos - 12, color);
         }
     }
 
     @Override
-    protected void renderForeground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderForeground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.renderForeground(graphics, mouseX, mouseY, partialTicks);
         if(fileNameInput != null && fileNameInput.isMouseOver(mouseX, mouseY)) {
             List<Component> tooltip = fileNameInput.getToolTip();
@@ -217,9 +219,9 @@ public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<Ci
         }
     }
 
-    @Override
+    
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        var result = super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        var result = super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
         if(getFocused() == fileNameInput)
             return true;
         return result;

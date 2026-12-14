@@ -16,8 +16,8 @@
 package org.patryk3211.powergrid.electricity.electricswitch;
 
 import com.google.common.collect.ImmutableMap;
-import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.content.kinetics.base.HorizontalKineticBlock;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -76,12 +76,12 @@ public class HvBreakerBlock extends HorizontalKineticBlock implements IElectric,
         this.terminals = terminals;
         var mapper = terminals.shapeMapper();
         if(mapper != null)
-            outlines = getShapeForEachState(mapper);
+            outlines = getShapeForEachState(org.patryk3211.powergrid.utility.ShapeCompat.shapeMap(this, mapper));
     }
 
-    @Override
+    
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), movedByPiston);
         withBlockEntityDo(level, pos, HvBreakerBlockEntity::trigger);
     }
 
@@ -111,7 +111,7 @@ public class HvBreakerBlock extends HorizontalKineticBlock implements IElectric,
         return true;
     }
 
-    @Override
+    
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return getBlockEntityOptional(level, pos).map(HvBreakerBlockEntity::getSignal).orElse(0);
     }

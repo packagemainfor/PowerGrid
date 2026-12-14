@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 import org.jetbrains.annotations.NotNull;
 
 public class CEquipment extends ConfigBase {

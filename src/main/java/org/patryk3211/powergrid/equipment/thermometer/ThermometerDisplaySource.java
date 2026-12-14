@@ -1,8 +1,19 @@
 package org.patryk3211.powergrid.equipment.thermometer;
+import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
+import org.patryk3211.powergrid.collections.ModdedPartialModels;
+import org.patryk3211.powergrid.collections.ModdedBlocks;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.RandomSource;
+import net.minecraft.client.Minecraft;
+import net.minecraft.ChatFormatting;
 
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
-import com.simibubi.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
-import com.simibubi.create.foundation.gui.ModularGuiLineBuilder;
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
+import com.zurrtum.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
+import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
@@ -47,7 +58,7 @@ public class ThermometerDisplaySource extends PercentOrProgressBarDisplaySource 
     }
 
     private int getMode(DisplayLinkContext context) {
-        return context.sourceConfig().getInt("Mode");
+        return context.sourceConfig().getIntOr("Mode", 0);
     }
 
     @Override

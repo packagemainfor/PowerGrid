@@ -15,6 +15,10 @@
  */
 package org.patryk3211.powergrid.circuits.editor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -84,15 +88,15 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        tag.put("Schematic", schematic.serializeNbt(level.registryAccess()));
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
+        tag.store("Schematic", net.minecraft.nbt.CompoundTag.CODEC, schematic.serializeNbt(level.registryAccess()));
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        schematic.deserializeNbt(level.registryAccess(), tag.getCompound("Schematic"));
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        schematic.deserializeNbt(level.registryAccess(), tag.getCompoundOrEmpty("Schematic"));
         if(clientPacket)
             schematicChanged = true;
     }
@@ -110,7 +114,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
     public void writeToItem(boolean isCreative) {
         if(!isCreative) {
             var stack = inventory.getItem(1);
-            if (stack.isEmpty() || level.isClientSide)
+            if (stack.isEmpty() || level.isClientSide())
                 return;
             stack.shrink(1);
         }
@@ -122,7 +126,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
 
     public void readFromItem() {
         var stack = inventory.getItem(0);
-        if(stack.isEmpty() || level.isClientSide || !stack.has(DataComponents.CUSTOM_DATA))
+        if(stack.isEmpty() || level.isClientSide() || !stack.has(DataComponents.CUSTOM_DATA))
             return;
         if(inventory.getItem(1).isEmpty() && stack.is(ModdedItems.CIRCUIT_SCHEMATIC.get())) {
             // Move to save slot
@@ -130,7 +134,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
             inventory.setItem(1, stack);
         }
         try {
-            schematic.deserializeNbt(level.registryAccess(), stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompound("Schematic"));
+            schematic.deserializeNbt(level.registryAccess(), stack.get(DataComponents.CUSTOM_DATA).copyTag().childOrEmpty("Schematic"));
         } catch(RuntimeException e) {
             PowerGrid.LOGGER.error("Failed to load schematic from item: ", e);
         }
@@ -152,7 +156,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
     @Override
     public void setSchematicName(String name) {
         schematic.setName(name);
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             notifyUpdate();
     }
 
@@ -168,7 +172,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
     @Override
     public void setSchematic(CircuitSchematic schematic) {
         this.schematic = schematic;
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             notifyUpdate();
     }
 

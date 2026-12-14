@@ -15,9 +15,9 @@
  */
 package org.patryk3211.powergrid.equipment.thunder;
 
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.content.contraptions.bearing.BearingContraption;
-import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.content.contraptions.bearing.BearingContraption;
+import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -66,7 +66,7 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
         context.contraption.forEachActor(context.world, (behaviour, innerContext) -> {
             if(behaviour instanceof LightningRodMovementBehaviour) {
                 actors.add(innerContext);
-                if(fastestActor.getValue() == null) {
+                if(fastestActor.value == null) {
                     fastestActor.setValue(innerContext);
                 } else {
                     var maxSpeed = fastestActor.getValue().motion.length();
@@ -108,7 +108,7 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
         pickController(context);
 
         boolean isController = context.temporaryData == context;
-        var charge = isController ? context.data.getFloat("Charge") : ((MovementContext) context.temporaryData).data.getFloat("Charge");
+        var charge = isController ? context.data.getFloatOr("Charge", 0f) : ((MovementContext) context.temporaryData).data.getFloatOr("Charge", 0f);
 
         var bearing = (BearingContraption) context.contraption;
         var speed = context.motion.length();
@@ -119,14 +119,14 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
         var sailFactor = Math.min(sails * configs.lightningAttractorSailFactor.getF(), 1.0f);
 
         var facing = context.state.getValue(FACING);
-        var facingVec = Vec3.atLowerCornerOf(facing.getNormal());
+        var facingVec = Vec3.atLowerCornerOf(facing.getUnitVec3i());
 
         if(isController) {
             if (context.world.isThundering() && speed > 1.5f) {
                 charge += speedFactor * sailFactor * configs.lightningAttractorMaxFrequency.getF();
                 if (charge >= 1.0f) {
                     charge = 0;
-                    if (!context.world.isClientSide) {
+                    if (!context.world.isClientSide()) {
                         fire(context);
                     } else {
                         charge = 1.0f;
@@ -141,8 +141,8 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
             }
         }
 
-        if(context.world.isClientSide) {
-            var r = context.world.random;
+        if(context.world.isClientSide()) {
+            var r = context.world.getRandom();
             var pos1 = context.position;
             var vel1 = facingVec.cross(context.motion);
             // Electric sparks

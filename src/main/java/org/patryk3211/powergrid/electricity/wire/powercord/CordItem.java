@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.wire.powercord;
 
+import org.patryk3211.powergrid.utility.ColorCompat;
+
 import dev.architectury.event.EventResult;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -149,7 +151,7 @@ public class CordItem extends WireItem {
             return InteractionResult.FAIL;
         }
 
-        if(level.isClientSide)
+        if(level.isClientSide())
             return InteractionResult.SUCCESS;
         ServerLevel serverWorld = (ServerLevel) level;
 
@@ -165,7 +167,7 @@ public class CordItem extends WireItem {
         if(context.getPlayer() != null) {
             var offItem = context.getPlayer().getOffhandItem();
             if (entry.colorable() && offItem.getItem() instanceof DyeItem dye) {
-                entity.setColor(dye.getDyeColor());
+                entity.setColor(ColorCompat.getDyeColor(dye));
             }
         }
 

@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.light.string;
 
+import org.patryk3211.powergrid.utility.ColorCompat;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -39,7 +41,7 @@ public class StringLightCordRecipe extends CustomRecipe {
         var hasCord = false;
 
         for(var stack : input.items()) {
-            if(ModdedItems.STRING_LIGHT_CORD.isIn(stack)) {
+            if(ModdedItems.STRING_LIGHT_CORD.is(stack)) {
                 if(hasCord)
                     return false;
                 hasCord = true;
@@ -58,7 +60,7 @@ public class StringLightCordRecipe extends CustomRecipe {
 
         for(var stack : input.items()) {
             if(stack.getItem() instanceof DyeItem dye) {
-                colors.add(dye.getDyeColor());
+                colors.add(ColorCompat.getDyeColor(dye));
             }
         }
 

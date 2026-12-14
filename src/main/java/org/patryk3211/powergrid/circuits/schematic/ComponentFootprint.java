@@ -15,12 +15,14 @@
  */
 package org.patryk3211.powergrid.circuits.schematic;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,7 +37,7 @@ import static org.patryk3211.powergrid.circuits.schematic.CircuitSchematicRender
 import static org.patryk3211.powergrid.circuits.schematic.CircuitSchematicRender.COLOR_TERMINAL;
 
 public class ComponentFootprint {
-    private static final ResourceLocation ARROWS = PowerGrid.texture("gui/circuit_arrows");
+    private static final Identifier ARROWS = PowerGrid.texture("gui/circuit_arrows");
 
     private static final PadData NONE = new PadData(-1, null, null);
 
@@ -64,31 +66,31 @@ public class ComponentFootprint {
     }
 
     @Environment(EnvType.CLIENT)
-    protected void renderPads(@NotNull GuiGraphics ctx, int x, int y) {
+    protected void renderPads(@NotNull GuiGraphicsExtractor ctx, int x, int y) {
         var ms = ctx.pose();
-        ms.pushPose();
-        ms.scale(0.25f, 0.25f, 0.25f);
+        ms.pushMatrix();
+        ms.scale(0.25f, 0.25f);
         for (var point : pads.keySet()) {
             int x1 = (point.x() + x) * 4;
             int y1 = (point.y() + y) * 4;
             ctx.fill(x1 + 1, y1 + 1, x1 + 3, y1 + 3, COLOR_TERMINAL);
         }
-        ms.popPose();
+        ms.popMatrix();
     }
 
     @Environment(EnvType.CLIENT)
-    public void render(@NotNull GuiGraphics ctx, @NotNull org.patryk3211.powergrid.circuits.components.Component component, int x, int y, boolean hovering) {
+    public void render(@NotNull GuiGraphicsExtractor ctx, @NotNull org.patryk3211.powergrid.circuits.components.Component component, int x, int y, boolean hovering) {
         var ms = ctx.pose();
         if(outline) {
-            ms.pushPose();
-            ms.scale(0.5f, 0.5f, 0.5f);
-            ctx.renderOutline(x * 2, y * 2, width * GRID_TO_GRID_SCALE * 2, height * GRID_TO_GRID_SCALE * 2, COLOR_COMPONENT_OUTLINE);
-            ms.popPose();
+            ms.pushMatrix();
+            ms.scale(0.5f, 0.5f);
+            ctx.outline(x * 2, y * 2, width * GRID_TO_GRID_SCALE * 2, height * GRID_TO_GRID_SCALE * 2, COLOR_COMPONENT_OUTLINE);
+            ms.popMatrix();
         }
         renderPads(ctx, x, y);
 
         if(withItem && !hovering) {
-            ms.pushPose();
+            ms.pushMatrix();
             final int maxSize = 2;
             var scale = Math.min(Math.min(width, height), maxSize) / 16f * GRID_TO_GRID_SCALE;
             if(width > maxSize && height > maxSize) {
@@ -99,43 +101,43 @@ public class ComponentFootprint {
                 );
             } else if(width > height) {
                 float offset = (width - height) * 0.5f;
-                ms.translate(offset, 0, 0);
+                ms.translate(offset, 0);
             } else if(height > width) {
                 float offset = (height - width) * 0.5f;
-                ms.translate(0, offset, 0);
+                ms.translate(0, offset);
             }
-            ms.scale(scale, scale, scale);
-            ctx.renderItem(getRenderedStack(component), (int) (x / scale), (int) (y / scale));
-            ms.popPose();
+            ms.scale(scale, scale);
+            ctx.item(getRenderedStack(component), (int) (x / scale), (int) (y / scale));
+            ms.popMatrix();
         }
         if(arrow != null) {
-            ms.pushPose();
+            ms.pushMatrix();
             int u = (arrow.ordinal() % 2) * 8;
             int v = (arrow.ordinal() / 2) * 8;
-            ms.translate(x + (width * GRID_TO_GRID_SCALE * 0.5f), y + (height * GRID_TO_GRID_SCALE * 0.5f), 0);
+            ms.translate(x + (width * GRID_TO_GRID_SCALE * 0.5f), y + (height * GRID_TO_GRID_SCALE * 0.5f));
 
             switch(arrow) {
-                case RIGHT -> ms.translate(width / 2, 0, 0);
-                case LEFT -> ms.translate(-width / 2, 0, 0);
-                case DOWN -> ms.translate(0, height / 2, 0);
-                case UP -> ms.translate(0, -height / 2, 0);
+                case RIGHT -> ms.translate(width / 2, 0);
+                case LEFT -> ms.translate(-width / 2, 0);
+                case DOWN -> ms.translate(0, height / 2);
+                case UP -> ms.translate(0, -height / 2);
             }
 
-            ms.scale(0.25f, 0.25f, 1);
-            ms.translate(-4, -4, 0);
-            ctx.blit(ARROWS, 0, 0, u, v, 8, 8, 16, 16);
+            ms.scale(0.25f, 0.25f);
+            ms.translate(-4, -4);
+            GuiCompat.blit(ctx, ARROWS, 0, 0, u, v, 8, 8, 16, 16);
 
-            ms.popPose();
+            ms.popMatrix();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public void renderPadIndices(@NotNull GuiGraphics ctx, @NotNull Font textRenderer, int x, int y) {
+    public void renderPadIndices(@NotNull GuiGraphicsExtractor ctx, @NotNull Font textRenderer, int x, int y) {
         var ms = ctx.pose();
-        ms.pushPose();
+        ms.pushMatrix();
         int scale = 12;
-        ms.translate(0.5f, 0.5f, 100);
-        ms.scale(1.0f / scale, 1.0f / scale, 1.0f);
+        ms.translate(0.5f, 0.5f);
+        ms.scale(1.0f / scale, 1.0f / scale);
         for(var entry : pads.entrySet()) {
             var point = entry.getKey();
             int x1 = (point.x() + x) * scale;
@@ -145,9 +147,9 @@ public class ComponentFootprint {
             if(text == null)
                 continue;
             int width = textRenderer.width(text);
-            ctx.drawString(textRenderer, text, x1 - width / 2, y1 - 4, -1, false);
+            ctx.text(textRenderer, text, x1 - width / 2, y1 - 4, -1, false);
         }
-        ms.popPose();
+        ms.popMatrix();
     }
 
     @Nullable

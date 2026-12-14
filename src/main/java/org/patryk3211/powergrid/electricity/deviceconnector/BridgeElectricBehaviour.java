@@ -15,7 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.deviceconnector;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -46,7 +50,7 @@ public class BridgeElectricBehaviour extends ProxyElectricBehaviour {
     }
 
     protected void constructBehaviours() {
-        var world = getWorld();
+        var world = getLevel();
         if(!world.isLoaded(behaviourPosition.get()))
             return;
         fetched = true;
@@ -113,20 +117,20 @@ public class BridgeElectricBehaviour extends ProxyElectricBehaviour {
     }
 
     @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
+    public void read(ValueInput nbt, boolean clientPacket) {
+        super.read(nbt, clientPacket);
         if(bridgeBehaviour != null) {
-            bridgeBehaviour.setAmount(nbt.getLong("Energy"));
+            bridgeBehaviour.setAmount(nbt.getLongOr("Energy", 0L));
         } else {
-            readEnergy = nbt.getLong("Energy");
+            readEnergy = nbt.getLongOr("Energy", 0L);
         }
         if(clientPacket)
-            currentRate = nbt.getLong("Rate");
+            currentRate = nbt.getLongOr("Rate", 0L);
     }
 
     @Override
-    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(nbt, registries, clientPacket);
+    public void write(ValueOutput nbt, boolean clientPacket) {
+        super.write(nbt, clientPacket);
         if(bridgeBehaviour != null) {
             nbt.putLong("Energy", bridgeBehaviour.getAmount());
             if(clientPacket)
@@ -145,11 +149,11 @@ public class BridgeElectricBehaviour extends ProxyElectricBehaviour {
         }
 
         var wire = converterWire.get();
-        var world = getWorld();
+        var world = getLevel();
 
         energyStorage.charge(wire);
         var moved = energyStorage.moveEnergy();
-        if(!world.isClientSide) {
+        if(!world.isClientSide()) {
             if(moved != currentRate) {
                 currentRate = moved;
                 blockEntity.sendData();

@@ -15,10 +15,14 @@
  */
 package org.patryk3211.powergrid.electricity.creative;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import net.createmod.catnip.math.VecHelper;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,7 +67,7 @@ public class CreativeSourceBlockEntity extends ElectricBlockEntity implements IH
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
 
         Component label = null;
@@ -107,20 +111,20 @@ public class CreativeSourceBlockEntity extends ElectricBlockEntity implements IH
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(tag.contains("Overwrite"))
-            overwrite = tag.getBoolean("Overwrite");
+            overwrite = tag.getBooleanOr("Overwrite", false);
         if(tag.contains("Freq")) {
-            setValue(tag.getFloat("NodeValue"), tag.getFloat("Freq"), tag.getFloat("DC"));
+            setValue(tag.getFloatOr("NodeValue", 0f), tag.getFloatOr("Freq", 0f), tag.getFloatOr("DC", 0f));
         } else {
-            setValue(tag.getFloat("NodeValue"));
+            setValue(tag.getFloatOr("NodeValue", 0f));
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(overwrite)
             tag.putBoolean("Overwrite", true);
         if(frequency != 0) {
@@ -133,8 +137,8 @@ public class CreativeSourceBlockEntity extends ElectricBlockEntity implements IH
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         if(overwrite)
             tag.putBoolean("Overwrite", true);
         if(frequency != 0) {

@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.light.bulb;
 
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -68,7 +68,7 @@ public class GrowthLamp extends LightBulb {
 
             int chanceValue = ModdedConfigs.server().electricity.growthLampChance.get();
             var serverWorld = (ServerLevel) fixtureBE.getLevel();
-            var random = serverWorld.random;
+            var random = serverWorld.getRandom();
             // Iterate over every block in the cube and boost all valid crops
             for(int x = xMin; x <= xMax; x++) {
                 for(int y = yMin; y <= yMax; y++) {

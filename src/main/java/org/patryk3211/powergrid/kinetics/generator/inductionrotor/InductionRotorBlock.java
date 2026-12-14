@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.inductionrotor;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -57,7 +57,7 @@ public class InductionRotorBlock extends AbstractRotorBlock implements IBE<Induc
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         withBlockEntityDo(level, pos, InductionRotorBlockEntity::neighborsChanged);
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), movedByPiston);
     }
 
     @Override

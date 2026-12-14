@@ -15,7 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.wire.powercord;
 
-import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import org.patryk3211.powergrid.compat.sable.SubLevelAssemblyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -88,12 +90,12 @@ public class AutoCordEndpoint implements ICordEndpoint {
 
     @Override
     public void read(CompoundTag nbt) {
-        pos = NbtUtils.readBlockPos(nbt, "Position").orElseThrow();
-        terminal1 = nbt.getInt("Terminal1");
-        terminal2 = nbt.getInt("Terminal2");
-        placement = new Vec3(nbt.getDouble("X"), nbt.getDouble("Y"), nbt.getDouble("Z"));
+        pos = NbtCompat.readBlockPos(nbt, "Position").orElseThrow();
+        terminal1 = nbt.getIntOr("Terminal1", 0);
+        terminal2 = nbt.getIntOr("Terminal2", 0);
+        placement = new Vec3(nbt.getDoubleOr("X", 0), nbt.getDoubleOr("Y", 0), nbt.getDoubleOr("Z", 0));
         if(nbt.contains("Plug")) {
-            plugFacing = Direction.values()[nbt.getByte("Plug")];
+            plugFacing = Direction.values()[nbt.getByteOr("Plug", (byte) 0)];
         } else {
             plugFacing = null;
         }
@@ -101,7 +103,7 @@ public class AutoCordEndpoint implements ICordEndpoint {
 
     @Override
     public void write(CompoundTag nbt) {
-        nbt.put("Position", NbtUtils.writeBlockPos(pos));
+        nbt.put("Position", NbtCompat.writeBlockPos(pos));
         nbt.putInt("Terminal1", terminal1);
         nbt.putInt("Terminal2", terminal2);
         nbt.putDouble("X", placement.x);

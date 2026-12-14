@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.gauge;
 
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -65,7 +65,7 @@ public class PowerGaugeBlock extends HorizontalElectricBlock implements IBE<Powe
         return InteractionResult.PASS;
     }
 
-    @Override
+    
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         var be = getBlockEntity(level, pos);
         if(be == null)

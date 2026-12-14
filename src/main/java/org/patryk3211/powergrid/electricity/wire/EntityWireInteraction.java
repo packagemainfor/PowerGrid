@@ -30,7 +30,7 @@ public class EntityWireInteraction {
 
     public static void wireTouching(WireEntity wire, List<LivingEntity> touchingEntities) {
         var level = wire.level();
-        if(level.isClientSide)
+        if(level.isClientSide())
             return;
         var global = GlobalElectricNetworks.getWorldNetworks(level);
         var currentTouching = TOUCHING.get(wire);

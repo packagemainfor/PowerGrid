@@ -15,7 +15,13 @@
  */
 package org.patryk3211.powergrid.electricity.battery;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -68,12 +74,12 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
             GlobalElectricNetworks.getWorldNetworks(level).findConnectedWires(electricBehaviour)
                 .forEach(wire -> {
                     if(wire.owner != null) {
-                        wire.owner.kill();
+                        wire.owner.kill((net.minecraft.server.level.ServerLevel) level());
                     } else {
                         wire.remove();
                     }
                 });
-            var r = level.random;
+            var r = level.getRandom();
             var x = worldPosition.getX() + r.nextInt(0, getWidth());
             var y = worldPosition.getY() + r.nextInt(0, getHeight());
             var z = worldPosition.getZ() + r.nextInt(0, getWidth());
@@ -82,7 +88,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         if(isController()) {
             electricBehaviour = new ElectricBehaviour(this);
         } else {
@@ -100,7 +106,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
 
     protected void updateConnectivity() {
         updateConnectivity = false;
-        if (level.isClientSide && !isVirtual())
+        if (level.isClientSide() && !isVirtual())
             return;
         if (!isController())
             return;
@@ -168,7 +174,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
         if (updateConnectivity)
             updateConnectivity();
 
-        if(level.isClientSide && rewire) {
+        if(level.isClientSide() && rewire) {
             updateBehaviour();
             rewire = false;
         }
@@ -203,7 +209,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
 
     @Override
     public void setController(BlockPos controller) {
-        if (level.isClientSide && !isVirtual())
+        if (level.isClientSide() && !isVirtual())
             return;
         if (controller.equals(this.controller))
             return;
@@ -214,7 +220,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
 
     @Override
     public void removeController(boolean keepContents) {
-        if (level.isClientSide && !isVirtual())
+        if (level.isClientSide() && !isVirtual())
             return;
         updateConnectivity = true;
         if (!keepContents) {
@@ -231,23 +237,23 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(ValueInput compound, boolean clientPacket) {
         BlockPos controllerBefore = controller;
         int prevSize = width;
         int prevHeight = height;
 
         updateConnectivity = compound.contains("Uninitialized");
-        lastKnownPos = NbtUtils.readBlockPos(compound, "LastKnownPos").orElse(null);
-        controller = NbtUtils.readBlockPos(compound, "Controller").orElse(null);
+        lastKnownPos = NbtCompat.readBlockPos(compound, "LastKnownPos").orElse(null);
+        controller = NbtCompat.readBlockPos(compound, "Controller").orElse(null);
 
         if (isController()) {
-            width = compound.getInt("Size");
-            height = compound.getInt("Height");
+            width = compound.getIntOr("Size", 0);
+            height = compound.getIntOr("Height", 0);
         }
         var blocks = width * width * height;
         capacity = spec.getMaxCharge() * blocks;
 
-        super.read(compound, registries, clientPacket);
+        super.read(compound, clientPacket);
 
         boolean changeOfController = controllerBefore == null ? controller != null : !controllerBefore.equals(controller);
         if(level != null && (changeOfController || prevSize != width || prevHeight != height)) {
@@ -256,24 +262,24 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
         }
 
         if(clientPacket) {
-            if(compound.getBoolean("Rewire"))
+            if(compound.getBooleanOr("Rewire", false))
                 rewire = true;
         }
     }
 
-    @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+    
+    public void write(ValueOutput compound, boolean clientPacket) {
         if (updateConnectivity)
             compound.putBoolean("Uninitialized", true);
         if (lastKnownPos != null)
-            compound.put("LastKnownPos", NbtUtils.writeBlockPos(lastKnownPos));
+            org.patryk3211.powergrid.utility.NbtCompat.put(compound, "LastKnownPos", NbtCompat.writeBlockPos(lastKnownPos));
         if (!isController())
-            compound.put("Controller", NbtUtils.writeBlockPos(controller));
+            org.patryk3211.powergrid.utility.NbtCompat.put(compound, "Controller", NbtCompat.writeBlockPos(controller));
         if (isController()) {
             compound.putInt("Size", width);
             compound.putInt("Height", height);
         }
-        super.write(compound, registries, clientPacket);
+        super.write(compound, clientPacket);
 
         if(clientPacket) {
             if(rewire) {
@@ -292,7 +298,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
 
     @Override
     public void invalidate() {
-        if(level.isClientSide) {
+        if(level.isClientSide()) {
             // We defer the rewire because all block entities need to update their behaviours,
             // but after this invalidate we lose reference to nodes provided by the controller.
             var global = GlobalElectricNetworks.getWorldNetworks(level);
@@ -323,7 +329,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
             updateThermals();
             updateParameters();
         }
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             notifyUpdate();
     }
 

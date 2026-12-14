@@ -15,7 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.contactor;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -58,7 +62,7 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour.reducedSync();
     }
@@ -88,7 +92,7 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
             }
         }
         if(state != newState) {
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 // Play sound
                 if (newState) {
                     ModdedSoundEvents.CONTACTOR_ON.playOnServer(level, worldPosition);
@@ -190,18 +194,18 @@ public class ContactorBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(!clientPacket) {
-            state = tag.getBoolean("State");
+            state = tag.getBooleanOr("State", false);
         } else {
-            setState(tag.getBoolean("State"));
+            setState(tag.getBooleanOr("State", false));
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putBoolean("State", state);
     }
 

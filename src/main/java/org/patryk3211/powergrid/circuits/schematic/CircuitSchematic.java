@@ -82,7 +82,7 @@ public class CircuitSchematic {
     public static CircuitSchematic fromStack(HolderLookup.Provider provider, ItemStack stack) {
         if(stack.isEmpty() || !stack.has(DataComponents.CUSTOM_DATA))
             return null;
-        return fromNbt(provider, stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompound("Schematic"));
+        return fromNbt(provider, stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("Schematic"));
     }
 
     public CompoundTag serializeNbt(HolderLookup.Provider provider) {
@@ -126,22 +126,22 @@ public class CircuitSchematic {
             // Default to legacy full pixel traces
             boolean fullPixelTraces = true;
             if (tag.contains("FullPixelTraces")) {
-                fullPixelTraces = tag.getBoolean("FullPixelTraces");
+                fullPixelTraces = tag.getBooleanOr("FullPixelTraces", false);
             }
 
             front.deserialize(tag.getLongArray("Front"), fullPixelTraces);
             back.deserialize(tag.getLongArray("Back"), fullPixelTraces);
 
             if (tag.contains("Name")) {
-                name = tag.getString("Name");
+                name = tag.getStringOr("Name", "");
             } else {
                 name = null;
             }
 
-            int version = tag.contains("Version") ? tag.getInt("Version") : 1;
+            int version = tag.contains("Version") ? tag.getIntOr("Version", 0) : 1;
 
             components.clear();
-            var list = tag.getList("Components", Tag.TAG_COMPOUND);
+            var list = tag.getListOrEmpty("Components");
             for (var element : list) {
                 try {
                     components.add(new PlacedComponent(provider, (CompoundTag) element, version));

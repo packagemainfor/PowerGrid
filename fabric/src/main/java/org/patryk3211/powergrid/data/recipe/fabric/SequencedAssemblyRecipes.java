@@ -14,11 +14,16 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.data.recipe.fabric;
+import org.patryk3211.powergrid.AbstractPowerGridRegistrate;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.model.HumanoidModel;
+import com.tterrag.registrate.AbstractRegistrate;
 
-import com.simibubi.create.AllItems;
-import com.simibubi.create.api.data.recipe.SequencedAssemblyRecipeGen;
-import com.simibubi.create.content.fluids.transfer.FillingRecipe;
-import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.api.data.recipe.SequencedAssemblyRecipeGen;
+import com.zurrtum.create.content.fluids.transfer.FillingRecipe;
+import com.zurrtum.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import net.minecraft.data.PackOutput;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.collections.ModdedBlocks;

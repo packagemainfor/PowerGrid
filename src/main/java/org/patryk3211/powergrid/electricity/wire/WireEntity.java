@@ -68,7 +68,7 @@ public abstract class WireEntity extends BaseWireEntity {
             wire = GlobalElectricNetworks.makeConnection(world, endpoint1, endpoint2, this, new WorldNetworks.SimpleId(getUUID()));
         } catch(RuntimeException e) {
             PowerGrid.LOGGER.error("Failed to create wire for entity", e);
-            kill();
+            kill((net.minecraft.server.level.ServerLevel) level());
         }
     }
 
@@ -93,7 +93,7 @@ public abstract class WireEntity extends BaseWireEntity {
     public void tick() {
         super.tick();
         var world = level();
-        if(!world.isClientSide && ModdedConfigs.server().electricity.entityWireInteraction.get() && !isInsulated()) {
+        if(!world.isClientSide() && ModdedConfigs.server().electricity.entityWireInteraction.get() && !isInsulated()) {
             var living = world.getEntitiesOfClass(LivingEntity.class, getBoundingBox(), this::isConnectedTo);
             EntityWireInteraction.wireTouching(this, living);
         }

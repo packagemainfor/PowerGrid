@@ -14,37 +14,28 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.equipment.zapper;
-
-
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
-import net.minecraft.client.player.LocalPlayer;
+import org.patryk3211.powergrid.collections.ModdedPackets;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.client.player.LocalPlayer;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.PowerGridClient;
-import org.patryk3211.powergrid.collections.ModdedPackets;
+import org.patryk3211.powergrid.network.S2CPacket;
 
-public class ElectroZapperS2CPacket implements ClientboundPacketPayload {
-    public static final StreamCodec<RegistryFriendlyByteBuf, ElectroZapperS2CPacket> STREAM_CODEC =
-            StreamCodec.of(
-                    (buf, pkt) -> {
-                        buf.writeDouble(pkt.location.x);
-                        buf.writeDouble(pkt.location.y);
-                        buf.writeDouble(pkt.location.z);
-                        buf.writeEnum(pkt.hand);
-                        buf.writeBoolean(pkt.self);
-                    },
-                    buf -> new ElectroZapperS2CPacket(
-                            new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
-                            buf.readEnum(InteractionHand.class),
-                            buf.readBoolean()
-                    )
-            );
-
+public class ElectroZapperS2CPacket implements S2CPacket {
     private final Vec3 location;
     private final InteractionHand hand;
     private final boolean self;
+
+    public ElectroZapperS2CPacket(FriendlyByteBuf buf) {
+        this(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
+                buf.readEnum(InteractionHand.class),
+                buf.readBoolean());
+    }
 
     public ElectroZapperS2CPacket(Vec3 location, InteractionHand hand, boolean self) {
         this.location = location;
@@ -53,13 +44,18 @@ public class ElectroZapperS2CPacket implements ClientboundPacketPayload {
     }
 
     @Override
-    public PacketTypeProvider getTypeProvider() {
-        return ModdedPackets.ELECTRO_ZAPPER_SHOOT;
+    public void write(FriendlyByteBuf buf) {
+        buf.writeDouble(location.x);
+        buf.writeDouble(location.y);
+        buf.writeDouble(location.z);
+        buf.writeEnum(hand);
+        buf.writeBoolean(self);
     }
 
     @Override
-    public void handle(LocalPlayer player) {
-        if (player.position().distanceTo(location) > 100)
+    public void handle(Minecraft mc) {
+        var player = mc.player;
+        if (player == null || player.position().distanceTo(location) > 100)
             return;
 
         var handler = PowerGridClient.ELECTRO_ZAPPER_RENDER_HANDLER;

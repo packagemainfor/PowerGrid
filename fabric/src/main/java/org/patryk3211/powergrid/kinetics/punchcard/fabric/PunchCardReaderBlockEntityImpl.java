@@ -15,7 +15,13 @@
  */
 package org.patryk3211.powergrid.kinetics.punchcard.fabric;
 
-import com.simibubi.create.foundation.item.ItemHelper;
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.foundation.item.ItemHelper;
 import io.github.fabricators_of_create.porting_lib.transfer.TransferUtil;
 import io.github.fabricators_of_create.porting_lib.transfer.callbacks.TransactionCallback;
 import io.github.fabricators_of_create.porting_lib.transfer.item.ItemStackHandler;
@@ -56,15 +62,15 @@ public class PunchCardReaderBlockEntityImpl extends PunchCardReaderBlockEntity i
     }
 
     @Override
-    protected void read(CompoundTag compound, boolean clientPacket) {
+    protected void read(ValueInput compound, boolean clientPacket) {
         super.read(compound, clientPacket);
-        inventory.deserializeNBT(compound.getCompound("Inv"));
+        inventory.deserializeNBT(compound.childOrEmpty("Inv"));
     }
 
     @Override
-    protected void write(CompoundTag compound, boolean clientPacket) {
+    protected void write(ValueOutput compound, boolean clientPacket) {
         super.write(compound, clientPacket);
-        compound.put("Inv", inventory.serializeNBT());
+        org.patryk3211.powergrid.utility.NbtCompat.put(compound, "Inv", inventory.serializeNBT());
     }
 
     @Override

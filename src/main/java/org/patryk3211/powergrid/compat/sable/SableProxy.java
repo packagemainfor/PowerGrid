@@ -1,10 +1,14 @@
 package org.patryk3211.powergrid.compat.sable;
+import org.patryk3211.powergrid.utility.proxy.SubstituteBlockEntityProvider;
+import org.patryk3211.powergrid.electricity.fan.ElectricFanBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
-import dev.ryanhcode.sable.companion.SubLevelAccess;
 import net.minecraft.world.entity.Entity;
 
 public interface SableProxy {
-    void init();
+    default void init() {
+    }
 
-    void setSubLevelTracking(Entity entity, SubLevelAccess subLevel);
+    default void setSubLevelTracking(Entity entity, Object subLevel) {
+    }
 }

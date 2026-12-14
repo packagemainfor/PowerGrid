@@ -15,11 +15,13 @@
  */
 package org.patryk3211.powergrid.circuits.gui;
 
-import com.simibubi.create.foundation.gui.widget.Label;
-import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
+import org.patryk3211.powergrid.utility.GuiCompat;
+
+import com.zurrtum.create.client.foundation.gui.widget.Label;
+import com.zurrtum.create.client.foundation.gui.widget.SelectionScrollInput;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -78,12 +80,12 @@ public class EnumPropertyWidget<T extends Enum<?>, P extends PropertyEntry<T>> e
     }
 
     @Override
-    protected void doRender(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void doRender(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks) {
         int x = getX();
         int y = getY();
-        ctx.blit(PROPERTIES, x, y, 0, 57, 60, 20);
-        widget.render(ctx, mouseX, mouseY, partialTicks);
-        widgetLabel.render(ctx, mouseX, mouseY, partialTicks);
+        GuiCompat.blit(ctx, PROPERTIES, x, y, 0, 57, 60, 20);
+        widget.extractRenderState(ctx, mouseX, mouseY, partialTicks);
+        widgetLabel.extractRenderState(ctx, mouseX, mouseY, partialTicks);
     }
 
     @Override
@@ -93,7 +95,7 @@ public class EnumPropertyWidget<T extends Enum<?>, P extends PropertyEntry<T>> e
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        var clicked = widget.mouseClicked(mouseX, mouseY, button);
+        var clicked = widget.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
         setFocused(clicked);
         return clicked;
     }

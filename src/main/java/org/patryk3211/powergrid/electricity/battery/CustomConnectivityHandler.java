@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.battery;
 
-import net.createmod.catnip.data.Iterate;
+import com.zurrtum.create.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -29,7 +29,7 @@ import java.util.*;
 
 /**
  * Copied from Create
- * @see com.simibubi.create.api.connectivity.ConnectivityHandler
+ * @see com.zurrtum.create.api.connectivity.ConnectivityHandler
  */
 public class CustomConnectivityHandler {
     public static <T extends BlockEntity & IMultiBlockBattery> void formMulti(T be) {

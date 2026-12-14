@@ -70,7 +70,7 @@ public enum WireEndpointType {
         if(!tag.contains("Type"))
             return null;
         var all = values();
-        var index = tag.getInt("Type");
+        var index = tag.getIntOr("Type", 0);
         if(index >= all.length)
             return null;
         var type = all[index];

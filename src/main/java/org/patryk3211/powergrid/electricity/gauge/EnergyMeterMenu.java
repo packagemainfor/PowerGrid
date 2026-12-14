@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.electricity.gauge;
 
-import com.simibubi.create.foundation.gui.menu.MenuBase;
+import com.zurrtum.create.foundation.gui.menu.MenuBase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,12 +17,12 @@ public class EnergyMeterMenu extends MenuBase<EnergyMeterBlockEntity> {
         super(type, id, inv, contentHolder);
     }
 
-    @Override
+    
     protected EnergyMeterBlockEntity createOnClient(RegistryFriendlyByteBuf extraData) {
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());
         if(be instanceof EnergyMeterBlockEntity meter) {
-            meter.readClient(extraData.readNbt(), extraData.registryAccess());
+            meter.readClient(extraData.read(), extraData.registryAccess());
             return meter;
         }
         return null;

@@ -15,8 +15,9 @@
  */
 package org.patryk3211.powergrid.kinetics.plotter;
 
-import com.simibubi.create.foundation.block.IBE;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -35,7 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -50,9 +51,8 @@ import org.patryk3211.powergrid.kinetics.base.ElectricKineticBlock;
 
 import java.util.List;
 
-@MethodsReturnNonnullByDefault
 public class PlotterBlock extends ElectricKineticBlock implements IBE<PlotterBlockEntity>, IHaveElectricProperties {
-    public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public static final TerminalBoundingBox[] TERMINALS = new TerminalBoundingBox[] {
             new TerminalBoundingBox(IDecoratedTerminal.POSITIVE, 9, 12, 1, 11, 14, 3)
@@ -81,8 +81,8 @@ public class PlotterBlock extends ElectricKineticBlock implements IBE<PlotterBlo
         if(hand == InteractionHand.MAIN_HAND) {
             var item = player.getItemInHand(hand);
             if(item.getItem() instanceof DyeItem dye) {
-                if(!level.isClientSide)
-                    withBlockEntityDo(level, pos, be -> be.setColor(dye.getDyeColor()));
+                if(!level.isClientSide())
+                    withBlockEntityDo(level, pos, be -> be.setColor(ColorCompat.getDyeColor(dye)));
                 return InteractionResult.SUCCESS;
             }
         }

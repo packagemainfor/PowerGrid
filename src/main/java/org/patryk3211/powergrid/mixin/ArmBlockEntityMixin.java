@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.mixin;
 
-import com.simibubi.create.content.kinetics.belt.BeltHelper;
-import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
+import com.zurrtum.create.content.kinetics.belt.BeltHelper;
+import com.zurrtum.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
+import com.zurrtum.create.content.kinetics.mechanicalArm.ArmBlockEntity;
+import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.collections.ModdedItems;
@@ -50,7 +50,7 @@ public abstract class ArmBlockEntityMixin {
             transport.handleCenteredProcessingOnAllItems(0.05f, tis -> {
                 if (found.isTrue())
                     return TransportedItemStackHandlerBehaviour.TransportedResult.doNothing();
-                if (ModdedItems.INCOMPLETE_CIRCUIT.isIn(tis.stack)) {
+                if (ModdedItems.INCOMPLETE_CIRCUIT.is(tis.stack)) {
                     tis.lockedExternally = true;
                     found.setTrue();
                 }

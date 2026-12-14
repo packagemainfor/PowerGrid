@@ -17,7 +17,7 @@ package org.patryk3211.powergrid.electricity.base;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +41,7 @@ public interface ISocketElectric {
 
     class Handler implements ICordPlacementHandler {
         @Override
-        public @NotNull InteractionResultHolder<ICordEndpoint> place(BlockState state, UseOnContext context) {
+        public @NotNull InteractionResult place(BlockState state, UseOnContext context) {
             var socket = ISocketElectric.getAt(context.getLevel(), context.getClickedPos());
             if(socket != null) {
                 var terminal = socket.socket(state);
@@ -49,13 +49,13 @@ public interface ISocketElectric {
                     var endpoint = new SocketEndpoint(context.getClickedPos());
                     if(endpoint.hasConnection(context.getLevel())) {
                         IElectric.sendMessage(context, Lang.translate("message.socket_taken").style(ChatFormatting.RED).component());
-                        return InteractionResultHolder.fail(null);
+                        return InteractionResult.FAIL;
                     } else {
-                        return InteractionResultHolder.success(endpoint);
+                        return InteractionResult.SUCCESS;
                     }
                 }
             }
-            return InteractionResultHolder.pass(null);
+            return InteractionResult.PASS;
         }
 
         @Override

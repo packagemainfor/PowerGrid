@@ -63,14 +63,14 @@ public class TransmissionLinePart extends ElectricWire {
     public static TransmissionLinePart uniquePart(CompoundTag tag, WorldNetworks global) {
         WorldNetworks.PartId ownerId;
         if(tag.contains("ComplexOwner")) {
-            ownerId = new WorldNetworks.ComplexId(tag.getUUID("Owner"), tag.getInt("ComplexOwner"));
+            ownerId = new WorldNetworks.ComplexId(tag.getIntArray("Owner").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null), tag.getIntOr("ComplexOwner", 0));
         } else {
-            ownerId = new WorldNetworks.SimpleId(tag.getUUID("Owner"));
+            ownerId = new WorldNetworks.SimpleId(tag.getIntArray("Owner").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null));
         }
-        var resistance = tag.getDouble("Resistance");
-        var endpoint1 = WireEndpointType.deserialize(tag.getCompound("Node1"));
-        var endpoint2 = WireEndpointType.deserialize(tag.getCompound("Node2"));
-        var lastKnownChunk = new ChunkPos(tag.getInt("X"), tag.getInt("Z"));
+        var resistance = tag.getDoubleOr("Resistance", 0);
+        var endpoint1 = WireEndpointType.deserialize(tag.getCompoundOrEmpty("Node1"));
+        var endpoint2 = WireEndpointType.deserialize(tag.getCompoundOrEmpty("Node2"));
+        var lastKnownChunk = new ChunkPos(tag.getIntOr("X", 0), tag.getIntOr("Z", 0));
         var part = global.getPart(ownerId);
         if(part == null)
             return new TransmissionLinePart(resistance, endpoint1, endpoint2, ownerId, lastKnownChunk, global);
@@ -190,9 +190,9 @@ public class TransmissionLinePart extends ElectricWire {
         tag.put("Node1", getEndpoint1().serialize());
         tag.put("Node2", getEndpoint2().serialize());
         if(persistentOwnerId instanceof WorldNetworks.SimpleId id) {
-            tag.putUUID("Owner", id.id());
+            tag.putIntArray("Owner", net.minecraft.core.UUIDUtil.uuidToIntArray(id.id()));
         } else if(persistentOwnerId instanceof WorldNetworks.ComplexId id) {
-            tag.putUUID("Owner", id.id());
+            tag.putIntArray("Owner", net.minecraft.core.UUIDUtil.uuidToIntArray(id.id()));
             tag.putInt("ComplexOwner", id.sub());
         }
         if(owner != null)

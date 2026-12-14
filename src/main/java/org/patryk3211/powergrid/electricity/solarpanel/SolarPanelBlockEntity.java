@@ -1,10 +1,16 @@
 package org.patryk3211.powergrid.electricity.solarpanel;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.math.JOMLConversion;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import org.patryk3211.powergrid.utility.NbtCompat;
+
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.JOMLConversion;
 import net.minecraft.core.*;
-import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
-import com.simibubi.create.content.contraptions.StructureTransform;
+import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
+import com.zurrtum.create.content.contraptions.StructureTransform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -174,7 +180,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
             irradiance = irradiance * ((((YPos - 70) / 250f) * 0.04f) + 1); //70 is around average world height, but it could also be put to sea level
         if (irradiance > solarConstant) irradiance = solarConstant;
 
-        double sunAngle = world.getSunAngle(0);
+        double sunAngle = org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world);
         Vector3d sunDir = new Vector3d(-Math.sin(sunAngle), Math.cos(sunAngle), 0);
         if (sunDir.y <= 0)
             if (solarBiomeEntry == null || !solarBiomeEntry.enableFullRotation())
@@ -183,17 +189,17 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
         if (rayCastDelay-- == 0){
             if (connectedPanels.isEmpty()){
                 sunVisibility = sunRaycast(world, null);
-                rayCastDelay = world.random.nextInt(41) + 10;
+                rayCastDelay = world.getRandom().nextInt(41) + 10;
                 skyVisible = skyCheck(world, this.getBlockPos());
             } else {
                 if (controller == null){
                     var multiBlockCenter = getSolarPanelCenter(this.getBlockPos(), connectedPanels);
                     SableCompanion.INSTANCE.projectOutOfSubLevel(level, JOMLConversion.toJOML(multiBlockCenter));
                     sunVisibility = sunRaycast(world, multiBlockCenter);
-                    rayCastDelay = world.random.nextInt(41) + 10;
+                    rayCastDelay = world.getRandom().nextInt(41) + 10;
                     skyVisible = skyCheck(world, BlockPos.containing(multiBlockCenter));
                 } else {
-                    rayCastDelay = world.random.nextInt(41) + 10;
+                    rayCastDelay = world.getRandom().nextInt(41) + 10;
                 }
             }
         }
@@ -225,7 +231,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
 
         int castLength = 0;
         ChunkAccess chunk;
-        double sunAngle = world.getSunAngle(0);
+        double sunAngle = org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world);
         double sunX = -Math.sin(sunAngle);
         double sunY = Math.cos(sunAngle);
         boolean positiveX = sunX > 0;
@@ -242,7 +248,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
 
         Vec3 centerBlockPos;
         if (raycastPos == null) {
-            centerBlockPos = blockPos.getCenter().add(0, 0, 0);
+            centerBlockPos = net.minecraft.world.phys.Vec3.atCenterOf(blockPos).add(0, 0, 0);
         } else {
             centerBlockPos = raycastPos;
         }
@@ -296,58 +302,58 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity implements Transf
 
     public void getPlacedBlockRotation() {
         var face = this.getBlockState().getValue(Rotation4ElectricBlock.FACING).getOpposite();
-        var n = face.getNormal();
+        var n = face.getUnitVec3i();
         panelNormal = new Vector3d(n.getX(), n.getY(), n.getZ());
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(controller != null) {
-            tag.put("Controller", NbtUtils.writeBlockPos(controller.subtract(worldPosition)));
+            NbtCompat.storeBlockPos(tag, "Controller", controller.subtract(worldPosition));
         } else {
             if(!connectedPanels.isEmpty()) {
                 var list = new ListTag();
                 for (var pos : connectedPanels) {
-                    list.add(NbtUtils.writeBlockPos(pos.subtract(worldPosition)));
+                    list.add(NbtCompat.writeBlockPos(pos.subtract(worldPosition)));
                 }
-                tag.put("Connected", list);
+                tag.store("Connected", net.minecraft.nbt.CompoundTag.CODEC, list);
             }
         }
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         if (controller != null) {
-            tag.put("Controller", NbtUtils.writeBlockPos(controller.subtract(worldPosition)));
+            NbtCompat.storeBlockPos(tag, "Controller", controller.subtract(worldPosition));
         } else {
             if (!connectedPanels.isEmpty()) {
                 var list = new ListTag();
                 for (var pos : connectedPanels) {
-                    list.add(NbtUtils.writeBlockPos(pos.subtract(worldPosition)));
+                    list.add(NbtCompat.writeBlockPos(pos.subtract(worldPosition)));
                 }
-                tag.put("Connected", list);
+                tag.store("Connected", net.minecraft.nbt.CompoundTag.CODEC, list);
             }
         }
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         connectedPanels.clear();
         if(tag.contains("Controller")) {
-            var opt = NbtUtils.readBlockPos(tag, "Controller");
+            var opt = NbtCompat.readBlockPos(tag, "Controller");
             if(opt.isPresent()) {
                 controller = opt.get().offset(worldPosition);
                 makeProxy();
             }
         } else {
             controller = null;
-            if(tag.contains("Connected", ListTag.TAG_LIST)) {
-                var list = tag.getList("Connected", ListTag.TAG_INT_ARRAY);
+            if((!tag.childrenListOrEmpty("Connected").isEmpty())) {
+                var list = tag.childrenListOrEmpty("Connected", ListTag.TAG_INT_ARRAY);
                 for(int i = 0; i < list.size(); ++i) {
-                    var ints = list.getIntArray(i);
+                    var ints = list.getIntArray(i).orElse(new int[0]);
                     if(ints.length != 3)
                         continue;
                     var pos = new BlockPos(ints[0], ints[1], ints[2]);

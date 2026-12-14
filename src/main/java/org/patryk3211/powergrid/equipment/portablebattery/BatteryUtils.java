@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.equipment.portablebattery;
 
-import com.simibubi.create.AllEnchantments;
+import com.zurrtum.create.AllEnchantments;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import net.minecraft.ChatFormatting;

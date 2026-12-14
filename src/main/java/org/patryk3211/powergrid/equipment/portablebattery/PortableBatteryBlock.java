@@ -15,11 +15,10 @@
  */
 package org.patryk3211.powergrid.equipment.portablebattery;
 
-import com.simibubi.create.AllEnchantments;
-import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
-import com.simibubi.create.content.equipment.armor.BacktankItem;
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.AllEnchantments;
+import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
@@ -29,7 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -129,33 +128,33 @@ public class PortableBatteryBlock extends HorizontalElectricBlock implements IBE
     }
 
     /**
-     * @see com.simibubi.create.content.equipment.armor.BacktankBlock#useItemOn(ItemStack, BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)
+     * @see com.zurrtum.create.content.equipment.armor.BacktankBlock#useItemOn(ItemStack, BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)
      */
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if(player == null)
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         if(PlayerUtilities.isFake(player))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         if(player.isShiftKeyDown())
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         var heldItem = player.getMainHandItem().getItem();
         if(heldItem instanceof BlockItem || IWire.isWire(world, heldItem))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         if(!player.getItemBySlot(EquipmentSlot.CHEST).isEmpty())
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if(!world.isClientSide) {
+            return InteractionResult.PASS;
+        if(!world.isClientSide()) {
             world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .75f, 1);
             player.setItemSlot(EquipmentSlot.CHEST, getCloneItemStack(world, pos, state));
             world.destroyBlock(pos, false);
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(worldIn, pos, state, placer, stack);
-        if(worldIn.isClientSide)
+        if(worldIn.isClientSide())
             return;
         if(stack == null)
             return;
@@ -191,7 +190,7 @@ public class PortableBatteryBlock extends HorizontalElectricBlock implements IBE
     @Override
     public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state) {
         var item = asItem();
-        if(item instanceof BacktankItem.BacktankBlockItem placeable)
+        if(item instanceof PortableBatteryPlaceableItem placeable)
             item = placeable.getActualItem();
 
         var be = getBlockEntityOptional(world, pos);
@@ -209,7 +208,7 @@ public class PortableBatteryBlock extends HorizontalElectricBlock implements IBE
     @Override
     public ItemRequirement getRequiredItems(BlockState state, BlockEntity blockEntity) {
         var item = asItem();
-        if(item instanceof BacktankItem.BacktankBlockItem placeable)
+        if(item instanceof PortableBatteryPlaceableItem placeable)
             item = placeable.getActualItem();
         return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, item);
     }

@@ -14,38 +14,39 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.equipment;
+import org.patryk3211.powergrid.PowerGrid;
+import net.minecraft.world.item.crafting.Ingredient;
 
-import com.simibubi.create.AllItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.crafting.Ingredient;
-import org.patryk3211.powergrid.PowerGrid;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 public class ZincArmorMaterial {
-    private static final Map<ArmorItem.Type, Integer> defenses = new EnumMap<>(ArmorItem.Type.class);
+    private static final Map<ArmorType, Integer> defenses = new EnumMap<>(ArmorType.class);
 
     static {
-        defenses.put(ArmorItem.Type.HELMET, 1);
-        defenses.put(ArmorItem.Type.CHESTPLATE, 3);
-        defenses.put(ArmorItem.Type.LEGGINGS, 2);
-        defenses.put(ArmorItem.Type.BOOTS, 1);
-        defenses.put(ArmorItem.Type.BODY, 3);
+        defenses.put(ArmorType.HELMET, 1);
+        defenses.put(ArmorType.CHESTPLATE, 3);
+        defenses.put(ArmorType.LEGGINGS, 2);
+        defenses.put(ArmorType.BOOTS, 1);
+        defenses.put(ArmorType.BODY, 3);
     }
 
     public static final Holder<ArmorMaterial> INSTANCE = BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(
             new ArmorMaterial(
-                defenses,
-                12,
-                SoundEvents.ARMOR_EQUIP_GENERIC,
-                () -> Ingredient.of(AllItems.ZINC_INGOT),
-                List.of(new ArmorMaterial.Layer(PowerGrid.asResource("zinc"))),
-                0, 0)
+                    12,
+                    defenses,
+                    12,
+                    SoundEvents.ARMOR_EQUIP_GENERIC,
+                    0, 0,
+                    ItemTags.IRON_TOOL_MATERIALS,
+                    EquipmentAssets.IRON)
     );
 }

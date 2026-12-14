@@ -1,23 +1,23 @@
 package org.patryk3211.powergrid.electricity.pump;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.fluids.FluidPropagator;
-import com.simibubi.create.content.fluids.FluidTransportBehaviour;
-import com.simibubi.create.content.fluids.PipeConnection;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.utility.CreateLang;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.content.fluids.FluidPropagator;
+import com.zurrtum.create.content.fluids.FluidTransportBehaviour;
+import com.zurrtum.create.content.fluids.PipeConnection;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.utility.CreateLang;
 import dev.architectury.injectables.annotations.ExpectPlatform;
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.BlockFace;
+import com.zurrtum.create.catnip.data.Couple;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.BlockFace;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -36,7 +36,7 @@ import static org.patryk3211.powergrid.electricity.base.DirectionalElectricBlock
 import static org.patryk3211.powergrid.electricity.pump.ElectricPumpBlock.isPump;
 
 /**
- * @see com.simibubi.create.content.fluids.pump.PumpBlockEntity
+ * @see com.zurrtum.create.content.fluids.pump.PumpBlockEntity
  */
 public class ElectricPumpBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation {
     protected ElectricWire pumpElement;
@@ -49,7 +49,7 @@ public class ElectricPumpBlockEntity extends ElectricBlockEntity implements IHav
         super(typeIn, pos, state);
     }
 
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         behaviours.add(new PumpFluidTransferBehaviour(this));
         this.registerAwardables(behaviours, FluidPropagator.getSharedTriggers());
@@ -69,7 +69,7 @@ public class ElectricPumpBlockEntity extends ElectricBlockEntity implements IHav
 
     public void tick() {
         super.tick();
-        if(!level.isClientSide || isVirtual()) {
+        if(!level.isClientSide() || isVirtual()) {
             if(sidesToUpdate.either(MutableBoolean::booleanValue)) {
                 // If either one is true, we wipe pressure
                 getBehaviour(FluidTransportBehaviour.TYPE).wipePressure();

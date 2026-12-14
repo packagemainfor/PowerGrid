@@ -1,7 +1,7 @@
 package org.patryk3211.powergrid.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.fluids.FluidPropagator;
+import com.zurrtum.create.content.fluids.FluidPropagator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;

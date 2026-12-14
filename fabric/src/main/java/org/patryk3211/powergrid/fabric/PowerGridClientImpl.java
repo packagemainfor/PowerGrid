@@ -14,86 +14,58 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.fabric;
-
-import io.github.fabricators_of_create.porting_lib.event.client.ClientWorldEvents;
-import io.github.fabricators_of_create.porting_lib.event.client.ParticleManagerRegistrationCallback;
-import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import org.patryk3211.powergrid.PowerGridClient;
+import org.patryk3211.powergrid.PowerGrid;
+import org.patryk3211.powergrid.electricity.ClientElectricNetwork;
+import org.patryk3211.powergrid.data.recipe.fabric.MixingRecipes;
+import org.patryk3211.powergrid.collections.ModdedSoundEvents;
+import org.patryk3211.powergrid.collections.ModdedAdvancements;
 import org.patryk3211.powergrid.circuits.components.fabric.CircuitBoardModel;
 import org.patryk3211.powergrid.circuits.components.ComponentModels;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.data.DataProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import com.tterrag.registrate.providers.ProviderType;
+
+import com.tterrag.registrate.util.ClientRegistrations;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendereregistry.v1.EntityRendererRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.patryk3211.powergrid.PowerGridClient;
+import org.patryk3211.powergrid.collections.ModPackets;
 import org.patryk3211.powergrid.collections.fabric.ModdedKeysImpl;
-import org.patryk3211.powergrid.collections.fabric.ModdedParticlesImpl;
-import org.patryk3211.powergrid.electricity.ClientElectricNetwork;
-import org.patryk3211.powergrid.electricity.portablebattery.fabric.BatteryArmorLayerImpl;
-import org.patryk3211.powergrid.electricity.wire.WirePreview;
-import org.patryk3211.powergrid.equipment.multimeter.MultimeterItemRenderer;
+import org.patryk3211.powergrid.network.CustomPayloadWrapper;
 import org.patryk3211.powergrid.network.packets.EntityDataS2CPacket;
 
-public class PowerGridClientImpl implements ClientModInitializer, ModelLoadingPlugin {
+public class PowerGridClientImpl implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ModelLoadingPlugin.register(this);
         ModdedKeysImpl.register();
-
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register(PowerGridClientImpl::addEntityRendererLayers);
 
         PowerGridClient.initClient();
 
-        PowerGridClient.ELECTRO_ZAPPER_RENDER_HANDLER.registerListeners();
-        ParticleManagerRegistrationCallback.EVENT.register(ModdedParticlesImpl::registerFactories);
         ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> EntityDataS2CPacket.clientEntityAdded(entity));
-        WorldRenderEvents.BEFORE_ENTITIES.register(this::onLevelRender);
 
-        // Register platform events
-        ClientWorldEvents.UNLOAD.register(ClientElectricNetwork::unloadWorld);
-    }
-
-    private void onLevelRender(WorldRenderContext context) {
-        var matrixStack = context.matrixStack();
-
-        var cameraPos = context.camera().getPosition();
-
-        var buffer = DefaultSuperRenderTypeBuffer.getInstance();
-        var player = Minecraft.getInstance().player;
-
-        var world = Minecraft.getInstance().level;
-        var target = Minecraft.getInstance().hitResult;
-        if (player != null && target != null) {
-            WirePreview.render(buffer, matrixStack, world, player, cameraPos);
-            MultimeterItemRenderer.render(buffer, matrixStack, world, player, cameraPos);
-        }
-
-        buffer.draw();
-    }
-
-    @Override
-    public void onInitializeModelLoader(Context context) {
-        var componentModels = ComponentModels.collectRawIds();
-        context.addModels(componentModels);
-        context.resolveModel().register(innerContext -> {
-            final var id = innerContext.id();
-            if(id != null) {
-                if(id.equals(CircuitBoardModel.MODEL_ID)) {
-                    return new CircuitBoardModel();
-                }
+        var packets = ModPackets.PACKETS;
+        ClientPlayNetworking.registerGlobalReceiver(CustomPayloadWrapper.type(packets.s2cPacket), (payload, context) -> {
+            try {
+                packets.handleS2CPacket(Minecraft.getInstance(), payload.data());
+            } finally {
+                payload.release();
             }
-            return null;
         });
-    }
 
-    public static void addEntityRendererLayers(EntityType<? extends LivingEntity> entityType, LivingEntityRenderer<?, ?> entityRenderer,
-                                               LivingEntityFeatureRendererRegistrationCallback.RegistrationHelper registrationHelper, EntityRendererProvider.Context context) {
-        BatteryArmorLayerImpl.registerOn(entityRenderer, registrationHelper);
+        // Run the client registrations collected while the common registries were built.
+        ClientRegistrations.CLIENT_CALLBACKS.forEach(Runnable::run);
+        ClientRegistrations.ENTITY_RENDERERS.forEach(holder -> EntityRendererRegistry.register(
+                (EntityType) holder.type(), (EntityRendererProvider) holder.provider()));
+        ClientRegistrations.BLOCK_ENTITY_RENDERERS.forEach(holder -> BlockEntityRendererRegistry.register(
+                (BlockEntityType) holder.type(), (BlockEntityRendererProvider) holder.provider()));
     }
 }

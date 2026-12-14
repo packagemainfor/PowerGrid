@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.wire;
 
-import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.catnip.math.VecHelper;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -24,7 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Tuple;
+import org.patryk3211.powergrid.utility.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -160,7 +160,7 @@ public class ClientWireInteractions {
         if(!client.player.isShiftKeyDown())
             return false;
         if(currentEntity != null) {
-            client.player.displayClientMessage(Lang.translateDirect("message.cut_reset"), true);
+            client.player.sendSystemMessage(Lang.translateDirect("message.cut_reset"));
             client.player.swing(InteractionHand.MAIN_HAND);
             currentEntity = null;
         }
@@ -174,13 +174,13 @@ public class ClientWireInteractions {
             return InteractionResult.FAIL;
         var stack = mc.player.getItemInHand(InteractionHand.MAIN_HAND);
         if(entity.getItem() != stack.getItem()) {
-            mc.player.displayClientMessage(Lang.translate("message.connection_incorrect_wire_type").style(ChatFormatting.RED).component(), true);
+            mc.player.sendSystemMessage(Lang.translate("message.connection_incorrect_wire_type").style(ChatFormatting.RED).component());
             return InteractionResult.FAIL;
         }
 
         var existingEndpoint = stack.getOrDefault(ModdedDataComponents.CONNECTION_DATA.get(), WireConnection.EMPTY).endpoint();
         if(existingEndpoint != null && existingEndpoint.getSubLevel(mc.level) != SableCompanion.INSTANCE.getContaining(entity)) {
-            mc.player.displayClientMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component(), true);
+            mc.player.sendSystemMessage(Lang.translate("message.connection_failed").style(ChatFormatting.RED).component());
             return InteractionResult.FAIL;
         }
 

@@ -16,9 +16,8 @@
 package org.patryk3211.powergrid.electricity.base;
 
 import com.google.common.collect.ImmutableMap;
-import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,7 +37,6 @@ import org.patryk3211.powergrid.advancements.PGAdvancementBehaviour;
 import org.patryk3211.powergrid.config.ResistanceValues;
 import org.patryk3211.powergrid.electricity.base.terminals.BlockStateTerminalCollection;
 
-@MethodsReturnNonnullByDefault
 public abstract class ElectricBlock extends Block implements IElectric {
     private BlockStateTerminalCollection terminals = null;
     private ImmutableMap<BlockState, VoxelShape> outlines = null;
@@ -57,7 +55,7 @@ public abstract class ElectricBlock extends Block implements IElectric {
         this.terminals = terminals;
         var mapper = terminals.shapeMapper();
         if(mapper != null)
-            outlines = getShapeForEachState(mapper);
+            outlines = getShapeForEachState(org.patryk3211.powergrid.utility.ShapeCompat.shapeMap(this, mapper));
     }
 
     @Override
@@ -89,7 +87,7 @@ public abstract class ElectricBlock extends Block implements IElectric {
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         var result = IElectric.super.onWrenched(state, context);
-        if(result == InteractionResult.SUCCESS && !context.getLevel().isClientSide)
+        if(result == InteractionResult.SUCCESS && !context.getLevel().isClientSide())
             refreshConnectionEntities(context.getLevel(), context.getClickedPos());
         return result;
     }

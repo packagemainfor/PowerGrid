@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.circuits.gui;
 
-import net.createmod.catnip.gui.widget.AbstractSimiWidget;
+import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
@@ -54,7 +54,7 @@ public class CircuitEditWidget extends AbstractSimiWidget {
     }
 
     @Override
-    protected void doRender(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void doRender(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks) {
         if (!isHovered)
             return;
         int x = getX();
@@ -66,8 +66,8 @@ public class CircuitEditWidget extends AbstractSimiWidget {
             return;
 
         var ms = ctx.pose();
-        ms.translate(x, y, 5);
-        ms.scale(scale, scale, scale);
+        ms.translate(x, y);
+        ms.scale(scale, scale);
 
         if(placedComponent != null) {
             var footprint = placedComponent.footprint();
@@ -75,23 +75,23 @@ public class CircuitEditWidget extends AbstractSimiWidget {
             gridY /= GRID_TO_GRID_SCALE;
             int offsetX = footprint.getWidth() / 2;
             int offsetY = footprint.getHeight() / 2;
-            footprint.render(ctx, placedComponent.component, (gridX - offsetX) * GRID_TO_GRID_SCALE, (gridY - offsetY) * GRID_TO_GRID_SCALE, true);
+            footprint.extractRenderState(ctx, placedComponent.component, (gridX - offsetX) * GRID_TO_GRID_SCALE, (gridY - offsetY) * GRID_TO_GRID_SCALE, true);
             footprint.renderPadIndices(ctx, textRenderer, (gridX - offsetX) * GRID_TO_GRID_SCALE, (gridY - offsetY) * GRID_TO_GRID_SCALE);
 
-            ms.pushPose();
-            ms.scale(1f / scale, 1f / scale, 1f / scale);
+            ms.pushMatrix();
+            ms.scale(1f / scale, 1f / scale);
             int color = schematic.canPlace(placedComponent, gridX - offsetX, gridY - offsetY) ? 0x8080FF80 : 0x80FF8080;
-            ctx.renderOutline((gridX - offsetX) * scale * GRID_TO_GRID_SCALE, (gridY - offsetY) * scale * GRID_TO_GRID_SCALE, footprint.getWidth() * scale * GRID_TO_GRID_SCALE, footprint.getHeight() * scale * GRID_TO_GRID_SCALE, color);
-            ms.popPose();
+            ctx.outline((gridX - offsetX) * scale * GRID_TO_GRID_SCALE, (gridY - offsetY) * scale * GRID_TO_GRID_SCALE, footprint.getWidth() * scale * GRID_TO_GRID_SCALE, footprint.getHeight() * scale * GRID_TO_GRID_SCALE, color);
+            ms.popMatrix();
             return;
         }
 
-        ms.pushPose();
-        ms.scale(1f / scale, 1f / scale, 1f / scale);
+        ms.pushMatrix();
+        ms.scale(1f / scale, 1f / scale);
 
         if (selectMode == SelectMode.NONE || selectMode == SelectMode.POINT) {
             // Draw cursor
-            ctx.renderOutline(gridX * scale, gridY * scale, scale, scale, 0xFFAAAAFF);
+            ctx.outline(gridX * scale, gridY * scale, scale, scale, 0xFFAAAAFF);
         }
         else if (!selectStarted) {
             // Extend or reduce select cursor by the same rules for rendering selections below
@@ -146,7 +146,7 @@ public class CircuitEditWidget extends AbstractSimiWidget {
             );
         }
 
-        ms.popPose();
+        ms.popMatrix();
     }
 
     private void handleCallback(int endX, int endY) {
@@ -219,7 +219,7 @@ public class CircuitEditWidget extends AbstractSimiWidget {
             if(button == 0) {
                 placementCallback.accept(gridX - offsetX, gridY - offsetY);
             }
-            return true; //super.mouseClicked(mouseX, mouseY, button);
+            return true; //super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
         }
 
         if(button == 0 && selectMode != SelectMode.NONE) {
@@ -240,7 +240,7 @@ public class CircuitEditWidget extends AbstractSimiWidget {
         } else if (button == 1) {
             cancelSelection();
         }
-        return true; //super.mouseClicked(mouseX, mouseY, button);
+        return true; //super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
     }
 
     public void requestSelection(SelectMode mode, int color, SelectCallback callback) {

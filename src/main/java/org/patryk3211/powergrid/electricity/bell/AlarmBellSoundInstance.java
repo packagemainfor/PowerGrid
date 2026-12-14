@@ -26,10 +26,10 @@ public class AlarmBellSoundInstance extends AbstractTickableSoundInstance {
     private final AlarmBellBlockEntity be;
 
     protected AlarmBellSoundInstance(AlarmBellBlockEntity be) {
-        super(ModdedSoundEvents.ALARM_BELL.getMainEvent(), SoundSource.BLOCKS, be.getLevel().random);
+        super(ModdedSoundEvents.ALARM_BELL.getMainEvent(), SoundSource.BLOCKS, be.getLevel().getRandom());
         this.be = be;
 
-        var pos = be.getBlockPos().getCenter();
+        var pos = net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos());
         this.x = pos.x;
         this.y = pos.y;
         this.z = pos.z;

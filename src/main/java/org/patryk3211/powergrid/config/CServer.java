@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.config;
 
 import dev.architectury.platform.Platform;
-import net.createmod.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.config.ConfigBase;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
 
@@ -34,17 +34,11 @@ public class CServer extends ConfigBase {
     public String getName() {
         return "server";
     }
-
-    @Override
     public void onLoad() {
-        super.onLoad();
         if(!isUpToDate())
             PowerGrid.LOGGER.warn("Detected outdated configs, consider resetting your server configs if you experience issues.");
     }
-
-    @Override
     public void onReload() {
-        super.onReload();
         PowerGrid.LOGGER.warn("Server config reloaded, this can cause unexpected behaviour if done during gameplay!");
         GlobalElectricNetworks.configsReloaded();
     }

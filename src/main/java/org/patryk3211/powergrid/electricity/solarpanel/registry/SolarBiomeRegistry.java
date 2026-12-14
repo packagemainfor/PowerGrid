@@ -13,7 +13,7 @@ public class SolarBiomeRegistry {
     public static SolarBiomeEntry forBiome(@NotNull Level level, BlockPos pos) {
         if (pos == null) return null;
         var test = level.registryAccess()
-                .registryOrThrow(KEY);
+                .lookupOrThrow(KEY);
         SolarBiomeEntry result = null;
         for (var i = 0; i < test.size(); ++i) {
             var holder = test.getHolder(i);

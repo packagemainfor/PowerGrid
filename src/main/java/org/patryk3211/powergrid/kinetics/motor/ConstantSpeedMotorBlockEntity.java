@@ -15,12 +15,16 @@
  */
 package org.patryk3211.powergrid.kinetics.motor;
 
-import com.simibubi.create.api.stress.BlockStressValues;
-import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import com.simibubi.create.infrastructure.config.AllConfigs;
-import net.createmod.catnip.math.VecHelper;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.api.stress.BlockStressValues;
+import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -87,7 +91,7 @@ public class ConstantSpeedMotorBlockEntity extends GeneratingKineticBlockEntity 
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour = new ElectricBehaviour(this);
         behaviours.add(electricBehaviour);
@@ -105,7 +109,7 @@ public class ConstantSpeedMotorBlockEntity extends GeneratingKineticBlockEntity 
         Integer max = AllConfigs.server().kinetics.maxRotationSpeed.get();
         scrollValue = new SpeedScrollValueBehaviour(Lang.translateDirect("devices.motor.speed"), this, new Box());
         scrollValue.between(0, max);
-        scrollValue.value = 16;
+        scrollValue.setValue(16);
         scrollValue.withCallback(i -> this.updateGeneratedRotation());
         behaviours.add(scrollValue);
     }
@@ -124,15 +128,15 @@ public class ConstantSpeedMotorBlockEntity extends GeneratingKineticBlockEntity 
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-        generatedSU = compound.getFloat("GeneratedStress");
+    protected void read(ValueInput compound, boolean clientPacket) {
+        super.read(compound, clientPacket);
+        generatedSU = compound.getFloatOr("GeneratedStress", 0f);
         updateGeneratedRotation();
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput compound, boolean clientPacket) {
+        super.write(compound, clientPacket);
         compound.putFloat("GeneratedStress", generatedSU);
     }
 
@@ -142,7 +146,7 @@ public class ConstantSpeedMotorBlockEntity extends GeneratingKineticBlockEntity 
         super.lazyTick();
         var newSpeed = (int) (avgSpeed / AVERAGING_TICKS);
         avgSpeed = 0;
-        if(!level.isClientSide || isVirtual()) {
+        if(!level.isClientSide() || isVirtual()) {
             // Max speed constraints.
             if(newSpeed > maxRPM())
                 newSpeed = maxRPM();
@@ -167,7 +171,7 @@ public class ConstantSpeedMotorBlockEntity extends GeneratingKineticBlockEntity 
     public void tick() {
         assert level != null;
 
-        if(!level.isClientSide || isVirtual()) {
+        if(!level.isClientSide() || isVirtual()) {
             applyPower(coil);
             var V = coil.potentialDifference();
             avgSpeed += (float) (calculateSpeed(V * V / resistance(), torque()) * Math.signum(coil.current()));

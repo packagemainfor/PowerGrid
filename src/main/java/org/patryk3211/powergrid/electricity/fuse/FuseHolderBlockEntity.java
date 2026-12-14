@@ -15,11 +15,15 @@
  */
 package org.patryk3211.powergrid.electricity.fuse;
 
-import com.simibubi.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import net.createmod.catnip.math.VecHelper;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -38,7 +42,7 @@ import org.patryk3211.powergrid.utility.Lang;
 import java.util.List;
 
 public class FuseHolderBlockEntity extends ElectricBlockEntity {
-    private ScrollValueBehaviour setting;
+    private int setting = 10;
     private SwitchedWire fuseWire;
 
     private FuseState state;
@@ -49,14 +53,9 @@ public class FuseHolderBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
 
-        setting = new ScrollValueBehaviour(Lang.translateDirect("devices.fuse.setting"), this, new BoxTransform())
-                .withFormatter(i -> Integer.toString(Math.max(1, i)))
-                .between(1, 100);
-        setting.value = 10;
-        behaviours.add(setting);
     }
 
     @Override
@@ -69,7 +68,7 @@ public class FuseHolderBlockEntity extends ElectricBlockEntity {
     public void playEffect() {
         if(level == null)
             return;
-        var pos = this.worldPosition.getCenter();
+        var pos = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition);
         var facing = getBlockState().getValue(FuseHolderBlock.FACING);
         SparkParticleData.explodeParticles(level, (float) pos.x, (float) pos.y, (float) pos.z, facing.getOpposite(), 5);
         ModdedSoundEvents.FUSE_POPS.playAt(level, pos, 1.0f, 1.0f, false);
@@ -78,31 +77,31 @@ public class FuseHolderBlockEntity extends ElectricBlockEntity {
     @Override
     public void electricalTick() {
         if(fuseWire.getState()) {
-            if(fuseWire.isConverged() && Math.abs(fuseWire.current()) > setting.value) {
+            if(fuseWire.isConverged() && Math.abs(fuseWire.current()) > setting) {
                 setState(FuseState.BLOWN);
             }
         }
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         var prevState = state;
-        state = FuseState.values()[tag.getInt("State")];
+        state = FuseState.values()[tag.getIntOr("State", 0)];
         if(clientPacket && state == FuseState.BLOWN && prevState == FuseState.CLOSED)
             playEffect();
         fuseWire.setState(state == FuseState.CLOSED);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putInt("State", state.ordinal());
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         tag.putInt("State", state.ordinal());
     }
 
@@ -115,7 +114,7 @@ public class FuseHolderBlockEntity extends ElectricBlockEntity {
 
     public boolean resetFuse() {
         if(state == FuseState.OPEN || state == FuseState.BLOWN) {
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 setState(FuseState.CLOSED);
                 ModdedSoundEvents.FUSE_INSTALL.playOnServer(level, worldPosition);
             }
@@ -137,7 +136,7 @@ public class FuseHolderBlockEntity extends ElectricBlockEntity {
             this.state = state;
             if(level != null) {
                 level.setBlockAndUpdate(worldPosition, getBlockState().setValue(FuseHolderBlock.STATE, state));
-                if(!level.isClientSide)
+                if(!level.isClientSide())
                     notifyUpdate();
             }
             fuseWire.setState(state == FuseState.CLOSED);

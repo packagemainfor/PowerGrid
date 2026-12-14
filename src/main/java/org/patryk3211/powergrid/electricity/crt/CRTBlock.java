@@ -15,14 +15,16 @@
  */
 package org.patryk3211.powergrid.electricity.crt;
 
-import com.simibubi.create.content.decoration.encasing.EncasableBlock;
-import com.simibubi.create.foundation.block.IBE;
+import org.patryk3211.powergrid.utility.ColorCompat;
+
+import com.zurrtum.create.content.decoration.encasing.EncasableBlock;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -98,9 +100,9 @@ public class CRTBlock extends HorizontalElectricBlock implements IBE<CRTBlockEnt
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if(stack.getItem() instanceof DyeItem dye) {
-            return onBlockEntityUseItemOn(level, pos, be -> be.setColor(dye.getDyeColor()));
+            return onBlockEntityUseItemOn(level, pos, be -> be.setColor(ColorCompat.getDyeColor(dye)));
         } else {
             return tryEncase(state, level, pos, player.getItemInHand(hand), player, hand, hitResult);
         }

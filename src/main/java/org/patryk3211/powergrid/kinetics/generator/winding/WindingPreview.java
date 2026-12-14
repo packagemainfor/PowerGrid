@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.kinetics.generator.winding;
 
-import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
+import com.zurrtum.create.content.kinetics.simpleRelays.ShaftBlock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -70,7 +70,7 @@ public class WindingPreview {
         var rayTrace = Minecraft.getInstance().hitResult;
         if(!(rayTrace instanceof BlockHitResult hit)) {
             if(r.nextInt(50) == 0) {
-                world.addParticle(new DustParticleOptions(new Vector3f(.3f, .9f, .5f), 1),
+                world.addParticle(new DustParticleOptions(org.patryk3211.powergrid.utility.ColorCompat.argb(new Vector3f(.3f, .9f, .5f)), 1),
                         firstPos.getX() + .5f + randomOffset(.25f), firstPos.getY() + .5f + randomOffset(.25f),
                         firstPos.getZ() + .5f + randomOffset(.25f), 0, 0, 0);
             }
@@ -125,7 +125,7 @@ public class WindingPreview {
             Vec3 position = start.relative(heading, f);
             if (r.nextInt(10) == 0) {
                 world.addParticle(
-                        new DustParticleOptions(new Vector3f(canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f), 1),
+                        new DustParticleOptions(org.patryk3211.powergrid.utility.ColorCompat.argb(new Vector3f(canConnect ? .3f : .9f, canConnect ? .9f : .3f, .5f)), 1),
                         position.x + .5f, position.y + .5f, position.z + .5f, 0, 0, 0);
             }
         }

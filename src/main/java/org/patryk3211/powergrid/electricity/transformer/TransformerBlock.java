@@ -54,7 +54,7 @@ public abstract class TransformerBlock extends ElectricBlock {
         this.maxTurns = maxTurns;
     }
 
-    @Override
+    
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ModdedBlocks.TRANSFORMER_CORE.get().getCloneItemStack(level, pos, state);
     }
@@ -121,7 +121,7 @@ public abstract class TransformerBlock extends ElectricBlock {
                     }
                 }
 
-                if(!context.getLevel().isClientSide) {
+                if(!context.getLevel().isClientSide()) {
                     if(be.hasPrimary()) {
                         be.makeSecondary(firstTerminal, terminal, turns, stack.getItem());
                     } else {
@@ -132,7 +132,7 @@ public abstract class TransformerBlock extends ElectricBlock {
                 }
                 return InteractionResult.SUCCESS;
             } else {
-                if(context.getLevel().isClientSide) {
+                if(context.getLevel().isClientSide()) {
                     var cap = be.hasPrimary() ? be.getPrimary().getTurns() : 0;
                     var b = TransformerWindingScreen.beginInteraction(() -> new TransformerWindingScreen(this, context.getHand(), turns, cap));
                     return b ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
@@ -178,7 +178,7 @@ public abstract class TransformerBlock extends ElectricBlock {
                     }
                     if(isInitiator(context.getClickedPos(), state, blockEndpoint.getPos())) {
                         // Put into winding mode.
-                        if(context.getLevel().isClientSide) {
+                        if(context.getLevel().isClientSide()) {
                             var cap = be.hasPrimary() ? be.getPrimary().getTurns() : 0;
                             var b = TransformerWindingScreen.beginInteraction(() -> new TransformerWindingScreen(this, context.getHand(), 1, cap));
                             return b ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
@@ -195,7 +195,7 @@ public abstract class TransformerBlock extends ElectricBlock {
     @Override
     public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         var stack = player.getItemInHand(hand);
-        if(stack.is(ModdedItems.WIRE_CUTTER.get()) && !world.isClientSide) {
+        if(stack.is(ModdedItems.WIRE_CUTTER.get()) && !world.isClientSide()) {
             var be = getBlockEntity(world, pos, state);
             if(be.isEmpty())
                 return InteractionResult.FAIL;

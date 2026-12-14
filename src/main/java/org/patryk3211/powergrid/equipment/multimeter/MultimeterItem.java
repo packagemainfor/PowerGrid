@@ -14,8 +14,24 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.equipment.multimeter;
+import org.patryk3211.powergrid.PowerGrid;
+import org.patryk3211.powergrid.electricity.wire.WireEndpointType;
 
-import net.createmod.catnip.math.VecHelper;
+import org.patryk3211.powergrid.collections.ModdedPartialModels;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.EntityModel;
+
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -28,7 +44,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -114,7 +130,7 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
             // Enable current mode.
             setMode(stack, 1);
         }
-        if(player.level().isClientSide) {
+        if(player.level().isClientSide()) {
             var point = getAttachmentPoint();
             var data = getModeData(stack);
             data.putDouble("X", point.x);
@@ -126,21 +142,21 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        super.inventoryTick(stack, level, entity, slotId, isSelected);
+    public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
         var data = getModeData(stack);
         float maxDistance = ModdedConfigs.server().equipment.multimeterDistance.getF();
         switch(getMode(stack)) {
             case 0 -> {
-                var pos = WireEndpointType.deserialize(data.getCompound("Pos"));
-                var neg = WireEndpointType.deserialize(data.getCompound("Neg"));
+                var pos = WireEndpointType.deserialize(data.getCompoundOrEmpty("Pos"));
+                var neg = WireEndpointType.deserialize(data.getCompoundOrEmpty("Neg"));
                 if(pos != null) {
                     var posPos = pos.getExactPosition(level);
                     if(entity.distanceToSqr(posPos) > maxDistance * maxDistance || !pos.isValid(level)) {
                         if(entity instanceof Player player)
-                            player.displayClientMessage(Lang.translate("message.multimeter_disconnected")
+                            player.sendSystemMessage(Lang.translate("message.multimeter_disconnected")
                                     .style(ChatFormatting.GRAY)
-                                    .component(), true);
+                                    .component());
                         data.remove("Pos");
                         saveModeData(stack, data);
                     }
@@ -149,38 +165,38 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
                     var negPos = neg.getExactPosition(level);
                     if(entity.distanceToSqr(negPos) > maxDistance * maxDistance || !neg.isValid(level)) {
                         if(entity instanceof Player player)
-                            player.displayClientMessage(Lang.translate("message.multimeter_disconnected")
+                            player.sendSystemMessage(Lang.translate("message.multimeter_disconnected")
                                     .style(ChatFormatting.GRAY)
-                                    .component(), true);
+                                    .component());
                         data.remove("Neg");
                         saveModeData(stack, data);
                     }
                 }
             }
             case 1 -> {
-                if(!level.isClientSide) {
+                if(!level.isClientSide()) {
                     if(data.contains("UUID")) {
-                        var genericEntity = ((ServerLevel) level).getEntity(data.getUUID("UUID"));
+                        var genericEntity = ((ServerLevel) level).getEntity(data.getIntArray("UUID").map(net.minecraft.core.UUIDUtil::uuidFromIntArray).orElse(null));
                         if(genericEntity != null) {
                             data.putInt("EID", genericEntity.getId());
                             saveModeData(stack, data);
                         } else {
                             if(entity instanceof Player player)
-                                player.displayClientMessage(Lang.translate("message.multimeter_disconnected")
+                                player.sendSystemMessage(Lang.translate("message.multimeter_disconnected")
                                         .style(ChatFormatting.GRAY)
-                                        .component(), true);
+                                        .component());
                             // Wipe all data
                             deleteModeData(stack);
                         }
                     }
                 }
                 if(data.contains("X")) {
-                    var point = new Vec3(data.getDouble("X"), data.getDouble("Y"), data.getDouble("Z"));
+                    var point = new Vec3(data.getDoubleOr("X", 0), data.getDoubleOr("Y", 0), data.getDoubleOr("Z", 0));
                     if(entity.distanceToSqr(point) > maxDistance * maxDistance) {
                         if(entity instanceof Player player)
-                            player.displayClientMessage(Lang.translate("message.multimeter_disconnected")
+                            player.sendSystemMessage(Lang.translate("message.multimeter_disconnected")
                                     .style(ChatFormatting.GRAY)
-                                    .component(), true);
+                                    .component());
                         // Wipe all data
                         deleteModeData(stack);
                     }
@@ -196,7 +212,7 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
             return -1;
 
         CompoundTag tag = customData.copyTag();
-        return tag.contains("Mode") ? tag.getInt("Mode") : -1;
+        return tag.contains("Mode") ? tag.getIntOr("Mode", 0) : -1;
     }
 
 
@@ -219,8 +235,8 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
                 .copyTag();
 
         CompoundTag modeData;
-        if (root.contains("ModeData", Tag.TAG_COMPOUND)) {
-            modeData = root.getCompound("ModeData");
+        if (root.contains("ModeData")) {
+            modeData = root.getCompoundOrEmpty("ModeData");
         } else {
             modeData = new CompoundTag();
             root.put("ModeData", modeData);
@@ -249,13 +265,13 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         if(player.isShiftKeyDown() && usedHand == InteractionHand.MAIN_HAND) {
             player.getItemInHand(usedHand).remove(DataComponents.CUSTOM_DATA);
-            player.displayClientMessage(Lang.translate("message.multimeter_disconnected")
+            player.sendSystemMessage(Lang.translate("message.multimeter_disconnected")
                     .style(ChatFormatting.GRAY)
-                    .component(), true);
-            return InteractionResultHolder.success(player.getItemInHand(usedHand));
+                    .component());
+            return InteractionResult.SUCCESS;
         }
         return super.use(level, player, usedHand);
     }
@@ -266,7 +282,7 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
         }
         var data = getModeData(stack);
         if(data.contains("Pos")) {
-            var current = WireEndpointType.deserialize(data.getCompound("Pos"));
+            var current = WireEndpointType.deserialize(data.getCompoundOrEmpty("Pos"));
             if(endpoint.equals(current)) {
                 data.remove("Pos");
                 saveModeData(stack, data);
@@ -274,7 +290,7 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
             }
         }
         if(data.contains("Neg")) {
-            var current = WireEndpointType.deserialize(data.getCompound("Neg"));
+            var current = WireEndpointType.deserialize(data.getCompoundOrEmpty("Neg"));
             if(endpoint.equals(current)) {
                 data.remove("Neg");
                 saveModeData(stack, data);
@@ -296,15 +312,15 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
         var data = getModeData(stack);
         return switch(getMode(stack)) {
             case 0 -> {
-                var pos = WireEndpointType.deserialize(data.getCompound("Pos"));
-                var neg = WireEndpointType.deserialize(data.getCompound("Neg"));
+                var pos = WireEndpointType.deserialize(data.getCompoundOrEmpty("Pos"));
+                var neg = WireEndpointType.deserialize(data.getCompoundOrEmpty("Neg"));
                 if(pos == null || neg == null)
                     yield 0;
                 if(!pos.isValid(level) || !neg.isValid(level))
                     yield 0;
                 double posV = 0, negV = 0;
                 if(data.contains("PosV")) {
-                    posV = data.getFloat("PosV");
+                    posV = data.getFloatOr("PosV", 0f);
                 } else {
                     var posNode = pos instanceof CircuitBoardEndpoint e ? e.getGenericNode(level) : pos.getNode(level);
                     if(posNode == null)
@@ -312,7 +328,7 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
                     posV = posNode.getVoltage();
                 }
                 if(data.contains("NegV")) {
-                    negV = data.getFloat("NegV");
+                    negV = data.getFloatOr("NegV", 0f);
                 } else {
                     var negNode = neg instanceof CircuitBoardEndpoint e ? e.getGenericNode(level) : neg.getNode(level);
                     if(negNode == null)
@@ -322,7 +338,7 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
                 yield (float) (posV - negV);
             }
             case 1 -> {
-                var lineId = data.getInt("EID");
+                var lineId = data.getIntOr("EID", 0);
                 var entity = level.getEntity(lineId);
                 if(entity instanceof BaseWireEntity wire) {
                     yield wire.measuredCurrent();
@@ -374,7 +390,7 @@ public class MultimeterItem extends Item implements IHaveElectricProperties {
             default -> 0;
         });
         if(value > 1)
-            return 1 + level.random.nextFloat() * 0.125f;
+            return 1 + level.getRandom().nextFloat() * 0.125f;
         return value;
     }
 

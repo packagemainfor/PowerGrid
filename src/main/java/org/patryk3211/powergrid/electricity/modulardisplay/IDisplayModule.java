@@ -1,6 +1,6 @@
 package org.patryk3211.powergrid.electricity.modulardisplay;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 
 public interface IDisplayModule {

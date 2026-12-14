@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.kinetics.base;
 
 import com.google.common.collect.ImmutableMap;
-import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.zurrtum.create.content.kinetics.base.KineticBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -56,7 +56,7 @@ public abstract class ElectricKineticBlock extends KineticBlock implements IElec
         this.terminals = terminals;
         var mapper = terminals.shapeMapper();
         if(mapper != null)
-            outlines = getShapeForEachState(mapper);
+            outlines = getShapeForEachState(org.patryk3211.powergrid.utility.ShapeCompat.shapeMap(this, mapper));
     }
 
     @Override
@@ -83,7 +83,7 @@ public abstract class ElectricKineticBlock extends KineticBlock implements IElec
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         var result = super.onWrenched(state, context);
-        if(result == InteractionResult.SUCCESS && !context.getLevel().isClientSide)
+        if(result == InteractionResult.SUCCESS && !context.getLevel().isClientSide())
             ElectricBlock.refreshConnectionEntities(context.getLevel(), context.getClickedPos());
         return result;
     }

@@ -59,9 +59,9 @@ public class BlockWireEndpoint implements IWireEndpoint {
 
     @Override
     public void read(CompoundTag nbt) {
-        var posArr = nbt.getIntArray("Pos");
+        var posArr = nbt.getIntArray("Pos").orElse(new int[0]);
         pos = new BlockPos(posArr[0], posArr[1], posArr[2]);
-        terminal = nbt.getInt("Terminal");
+        terminal = nbt.getIntOr("Terminal", 0);
     }
 
     @Override

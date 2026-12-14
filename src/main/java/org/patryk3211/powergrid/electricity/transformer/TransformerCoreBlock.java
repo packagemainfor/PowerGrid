@@ -15,10 +15,10 @@
  */
 package org.patryk3211.powergrid.electricity.transformer;
 
-import com.simibubi.create.api.contraption.train.PortalTrackProvider;
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.api.contraption.train.PortalTrackProvider;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceArrayMap;
-import net.createmod.catnip.math.BlockFace;
+import com.zurrtum.create.catnip.math.BlockFace;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -111,7 +111,7 @@ public class TransformerCoreBlock extends Block implements IWrenchable {
                         return true;
                     } else {
                         // 2x2 section of transformer core found.
-                        if (!level.isClientSide) {
+                        if (!level.isClientSide()) {
                             var state = ModdedBlocks.TRANSFORMER_MEDIUM.getDefaultState()
                                     .setValue(TransformerMediumBlock.HORIZONTAL_AXIS, dir.getAxis());
                             level.setBlockAndUpdate(pos.relative(dir, x).relative(Direction.UP, y), state.setValue(PART, 0));
@@ -192,7 +192,7 @@ public class TransformerCoreBlock extends Block implements IWrenchable {
         var world = context.getLevel();
         if (!locate2x2(world, pos, Direction.SOUTH, context.getPlayer()) && !locate2x2(world, pos, Direction.EAST, context.getPlayer())) {
             // 1x1 transformer
-            if(!world.isClientSide) {
+            if(!world.isClientSide()) {
                 world.setBlockAndUpdate(pos, ModdedBlocks.TRANSFORMER_SMALL.getDefaultState()
                         .setValue(TransformerSmallBlock.HORIZONTAL_AXIS, context.getHorizontalDirection().getClockWise().getAxis()));
                 PGAdvancementBehaviour.setPlacedBy(world, pos, context.getPlayer());

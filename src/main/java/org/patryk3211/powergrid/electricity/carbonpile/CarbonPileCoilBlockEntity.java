@@ -15,8 +15,12 @@
  */
 package org.patryk3211.powergrid.electricity.carbonpile;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -58,7 +62,7 @@ public class CarbonPileCoilBlockEntity extends ElectricBlockEntity implements IH
     }
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         electricBehaviour.setSyncAppender(this);
     }
@@ -72,23 +76,23 @@ public class CarbonPileCoilBlockEntity extends ElectricBlockEntity implements IH
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        baseResistance = tag.getFloat("Base");
-        trim = tag.getFloat("Trim");
-        coilPull = tag.getFloat("Coil");
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        baseResistance = tag.getFloatOr("Base", 0f);
+        trim = tag.getFloatOr("Trim", 0f);
+        coilPull = tag.getFloatOr("Coil", 0f);
         refreshResistance();
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
         tag.putFloat("Trim", trim);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putFloat("Base", baseResistance);
         tag.putFloat("Trim", trim);
         tag.putFloat("Coil", coilPull);

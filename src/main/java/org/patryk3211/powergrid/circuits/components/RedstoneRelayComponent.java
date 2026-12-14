@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.circuits.components;
 
 import com.google.common.collect.ImmutableCollection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.circuits.circuitboard.ComponentCircuitBuilder;
@@ -67,16 +67,16 @@ public class RedstoneRelayComponent extends EdgeComponent implements IRedstoneCo
     }
 
     @Override
-    public @NotNull ResourceLocation getModelId(@NotNull PlacedComponent component) {
+    public @NotNull Identifier getModelId(@NotNull PlacedComponent component) {
         var base = super.getModelId(component);
         if(component.get(POWERED)) {
-            return ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_on");
+            return Identifier.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_on");
         }
         return base;
     }
 
     @Override
-    public @NotNull Collection<ResourceLocation> requestedModels() {
+    public @NotNull Collection<Identifier> requestedModels() {
         return List.of(
                 PowerGrid.asResource("redstone_relay"),
                 PowerGrid.asResource("redstone_relay_on")

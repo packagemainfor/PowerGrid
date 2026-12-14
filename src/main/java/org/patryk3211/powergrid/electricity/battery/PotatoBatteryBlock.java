@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -48,7 +48,7 @@ public class PotatoBatteryBlock extends AbstractBatteryBlock<PotatoBatteryBlockE
             e -> (float) Math.exp(-6.15619f * e + 9.28731f) + 430
     );
 
-    public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty BAKED = BooleanProperty.create("baked");
 
     private static final TerminalBoundingBox[] TERMINALS_NORTH = new TerminalBoundingBox[] {
@@ -88,7 +88,7 @@ public class PotatoBatteryBlock extends AbstractBatteryBlock<PotatoBatteryBlockE
         return canSupportCenter(world, pos.below(), Direction.UP);
     }
 
-    @Override
+    
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
         return direction == Direction.DOWN && !canSurvive(state, world, pos)
                 ? Blocks.AIR.defaultBlockState()

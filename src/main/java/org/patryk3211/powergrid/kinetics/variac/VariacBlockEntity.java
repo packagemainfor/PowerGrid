@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.kinetics.variac;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -111,12 +111,12 @@ public class VariacBlockEntity extends TunedBlockEntity implements IHaveGoggleIn
             power += (float) (I3 * I3 * mutualInductance.getResistance());
             lastCurrent += Math.abs(I3);
         }
-        if(thermalBehaviour != null && !level.isClientSide)
+        if(thermalBehaviour != null && !level.isClientSide())
             thermalBehaviour.applyTickPower(power);
         super.tick();
     }
 
-    @Override
+    
     @Environment(EnvType.CLIENT)
     public void tickAudio() {
         super.tickAudio();

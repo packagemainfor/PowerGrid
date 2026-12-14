@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.carbonpile;
 
-import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -56,7 +56,7 @@ public class CarbonPileBlock extends Block implements IBE<CarbonPileBlockEntity>
         builder.add(TOP);
     }
 
-    @Override
+    
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         IBE.onRemove(state, level, pos, newState);
         if(newState.getBlock() instanceof CarbonPileBlock && !newState.getValue(TOP)) {
@@ -73,14 +73,14 @@ public class CarbonPileBlock extends Block implements IBE<CarbonPileBlockEntity>
         return state.getValue(TOP) ? SHAPE_TOP : SHAPE_MIDDLE;
     }
 
-    @Override
+    
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(Items.COAL_BLOCK);
     }
 
-    @Override
+    
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), movedByPiston);
         // We only care about changes in the Y axis
         if(pos.getX() != neighborPos.getX() || pos.getZ() != neighborPos.getZ())
             return;

@@ -15,9 +15,12 @@
  */
 package org.patryk3211.powergrid.equipment.portablebattery;
 
-import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.codecs.CatnipCodecUtils;
-import net.createmod.catnip.math.VecHelper;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -59,7 +62,7 @@ public class PortableBatteryBlockEntity extends ElectricBlockEntity implements N
     public void electricalTick() {
         applyPower(wire);
         if(wire.getState()) {
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 int prevComparatorLevel = getComparatorOutput();
                 var fePerTick = Math.abs(wire.potentialDifference()) * ModdedConfigs.server().electricity.forgeEnergyPerVolt.getF();
                 charge = (int) Math.min(charge + fePerTick, maxCharge);
@@ -82,42 +85,41 @@ public class PortableBatteryBlockEntity extends ElectricBlockEntity implements N
     private void playFilledEffect() {
         AllSoundEvents.CONFIRM.playAt(level, worldPosition, 0.4f, 1, true);
         var baseMotion = new Vec3(.25, 0.1, 0);
-        var baseVec = worldPosition.getCenter();
+        var baseVec = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition);
         for(int i = 0; i < 360; i += 10) {
             var m = VecHelper.rotate(baseMotion, i, Direction.Axis.Y);
-            m = m.offsetRandom(level.random, 0.2f);
+            m = m.offsetRandom(level.getRandom(), 0.2f);
             var v = baseVec.add(m.normalize().scale(.25f));
             level.addParticle(SparkParticleData.INSTANCE, v.x, v.y, v.z, m.x, m.y, m.z);
         }
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         int prev = charge;
-        charge = tag.getInt("Charge");
-        capacityLevel = tag.getInt("CapacityLevel");
+        charge = tag.getIntOr("Charge", 0);
+        capacityLevel = tag.getIntOr("CapacityLevel", 0);
         maxCharge = BatteryUtils.getMaxCharge(capacityLevel);
 
         if(tag.contains("CustomName")) {
-            name = Component.Serializer.fromJson(tag.getString("CustomName"),registries);
+            name = tag.read("CustomName", net.minecraft.network.chat.ComponentSerialization.CODEC).orElse(null);
         } else {
             name = null;
         }
-        componentPatch = CatnipCodecUtils.decode(DataComponentPatch.CODEC, registries, tag.getCompound("Components")).orElse(DataComponentPatch.EMPTY);
+        componentPatch = tag.read("Components", DataComponentPatch.CODEC).orElse(DataComponentPatch.EMPTY);
         if(prev != 0 && prev != charge && charge == maxCharge && clientPacket)
             playFilledEffect();
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putInt("Charge", charge);
         tag.putInt("CapacityLevel", capacityLevel);
         if(name != null)
-            tag.putString("CustomName", Component.Serializer.toJson(name, registries));
-        tag.put("Components", CatnipCodecUtils.encode(DataComponentPatch.CODEC, registries, componentPatch)
-                .orElse(new CompoundTag()));
+            tag.store("CustomName", net.minecraft.network.chat.ComponentSerialization.CODEC, name);
+        tag.store("Components", DataComponentPatch.CODEC, componentPatch);
     }
 
     public void setCapacityEnchantLevel(int level) {
@@ -127,7 +129,7 @@ public class PortableBatteryBlockEntity extends ElectricBlockEntity implements N
 
     public void setCharge(int charge) {
         this.charge = charge;
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             sendData();
     }
 

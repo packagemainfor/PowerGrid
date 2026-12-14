@@ -18,7 +18,6 @@ package org.patryk3211.powergrid.electricity.electromagnet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.BlockPos;
@@ -29,7 +28,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import org.patryk3211.powergrid.collections.ModdedParticles;
 
-public class MagnetizationParticleData implements ICustomParticleDataWithSprite<MagnetizationParticleData>, ParticleOptions {
+public class MagnetizationParticleData implements ParticleOptions {
     public static final Codec<MagnetizationParticleData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.fieldOf("pos").forGetter(MagnetizationParticleData::getControllerPos)
     ).apply(instance, MagnetizationParticleData::new));
@@ -46,21 +45,13 @@ public class MagnetizationParticleData implements ICustomParticleDataWithSprite<
     public MagnetizationParticleData(BlockPos controller) {
         this.controller = controller;
     }
-
-    @Override
     public MapCodec<MagnetizationParticleData> getCodec(ParticleType<MagnetizationParticleData> type) {
         return MAP_CODEC;
     }
-
-    @Override
     public StreamCodec<? super RegistryFriendlyByteBuf, MagnetizationParticleData> getStreamCodec() {
         return STREAM_CODEC;
     }
 
-    @Override
-    public ParticleEngine.SpriteParticleRegistration<MagnetizationParticleData> getMetaFactory() {
-        return MagnetizationParticle.Factory::new;
-    }
 
     @Override
     public ParticleType<?> getType() {

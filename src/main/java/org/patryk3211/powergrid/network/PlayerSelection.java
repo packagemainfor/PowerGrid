@@ -2,7 +2,7 @@ package org.patryk3211.powergrid.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -11,7 +11,7 @@ import javax.swing.text.html.parser.Entity;
 import java.util.function.Predicate;
 
 public abstract class PlayerSelection {
-    public abstract void accept(ResourceLocation id, FriendlyByteBuf buffer);	public static PlayerSelection all() {
+    public abstract void accept(Identifier id, FriendlyByteBuf buffer);	public static PlayerSelection all() {
         return PlayerSelectionImpl.all();
     }	public static PlayerSelection allWith(Predicate<ServerPlayer> condition) {
         return PlayerSelectionImpl.allWith(condition);

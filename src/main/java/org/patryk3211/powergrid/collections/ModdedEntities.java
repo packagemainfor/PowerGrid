@@ -18,15 +18,15 @@ package org.patryk3211.powergrid.collections;
 import com.tterrag.registrate.util.entry.EntityEntry;
 import net.minecraft.world.entity.MobCategory;
 import org.patryk3211.powergrid.electricity.wire.BlockWireEntity;
-import org.patryk3211.powergrid.electricity.wire.BlockWireRenderer;
+
 import org.patryk3211.powergrid.electricity.wire.HangingWireEntity;
-import org.patryk3211.powergrid.electricity.wire.HangingWireRenderer;
+
 import org.patryk3211.powergrid.electricity.wire.powercord.CordEntity;
-import org.patryk3211.powergrid.electricity.wire.powercord.CordRenderer;
+
 import org.patryk3211.powergrid.electricity.light.string.StringLightCordEntity;
-import org.patryk3211.powergrid.electricity.light.string.StringLightCordRenderer;
+
 import org.patryk3211.powergrid.equipment.zapper.ZapProjectileEntity;
-import org.patryk3211.powergrid.equipment.zapper.ZapProjectileRenderer;
+
 import org.patryk3211.powergrid.utility.EntityProperties;
 
 import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
@@ -34,22 +34,22 @@ import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
 public class ModdedEntities {
     public static final EntityEntry<HangingWireEntity> HANGING_WIRE =
             REGISTRATE.entity("hanging_wire", HangingWireEntity::new, MobCategory.MISC)
-                    .renderer(() -> HangingWireRenderer::new)
+                    
                     .register();
 
     public static final EntityEntry<BlockWireEntity> BLOCK_WIRE =
             REGISTRATE.entity("block_wire", BlockWireEntity::new, MobCategory.MISC)
-                    .renderer(() -> BlockWireRenderer::new)
+                    
                     .register();
 
     public static final EntityEntry<CordEntity> CORD_ENTITY =
             REGISTRATE.entity("cord", CordEntity::new, MobCategory.MISC)
-                    .renderer(() -> CordRenderer::new)
+                    
                     .register();
 
     public static final EntityEntry<StringLightCordEntity> STRING_LIGHT_CORD =
             REGISTRATE.entity("string_light_cord", StringLightCordEntity::new, MobCategory.MISC)
-                    .renderer(() -> StringLightCordRenderer::new)
+                    
                     .register();
 
     public static final EntityEntry<ZapProjectileEntity> ZAP_PROJECTILE =
@@ -60,7 +60,7 @@ public class ModdedEntities {
                             .trackedUpdateRate(20)
                             .forceTrackedVelocityUpdates(true)
                     ))
-                    .renderer(() -> ZapProjectileRenderer::new)
+                    
                     .register();
 
     @SuppressWarnings("EmptyMethod")

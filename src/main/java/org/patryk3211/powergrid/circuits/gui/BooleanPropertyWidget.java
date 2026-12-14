@@ -15,10 +15,12 @@
  */
 package org.patryk3211.powergrid.circuits.gui;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.simibubi.create.foundation.gui.AllGuiTextures;
+import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 import org.patryk3211.powergrid.circuits.components.properties.PropertyEntry;
 import org.patryk3211.powergrid.collections.ModIcons;
@@ -35,31 +37,30 @@ public class BooleanPropertyWidget extends PropertyWidget<Boolean, PropertyEntry
     }
 
     @Override
-    protected void doRender(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void doRender(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks) {
         int x = getX();
         int y = getY();
 
-        ctx.blit(PROPERTIES, x, y, 0, 78, 60, 20);
+        GuiCompat.blit(ctx, PROPERTIES, x, y, 0, 78, 60, 20);
         if(property.get()) {
-            ctx.blit(PROPERTIES, x + 48, y + 1, 60, 79, 6, 18);
+            GuiCompat.blit(ctx, PROPERTIES, x + 48, y + 1, 60, 79, 6, 18);
         }
 
         isHovered = mouseX >= x + 29 && mouseY >= y + 1 && mouseX < x + 29 + 18 && mouseY < y + 1 + 18;
 
         var bg = isHovered ? AllGuiTextures.BUTTON_HOVER : AllGuiTextures.BUTTON;
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        ctx.blit(bg.location, x + 29, y + 1, bg.getStartX(), bg.getStartY(), bg.getWidth(), bg.getHeight());
-        ModIcons.I_TOGGLE.render(ctx, x + 30, y + 2);
+        GuiCompat.blit(ctx, bg.location, x + 29, y + 1, bg.getStartX(), bg.getStartY(), bg.getWidth(), bg.getHeight());
+        ModIcons.I_TOGGLE.extractRenderState(ctx, x + 30, y + 2);
     }
 
-    @Override
+    
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int x = getX();
         int y = getY();
         if(mouseX >= x + 29 && mouseY >= y + 1 && mouseX < x + 29 + 18 && mouseY < y + 1 + 18) {
             property.set(!property.get());
             changeMadeCallback.run();
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
         } else {
             return false;
         }

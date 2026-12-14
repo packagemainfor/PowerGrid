@@ -1,18 +1,22 @@
 package org.patryk3211.powergrid.electricity.solarpanel;
 
-import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.AssemblyException;
-import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
-import com.simibubi.create.content.contraptions.IDisplayAssemblyExceptions;
-import com.simibubi.create.content.contraptions.bearing.IBearingBlockEntity;
-import com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.utility.ServerSpeedProvider;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.math.JOMLConversion;
-import net.createmod.catnip.math.AngleHelper;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
+import com.zurrtum.create.content.contraptions.AssemblyException;
+import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
+import com.zurrtum.create.client.content.contraptions.IDisplayAssemblyExceptions;
+import com.zurrtum.create.content.contraptions.bearing.IBearingBlockEntity;
+import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencerInstructions;
+import com.zurrtum.create.AllAdvancements;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.utility.ServerSpeedProvider;
+import org.patryk3211.powergrid.compat.sable.SableCompanion;
+import org.patryk3211.powergrid.compat.sable.JOMLConversion;
+import com.zurrtum.create.catnip.math.AngleHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -62,7 +66,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
     protected ElectricWire seriesResistor;
 
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         parallelNumbers = new SolarPanelBearingBlockScrollBehaviour(this);
         behaviours.add(parallelNumbers);
@@ -87,7 +91,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
     @Override
     public void lazyTick() {
         super.lazyTick();
-        if (movedContraption != null && !level.isClientSide)
+        if (movedContraption != null && !level.isClientSide())
             sendData();
     }
 
@@ -96,10 +100,10 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
         super.tick();
 
         prevAngle = angle;
-        if (level.isClientSide)
+        if (level.isClientSide())
             clientAngleDiff /= 2;
 
-        if (!level.isClientSide && assembleNextTick) {
+        if (!level.isClientSide() && assembleNextTick) {
             assembleNextTick = false;
             if (running) {
                 if (speed == 0 && (movedContraption == null || movedContraption.getContraption().getBlocks().isEmpty())) {
@@ -206,12 +210,12 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
 
         if (rayCastDelay-- == 0){
             sunVisibility = sunRaycast(world);
-            rayCastDelay = world.random.nextInt(41) + 10;
+            rayCastDelay = world.getRandom().nextInt(41) + 10;
             skyVisible = skyCheck(world, BlockPos.containing(JOMLConversion.toMojang(getContraptionCenter(movedContraption)
                     .add(panelNormal.x, panelNormal.y, panelNormal.z))));
         }
 
-        double sunAngle = world.getSunAngle(0);
+        double sunAngle = org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world);
         Vector3d sunDir = new Vector3d(-Math.sin(sunAngle), Math.cos(sunAngle), 0);
         if (sunDir.y <= 0)
             if (solarBiomeEntry == null || !solarBiomeEntry.enableFullRotation())
@@ -238,10 +242,10 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
         int castLength = 0;
         ChunkAccess chunk;
 
-        double sunAngle = world.getSunAngle(0);
+        double sunAngle = org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world);
         double sunX = -Math.sin(sunAngle);
         double sunY = Math.cos(sunAngle);
-        boolean positiveX = -Math.sin(world.getSunAngle(0)) > 0;
+        boolean positiveX = -Math.sin(org.patryk3211.powergrid.electricity.solarpanel.SolarHelper.getSunAngle(world)) > 0;
         for (int i = 1; i <= 10; i++) {
             int xOffset = (positiveX ? i : -i) * 16;
             chunk = world.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(blockPos.getX() + xOffset),
@@ -288,7 +292,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
 
     public void getPlacedBlockRotation(){
         var face = this.getBlockState().getValue(Rotation4ElectricBlock.FACING).getOpposite();
-        var n = face.getNormal();
+        var n = face.getUnitVec3i();
         panelNormal = new Vector3d(n.getX(), n.getY(), n.getZ());
     }
 
@@ -390,7 +394,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
         float speed = convertToAngular(getSpeed());
         if (getSpeed() == 0)
             speed = 0;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             speed *= ServerSpeedProvider.get();
             speed += clientAngleDiff / 3f;
         }
@@ -428,7 +432,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
     }
 
     @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+    public void write(ValueOutput compound, boolean clientPacket) {
         compound.putBoolean("Running", running);
         compound.putFloat("Angle", angle);
         if (sequencedAngleLimit >= 0)
@@ -436,26 +440,26 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
         compound.putInt("StringsInParallel", parallelNumbers.getDivisor());
         compound.putInt("PanelCount", parallelNumbers.getPanelCount());
         AssemblyException.write(compound, registries, lastException);
-        super.write(compound, registries, clientPacket);
+        super.write(compound, clientPacket);
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(ValueInput compound, boolean clientPacket) {
         if (wasMoved) {
-            super.read(compound, registries, clientPacket);
+            super.read(compound, clientPacket);
             return;
         }
 
         float angleBefore = angle;
-        running = compound.getBoolean("Running");
-        angle = compound.getFloat("Angle");
-        sequencedAngleLimit = compound.contains("SequencedAngleLimit") ? compound.getDouble("SequencedAngleLimit") : -1;
+        running = compound.getBooleanOr("Running", false);
+        angle = compound.getFloatOr("Angle", 0f);
+        sequencedAngleLimit = compound.contains("SequencedAngleLimit") ? compound.getDoubleOr("SequencedAngleLimit", 0) : -1;
         lastException = AssemblyException.read(compound, registries);
         if (compound.contains("PanelCount"))
-            parallelNumbers.refreshDivisors(compound.getInt("PanelCount"));
-        super.read(compound, registries, clientPacket);
+            parallelNumbers.refreshDivisors(compound.getIntOr("PanelCount", 0));
+        super.read(compound, clientPacket);
         if (compound.contains("StringsInParallel"))
-            parallelNumbers.setByDivisor(compound.getInt("StringsInParallel"));
+            parallelNumbers.setByDivisor(compound.getIntOr("StringsInParallel", 0));
         if (!clientPacket)
             return;
         if (running) {
@@ -479,7 +483,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
         setChanged();
         BlockPos anchor = worldPosition.relative(blockState.getValue(SolarPanelBearingBlock.FACING));
         movedContraption.setPos(anchor.getX(), anchor.getY(), anchor.getZ());
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.running = true;
             sendData();
         }
@@ -502,13 +506,13 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
 
     @Override
     public void onStall() {
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             sendData();
     }
 
     @Override
     public void remove() {
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             disassemble();
         super.remove();
     }

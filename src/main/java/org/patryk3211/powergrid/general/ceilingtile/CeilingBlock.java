@@ -1,8 +1,8 @@
 package org.patryk3211.powergrid.general.ceilingtile;
 
-import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import net.createmod.catnip.placement.IPlacementHelper;
-import net.createmod.catnip.placement.PlacementHelpers;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.catnip.placement.IPlacementHelper;
+import com.zurrtum.create.catnip.placement.PlacementHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -22,7 +22,7 @@ public interface CeilingBlock extends IWrenchable {
             player.addItem(returnedAttachment);
 
         var level = context.getLevel();
-        if(!level.isClientSide) {
+        if(!level.isClientSide()) {
             level.setBlockAndUpdate(context.getClickedPos(), ModdedBlocks.CEILING_TILE.getDefaultState());
             IWrenchable.playRemoveSound(level, context.getClickedPos());
         }

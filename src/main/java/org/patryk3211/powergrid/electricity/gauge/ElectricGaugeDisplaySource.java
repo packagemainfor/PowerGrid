@@ -15,9 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.gauge;
 
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
-import com.simibubi.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
-import com.simibubi.create.foundation.gui.ModularGuiLineBuilder;
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
+import com.zurrtum.create.content.redstone.displayLink.source.PercentOrProgressBarDisplaySource;
+import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
@@ -64,7 +64,7 @@ public class ElectricGaugeDisplaySource extends PercentOrProgressBarDisplaySourc
     }
 
     private int getMode(DisplayLinkContext context) {
-        return context.sourceConfig().getInt("Mode");
+        return context.sourceConfig().getIntOr("Mode", 0);
     }
 
     @Override
@@ -82,7 +82,7 @@ public class ElectricGaugeDisplaySource extends PercentOrProgressBarDisplaySourc
         return "electric_gauge";
     }
 
-    @Override
+    
     @Environment(EnvType.CLIENT)
     public void initConfigurationWidgets(DisplayLinkContext context, ModularGuiLineBuilder builder, boolean isFirstLine) {
         super.initConfigurationWidgets(context, builder, isFirstLine);

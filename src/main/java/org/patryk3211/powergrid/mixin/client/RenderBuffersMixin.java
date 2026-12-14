@@ -15,7 +15,7 @@ import java.util.SequencedMap;
 public abstract class RenderBuffersMixin {
     @Inject(method = "<init>",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/MultiBufferSource;immediateWithBuffers(Ljava/util/SequencedMap;Lcom/mojang/blaze3d/vertex/ByteBufferBuilder;)Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"))
+                    target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;immediateWithBuffers(Ljava/util/SequencedMap;Lcom/mojang/blaze3d/vertex/ByteBufferBuilder;)Lnet/minecraft/client/renderer/SubmitNodeCollector$BufferSource;"))
     void powerGrid$addLayer(int bufferCount, CallbackInfo ci, @Local SequencedMap sequencedMap) {
         var layer = ModdedRenderLayers.getAdditive();
         sequencedMap.put(layer, new ByteBufferBuilder(layer.bufferSize()));

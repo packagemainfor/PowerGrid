@@ -15,11 +15,9 @@
  */
 package org.patryk3211.powergrid.collections;
 
-import com.simibubi.create.api.stress.BlockStressValues;
+import com.zurrtum.create.api.stress.BlockStressValues;
 import dev.architectury.injectables.annotations.ExpectPlatform;
-import net.createmod.catnip.config.ConfigBase;
-import net.neoforged.neoforge.common.ModConfigSpec;
-import org.apache.commons.lang3.tuple.Pair;
+import com.zurrtum.create.catnip.config.ConfigBase;
 import org.patryk3211.powergrid.config.*;
 
 import java.util.EnumMap;
@@ -27,7 +25,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * @see com.simibubi.create.infrastructure.config.AllConfigs
+ * @see com.zurrtum.create.infrastructure.config.AllConfigs
  */
 public class ModdedConfigs {
     public enum Type {
@@ -57,14 +55,7 @@ public class ModdedConfigs {
     }
 
     private static <T extends ConfigBase> T register(Supplier<T> factory, Type side) {
-        Pair<T, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(builder -> {
-            T config = factory.get();
-            config.registerAll(builder);
-            return config;
-        });
-
-        T config = specPair.getLeft();
-        config.specification = specPair.getRight();
+        T config = com.zurrtum.create.catnip.config.Builder.create(factory, "powergrid", side.name().toLowerCase(java.util.Locale.ROOT));
         CONFIGS.put(side, config);
         return config;
     }

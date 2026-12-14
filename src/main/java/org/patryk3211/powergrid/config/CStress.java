@@ -19,11 +19,12 @@ import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
-import net.createmod.catnip.config.ConfigBase;
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
-import net.minecraft.resources.ResourceLocation;
+import com.zurrtum.create.catnip.config.ConfigBase;
+import com.zurrtum.create.catnip.registry.RegisteredObjectsHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import com.zurrtum.create.catnip.config.Builder;
+import com.zurrtum.create.catnip.config.DoubleRawValue;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
@@ -33,7 +34,7 @@ import java.util.Map;
 import java.util.function.DoubleSupplier;
 
 /**
- * @see com.simibubi.create.infrastructure.config.CStress
+ * @see com.zurrtum.create.infrastructure.config.CStress
  */
 public class CStress extends ConfigBase {
     // bump this version to reset configured values.
@@ -41,14 +42,14 @@ public class CStress extends ConfigBase {
 
     // IDs need to be used since configs load before registration
 
-    private static final Object2DoubleMap<ResourceLocation> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
-    private static final Object2DoubleMap<ResourceLocation> DEFAULT_CAPACITIES = new Object2DoubleOpenHashMap<>();
+    private static final Object2DoubleMap<Identifier> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
+    private static final Object2DoubleMap<Identifier> DEFAULT_CAPACITIES = new Object2DoubleOpenHashMap<>();
 
-    protected final Map<ResourceLocation, ModConfigSpec.ConfigValue<Double>> capacities = new HashMap<>();
-    protected final Map<ResourceLocation, ModConfigSpec.ConfigValue<Double>> impacts = new HashMap<>();
+    protected final Map<Identifier, DoubleRawValue> capacities = new HashMap<>();
+    protected final Map<Identifier, DoubleRawValue> impacts = new HashMap<>();
 
     @Override
-    public void registerAll(ModConfigSpec.Builder builder) {
+    public void registerAll(Builder builder) {
         builder.comment(".", Comments.su, Comments.impact)
                 .push("impact");
         DEFAULT_IMPACTS.forEach((id, value) -> this.impacts.put(id, builder.define(id.getPath(), value)));
@@ -68,15 +69,15 @@ public class CStress extends ConfigBase {
 
     @Nullable
     public DoubleSupplier getImpact(Block block) {
-        ResourceLocation id = RegisteredObjectsHelper.getKeyOrThrow(block);
-        ModConfigSpec.ConfigValue<Double> value = this.impacts.get(id);
+        Identifier id = RegisteredObjectsHelper.getKeyOrThrow(block);
+        DoubleRawValue value = this.impacts.get(id);
         return value == null ? null : value::get;
     }
 
     @Nullable
     public DoubleSupplier getCapacity(Block block) {
-        ResourceLocation id = RegisteredObjectsHelper.getKeyOrThrow(block);
-        ModConfigSpec.ConfigValue<Double> value = this.capacities.get(id);
+        Identifier id = RegisteredObjectsHelper.getKeyOrThrow(block);
+        DoubleRawValue value = this.capacities.get(id);
         return value == null ? null : value::get;
     }
 
@@ -87,7 +88,7 @@ public class CStress extends ConfigBase {
     public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> setImpact(double value) {
         return builder -> {
             assertFromPowerGrid(builder);
-            ResourceLocation id = PowerGrid.asResource(builder.getName());
+            Identifier id = PowerGrid.asResource(builder.getName());
             DEFAULT_IMPACTS.put(id, value);
             return builder;
         };
@@ -96,7 +97,7 @@ public class CStress extends ConfigBase {
     public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> setCapacity(double value) {
         return builder -> {
             assertFromPowerGrid(builder);
-            ResourceLocation id = PowerGrid.asResource(builder.getName());
+            Identifier id = PowerGrid.asResource(builder.getName());
             DEFAULT_CAPACITIES.put(id, value);
             return builder;
         };

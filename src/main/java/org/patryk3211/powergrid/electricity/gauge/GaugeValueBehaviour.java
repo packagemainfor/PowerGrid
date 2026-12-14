@@ -15,12 +15,17 @@
  */
 package org.patryk3211.powergrid.electricity.gauge;
 
+import org.patryk3211.powergrid.utility.CompatScrollValueBehaviour;
+
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+
+
 import com.google.common.collect.ImmutableList;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +35,7 @@ import org.patryk3211.powergrid.utility.NumberFormats;
 
 // 20mA, 200mA, 2A, 20A
 // 2V, 20V, 200V, 2000V
-public class GaugeValueBehaviour extends ScrollValueBehaviour {
+public class GaugeValueBehaviour extends CompatScrollValueBehaviour {
     private final Component unit;
     private final float[] values;
 

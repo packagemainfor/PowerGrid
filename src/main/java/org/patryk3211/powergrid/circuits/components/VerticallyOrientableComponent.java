@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.circuits.components;
 
 import com.google.common.collect.ImmutableCollection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
@@ -53,13 +53,13 @@ public abstract class VerticallyOrientableComponent extends OrientableComponent 
     }
 
     @Override
-    public @NotNull ResourceLocation getModelId(@NotNull PlacedComponent component) {
+    public @NotNull Identifier getModelId(@NotNull PlacedComponent component) {
         var id = ComponentRegistry.getId(this);
         return component.get(VERTICAL) ? id.withSuffix("_vertical") : id;
     }
 
     @Override
-    public @NotNull Collection<ResourceLocation> requestedModels() {
+    public @NotNull Collection<Identifier> requestedModels() {
         var id = ComponentRegistry.getId(this);
         return List.of(id, id.withSuffix("_vertical"));
     }

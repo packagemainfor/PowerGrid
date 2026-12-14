@@ -15,9 +15,9 @@
  */
 package org.patryk3211.powergrid.mixin;
 
-import com.simibubi.create.content.kinetics.fan.AirCurrent;
-import com.simibubi.create.content.kinetics.fan.IAirCurrentSource;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.content.kinetics.fan.AirCurrent;
+import com.zurrtum.create.content.kinetics.fan.IAirCurrentSource;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.Direction;
 import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardBlockEntity;
 import org.patryk3211.powergrid.collections.ModdedConfigs;

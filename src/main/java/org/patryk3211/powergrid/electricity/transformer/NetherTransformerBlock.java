@@ -1,8 +1,8 @@
 package org.patryk3211.powergrid.electricity.transformer;
 
-import com.simibubi.create.content.trains.CubeParticleData;
-import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.math.VoxelShaper;
+import com.zurrtum.create.infrastructure.particle.CubeParticleData;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;

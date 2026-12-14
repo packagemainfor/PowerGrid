@@ -15,7 +15,11 @@
  */
 package org.patryk3211.powergrid.electricity.electricswitch;
 
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import net.minecraft.world.level.storage.ValueInput;
+
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -54,7 +58,7 @@ public class SwitchBlockEntity extends ElectricBlockEntity implements IHaveGoggl
     }
 
     private void overvoltEffect() {
-        var pos = worldPosition.getCenter();
+        var pos = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition);
         var face = getBlockState().getValue(SurfaceSwitchBlock.FACING);
         SparkParticleData.explodeParticles(level, (float) pos.x, (float) pos.y, (float) pos.z, face.getOpposite(), 7);
         ModdedSoundEvents.COMPONENT_EXPLODE.playAt(level, pos, 1, 1, true);
@@ -66,7 +70,7 @@ public class SwitchBlockEntity extends ElectricBlockEntity implements IHaveGoggl
         if(wire.isConverged() && Math.abs(wire.potentialDifference()) > maxVoltage && overvoltResistance == null) {
             wire.setState(true);
             // Pick a random resistance for failed switches to spice things up.
-            overvoltResistance = level.random.nextFloat() * 1000f;
+            overvoltResistance = level.getRandom().nextFloat() * 1000f;
             wire.setResistance(overvoltResistance);
             playEffect = true;
             notifyUpdate();
@@ -94,7 +98,7 @@ public class SwitchBlockEntity extends ElectricBlockEntity implements IHaveGoggl
             wire.setState(state != isNormallyClosed);
         if(isButton && state)
             buttonTimeout = 10;
-        if(!level.isClientSide)
+        if(!level.isClientSide())
             notifyUpdate();
     }
 
@@ -107,27 +111,27 @@ public class SwitchBlockEntity extends ElectricBlockEntity implements IHaveGoggl
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         if(isButton) {
-            buttonTimeout = tag.getByte("Timeout");
-            isNormallyClosed = tag.getBoolean("NormallyClosed");
+            buttonTimeout = tag.getByteOr("Timeout", (byte) 0);
+            isNormallyClosed = tag.getBooleanOr("NormallyClosed", false);
             wire.setState(switchState != isNormallyClosed);
         }
         if(tag.contains("Overvolted")) {
-            overvoltResistance = tag.getFloat("Overvolted");
+            overvoltResistance = tag.getFloatOr("Overvolted", 0f);
             if(overvoltResistance <= 0)
                 overvoltResistance = 1f;
             wire.setResistance(overvoltResistance);
             wire.setState(true);
-            if(tag.getBoolean("Effect"))
+            if(tag.getBooleanOr("Effect", false))
                 overvoltEffect();
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if(overvoltResistance != null) {
             tag.putFloat("Overvolted", overvoltResistance);
             if(playEffect) {

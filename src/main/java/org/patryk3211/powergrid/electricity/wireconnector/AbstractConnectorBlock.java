@@ -15,8 +15,7 @@
  */
 package org.patryk3211.powergrid.electricity.wireconnector;
 
-import com.simibubi.create.foundation.block.IBE;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -29,7 +28,6 @@ import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.collections.ModdedBlockEntities;
 import org.patryk3211.powergrid.electricity.base.DirectionalElectricBlock;
 
-@MethodsReturnNonnullByDefault
 public abstract class AbstractConnectorBlock extends DirectionalElectricBlock implements IBE<ConnectorBlockEntity> {
     public AbstractConnectorBlock(Properties settings) {
         super(settings);

@@ -15,17 +15,21 @@
  */
 package org.patryk3211.powergrid.collections;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
+import org.patryk3211.powergrid.compat.render.RenderCompat;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.foundation.gui.AllIcons;
-import net.createmod.catnip.theme.Color;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.catnip.theme.Color;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.patryk3211.powergrid.PowerGrid;
@@ -35,7 +39,7 @@ import org.patryk3211.powergrid.PowerGrid;
  * @see AllIcons
  */
 public class ModIcons extends AllIcons {
-    public static final ResourceLocation ICON_ATLAS = PowerGrid.texture("gui/icons");
+    public static final Identifier ICON_ATLAS = PowerGrid.texture("gui/icons");
     public static final int ATLAS_SIZE = 64;
 
     private static int x = 0, y = -1;
@@ -85,14 +89,14 @@ public class ModIcons extends AllIcons {
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(GuiGraphics graphics, int x, int y) {
-        graphics.blit(ICON_ATLAS, x, y, 0, (float)this.iconX, (float)this.iconY, 16, 16, ATLAS_SIZE, ATLAS_SIZE);
+    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+        GuiCompat.blit(graphics, ICON_ATLAS, x, y, 0, (float)this.iconX, (float)this.iconY, 16, 16, ATLAS_SIZE, ATLAS_SIZE);
     }
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(PoseStack ms, MultiBufferSource buffer, int color) {
-        var builder = buffer.getBuffer(RenderType.text(ICON_ATLAS));
+    public void render(PoseStack ms, SubmitNodeCollector buffer, int color) {
+        var builder = RenderCompat.getBuffer(buffer, net.minecraft.client.renderer.rendertype.RenderTypes.text(ICON_ATLAS));
         var matrix = ms.last().pose();
         var rgb = new Color(color);
         int light = 15728880;

@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.mixin.client;
 
-import com.simibubi.create.content.equipment.blueprint.BlueprintOverlayRenderer;
+import com.zurrtum.create.client.content.equipment.blueprint.BlueprintOverlayRenderer;
 import org.patryk3211.powergrid.utility.PlacementOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
