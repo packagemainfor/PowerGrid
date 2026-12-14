@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "powergrid:circuit_board"
+      "model": "powergrid:block/circuit_board"
     }
   }
 }

@@ -496,11 +496,11 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
         }
         super.read(tag, clientPacket);
         if(!clientPacket || tag.getBooleanOr("Rebuild", false) || baked == null) {
-            schematic.deserializeNbt(level.registryAccess(), tag.read("Schematic", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            schematic.deserializeNbt(tag.lookup(), tag.read("Schematic", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             bakeCircuit();
         }
         if(baked != null)
-            baked.read(level.registryAccess(), tag.read("Baked", CompoundTag.CODEC).orElseGet(CompoundTag::new), clientPacket);
+            baked.read(tag.lookup(), tag.read("Baked", CompoundTag.CODEC).orElseGet(CompoundTag::new), clientPacket);
     }
 
     @Override
