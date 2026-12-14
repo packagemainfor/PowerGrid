@@ -24,6 +24,7 @@ import com.zurrtum.create.client.catnip.lang.FontHelper;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
@@ -95,6 +96,7 @@ public class PowerGridImpl implements ModInitializer {
         ServerChunkEvents.CHUNK_LOAD.register(PowerGridImpl::chunkLoad);
         ServerChunkEvents.FULL_CHUNK_STATUS_CHANGE.register((level, chunk, oldStatus, newStatus) ->
                 ElectricBehaviour.handleChunkStatusChange(newStatus, chunk, oldStatus));
+        ServerTickEvents.START_LEVEL_TICK.register(level -> ElectricBehaviour.processPendingUnpauses());
     }
 
     private static void registerPackets() {

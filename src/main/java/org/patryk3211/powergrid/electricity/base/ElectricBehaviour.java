@@ -400,18 +400,37 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
         return !internalNodes.isEmpty() || !internalWires.isEmpty();
     }
 
+    // Unpausing looks up neighbouring block entities (which can load chunks), so it must not run
+    // from inside chunk loading. Chunks are queued and processed on the level tick instead.
+    private static final Set<LevelChunk> PENDING_UNPAUSE = Collections.newSetFromMap(new IdentityHashMap<>());
+
     public static void handleChunkStatusChange(FullChunkStatus newStatus, LevelChunk chunk, FullChunkStatus oldStatus) {
-        if(!newStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING) && oldStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
-            // Block entities no longer ticking.
-            for(var be : chunk.getBlockEntities().values()) {
-                var electric = BlockEntityBehaviour.get(be, ElectricBehaviour.TYPE);
-                if(electric == null)
-                    continue;
-                electric.pause();
+        if(!newStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
+            PENDING_UNPAUSE.remove(chunk);
+            if(oldStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
+                // Block entities no longer ticking.
+                for(var be : chunk.getBlockEntities().values()) {
+                    var electric = BlockEntityBehaviour.get(be, ElectricBehaviour.TYPE);
+                    if(electric == null)
+                        continue;
+                    electric.pause();
+                }
             }
-        } else if(newStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
-            // Block entities ticking again.
+        } else {
+            // Block entities ticking again, defer the unpause to the level tick.
+            PENDING_UNPAUSE.add(chunk);
+        }
+    }
+
+    public static void processPendingUnpauses() {
+        if(PENDING_UNPAUSE.isEmpty())
+            return;
+        var chunks = new ArrayList<>(PENDING_UNPAUSE);
+        PENDING_UNPAUSE.clear();
+        for(var chunk : chunks) {
             for(var be : chunk.getBlockEntities().values()) {
+                if(be.isRemoved())
+                    continue;
                 var electric = BlockEntityBehaviour.get(be, ElectricBehaviour.TYPE);
                 if(electric == null)
                     continue;
