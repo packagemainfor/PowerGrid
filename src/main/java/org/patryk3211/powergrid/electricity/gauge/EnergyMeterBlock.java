@@ -45,7 +45,7 @@ public class EnergyMeterBlock extends HorizontalElectricBlock implements IBE<Ene
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (AllItems.WRENCH.is(player.getItemInHand(hand)))
+        if (player.getItemInHand(hand).getItem() == AllItems.WRENCH)
             return InteractionResult.PASS;
         if(level.isClientSide())
             return InteractionResult.SUCCESS;

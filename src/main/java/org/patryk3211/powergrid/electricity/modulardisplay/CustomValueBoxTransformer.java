@@ -77,7 +77,7 @@ public class CustomValueBoxTransformer extends ValueBoxTransform {
             Minecraft mc = Minecraft.getInstance();
             ItemStack held = mc.player.getMainHandItem();
             if (held.getItem() instanceof DyeItem) return false;
-            if (AllItems.WRENCH.is(mc.player.getItemInHand(InteractionHand.MAIN_HAND))) return false;
+            if (mc.player.getItemInHand(InteractionHand.MAIN_HAND).getItem() == AllItems.WRENCH) return false;
         }
 
         if (blockEntity.modules[bestSlot] == null) return false;

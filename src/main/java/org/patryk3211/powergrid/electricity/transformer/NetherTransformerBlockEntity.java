@@ -106,10 +106,10 @@ public class NetherTransformerBlockEntity extends ElectricBlockEntity {
             var entry = TRANSFORMERS.computeIfAbsent(id, $ -> new TransformerEntry());
             entry.setWire(secondary, wire);
         }
-        var avgData = tag.childrenListOrEmpty("TrAvgDat", CompoundTag.TAG_DOUBLE);
+        var avgData = new java.util.ArrayList<Double>(); tag.listOrEmpty("TrAvgDat", com.mojang.serialization.Codec.DOUBLE).forEach(avgData::add);
         if(avgData.size() == AVG_SAMPLE_COUNT) {
             for(int i = 0; i < AVG_SAMPLE_COUNT; ++i) {
-                wire.samples[i] = avgData.getDoubleOr(i * 2, 0);
+                wire.samples[i] = avgData.get(i * 2);
             }
             wire.avgHead = tag.getIntOr("AvgHead", 0);
         }

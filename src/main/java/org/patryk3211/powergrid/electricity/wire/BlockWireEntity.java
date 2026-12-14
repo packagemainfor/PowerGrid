@@ -289,7 +289,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
                 }
             }
         }
-        return super.interact(player, hand);
+        return super.interact(player, hand, player.getEyePosition());
     }
 
     @Override

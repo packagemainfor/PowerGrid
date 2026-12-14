@@ -146,15 +146,15 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
 
         if(rebuild) {
             electricBehaviour.rebuildCircuit(false);
-            tag.remove("Rebuild");
         }
 
         if(splittingTransformers() && couplingI1 != null && couplingI2 != null) {
-            var avgData = tag.childrenListOrEmpty("TrAvgDat", CompoundTag.TAG_DOUBLE);
-            if(avgData.size() == AVG_SAMPLE_COUNT) {
+            var avgDataList = new java.util.ArrayList<Double>();
+            tag.listOrEmpty("TrAvgDat", com.mojang.serialization.Codec.DOUBLE).forEach(avgDataList::add);
+            if(avgDataList.size() == AVG_SAMPLE_COUNT) {
                 for(int i = 0; i < AVG_SAMPLE_COUNT; ++i) {
-                    couplingI1.samples[i] = avgData.getDoubleOr(i * 2, 0);
-                    couplingI2.samples[i] = avgData.getDoubleOr(i * 2 + 1, 0);
+                    couplingI1.samples[i] = avgDataList.get(i * 2);
+                    couplingI2.samples[i] = avgDataList.get(i * 2 + 1);
                 }
                 couplingI1.avgHead = tag.getIntOr("PAvgHead", 0);
                 couplingI2.avgHead = tag.getIntOr("SAvgHead", 0);
@@ -181,12 +181,12 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
         }
 
         if(splittingTransformers() && couplingI1 != null && couplingI2 != null) {
-            var avgData = new ListTag();
+            var avgData = new java.util.ArrayList<Double>();
             for(int i = 0; i < AVG_SAMPLE_COUNT; ++i) {
-                avgData.add(DoubleTag.valueOf(couplingI1.samples[i]));
-                avgData.add(DoubleTag.valueOf(couplingI2.samples[i]));
+                avgData.add((double) couplingI1.samples[i]);
+                avgData.add((double) couplingI2.samples[i]);
             }
-            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "TrAvgDat", avgData);
+            tag.store("TrAvgDat", com.mojang.serialization.Codec.DOUBLE.listOf(), avgData);
             tag.putInt("PAvgHead", couplingI1.avgHead);
             tag.putInt("SAvgHead", couplingI2.avgHead);
         }

@@ -15,12 +15,11 @@
  */
 package org.patryk3211.powergrid.collections.fabric;
 
-import com.zurrtum.create.AllSoundEvents;
 import org.patryk3211.powergrid.collections.ModdedSoundEvents;
 
 public class ModdedSoundEventsImpl {
     public static void register() {
-        for(AllSoundEvents.SoundEntry entry : ModdedSoundEvents.ALL.values())
+        for(var entry : ModdedSoundEvents.ALL.values())
             entry.register();
     }
 }

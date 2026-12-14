@@ -394,7 +394,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        InteractionResult result = super.interact(player, hand);
+        InteractionResult result = super.interact(player, hand, player.getEyePosition());
         if(result != InteractionResult.PASS)
             return result;
         var stack = player.getItemInHand(hand);

@@ -497,7 +497,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
         } else if(stack.getItem() instanceof DebugItem debugger) {
             return debugger.useOn(this, player, hand);
         }
-        return super.interact(player, hand);
+        return super.interact(player, hand, player.getEyePosition());
     }
 
     public WireItemEntry getWireEntry() {

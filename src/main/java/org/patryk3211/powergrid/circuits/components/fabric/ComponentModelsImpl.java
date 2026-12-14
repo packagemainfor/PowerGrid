@@ -25,6 +25,6 @@ public class ComponentModelsImpl {
     public static BakedModel getModel(PlacedComponent placed) {
         var manager = Minecraft.getInstance().getModelManager();
         var model = manager.getModel(rawModelId(placed.component.getModelId(placed)));
-        return model != null ? model : manager.getMissingModel();
+        return model;
     }
 }

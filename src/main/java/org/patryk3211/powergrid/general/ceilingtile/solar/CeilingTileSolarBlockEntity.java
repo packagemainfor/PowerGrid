@@ -360,9 +360,9 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
         } else {
             controller = null;
             if((!tag.childrenListOrEmpty("Connected").isEmpty())) {
-                var list = tag.childrenListOrEmpty("Connected", ListTag.TAG_INT_ARRAY);
-                for(int i = 0; i < list.size(); ++i) {
-                    var ints = list.getIntArray(i).orElse(new int[0]);
+                var list = tag.childrenListOrEmpty("Connected");
+                for(var child : list) {
+                    var ints = child.getIntArray("Pos").orElse(new int[0]);
                     if(ints.length != 3)
                         continue;
                     var pos = new BlockPos(ints[0], ints[1], ints[2]);
