@@ -101,7 +101,7 @@ public class PunchCardReaderBlockEntity extends ElectricKineticBlockEntity {
         if(index != oldIndex) {
             byte value = 0;
             if(!item.isEmpty() && item.has(DataComponents.CUSTOM_DATA)) {
-                var data = item.get(DataComponents.CUSTOM_DATA).copyTag().getByteArray("Data");
+                var data = item.get(DataComponents.CUSTOM_DATA).copyTag().getByteArray("Data").orElse(new byte[0]);
                 if(data.length == 16) {
                     value = data[index];
                 }

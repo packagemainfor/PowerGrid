@@ -15,16 +15,16 @@
  */
 package org.patryk3211.powergrid.utility;
 
+import org.patryk3211.powergrid.utility.fabric.EntityPropertiesImpl;
+
 import com.tterrag.registrate.builders.EntityBuilder;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.world.entity.Entity;
 
 public interface EntityProperties {
-    @ExpectPlatform
     static <T extends Entity, P> NonNullUnaryOperator<EntityBuilder<T, P>> apply(NonNullConsumer<EntityProperties> consumer) {
-        throw new AssertionError();
+        return EntityPropertiesImpl.apply(consumer);
     }
 
     EntityProperties dimensions(float width, float height);

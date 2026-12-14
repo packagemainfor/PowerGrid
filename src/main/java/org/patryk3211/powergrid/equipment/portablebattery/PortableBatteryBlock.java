@@ -177,7 +177,6 @@ public class PortableBatteryBlock extends HorizontalElectricBlock implements IBE
         return true;
     }
 
-    @Override
     public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos) {
         return getBlockEntityOptional(world, pos).map(PortableBatteryBlockEntity::getComparatorOutput).orElse(0);
     }
@@ -187,7 +186,6 @@ public class PortableBatteryBlock extends HorizontalElectricBlock implements IBE
         return false;
     }
 
-    @Override
     public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state) {
         var item = asItem();
         if(item instanceof PortableBatteryPlaceableItem placeable)

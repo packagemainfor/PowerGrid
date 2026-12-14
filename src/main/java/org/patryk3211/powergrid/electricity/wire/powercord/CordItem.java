@@ -17,7 +17,6 @@ package org.patryk3211.powergrid.electricity.wire.powercord;
 
 import org.patryk3211.powergrid.utility.ColorCompat;
 
-import dev.architectury.event.EventResult;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -208,15 +207,15 @@ public class CordItem extends WireItem {
     }
 
     @NotNull
-    public static EventResult useOn(Player player, InteractionHand hand, BlockPos blockPos, Direction direction) {
+    public static InteractionResult useOn(Player player, InteractionHand hand, BlockPos blockPos, Direction direction) {
         var level = player.level();
         var state = level.getBlockState(blockPos);
         var electric = IElectric.getAt(level, blockPos);
         var hit = player.pick(PlayerUtilities.getReachDistance(player) + 1.0f, 0.0f, false);
         if(!(hit instanceof BlockHitResult blockHit))
-            return EventResult.pass();
+            return InteractionResult.PASS;
         if(hit.getType() != HitResult.Type.BLOCK || !blockHit.getBlockPos().equals(blockPos))
-            return EventResult.interruptFalse();
+            return InteractionResult.FAIL;
         var context = new UseOnContext(player, hand, blockHit);
         if(electric != null) {
             var stack = player.getMainHandItem();
@@ -227,36 +226,34 @@ public class CordItem extends WireItem {
                     // Tag has the first half of a split cord endpoint
                     var endpointHalf = connection.half();
                     if(!(endpointHalf instanceof BlockWireEndpoint bwe))
-                        return EventResult.interruptFalse();
+                        return InteractionResult.FAIL;
                     var endpoint2 = new BlockWireEndpoint(blockPos, terminal);
                     var p1 = endpointHalf.getExactPosition(level);
                     var p2 = endpoint2.getExactPosition(level);
                     if(p1.distanceToSqr(p2) > 4) {
                         // 4 = 2², split cord allows 2 blocks of distance between endpoints on one end of a cord.
                         IElectric.sendMessage(context, Lang.translate("message.split_cord_too_far").style(ChatFormatting.RED).component());
-                        return EventResult.interruptFalse();
+                        return InteractionResult.FAIL;
                     }
                     var splitEndpoint = new SplitCordEndpoint(bwe, endpoint2);
 //                    CompoundTag compoundTag = stack.get(DataComponents.CUSTOM_DATA).copyTag();
 //                    compoundTag.remove("Half");
 //                    stack.set(DataComponents.CUSTOM_DATA, CustomData.of(compoundTag));
-                    return EventResult.interrupt(addEndpoint(context, splitEndpoint).consumesAction());
+                    return addEndpoint(context, splitEndpoint).consumesAction() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
                 } else {
                     var endpoint = new BlockWireEndpoint(blockPos, terminal);
                     stack.set(ModdedDataComponents.CONNECTION_DATA.get(), connection.withHalf(endpoint));
                     IElectric.sendMessage(context, Lang.translate("message.connection_next").style(ChatFormatting.GRAY).component());
-                    return EventResult.interruptTrue();
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
         for(var handler : PLACEMENT_HANDLERS) {
             var result = handler.place(state, context);
-            if(result.getResult() == InteractionResult.PASS)
+            if(result == InteractionResult.PASS)
                 continue;
-            if(result.getResult().consumesAction())
-                return EventResult.interrupt(addEndpoint(context, result.getObject()).consumesAction());
-            return EventResult.interrupt(result.getResult().consumesAction());
+            return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
         }
-        return EventResult.pass();
+        return InteractionResult.PASS;
     }
 }

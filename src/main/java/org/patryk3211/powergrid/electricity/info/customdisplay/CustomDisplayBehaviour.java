@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import dev.architectury.registry.menu.MenuRegistry;
+import org.patryk3211.powergrid.utility.MenuCompat;
 import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -81,8 +81,8 @@ public class CustomDisplayBehaviour extends BlockEntityBehaviour implements Menu
         if(behaviour == null)
             return false;
         if(!level.isClientSide() && player instanceof ServerPlayer serverPlayer)
-            MenuRegistry.openExtendedMenu(serverPlayer, behaviour, buf ->
-                    behaviour.blockEntity.sendToMenu(new RegistryFriendlyByteBuf(buf, level.registryAccess())));
+            MenuCompat.openExtendedMenu(serverPlayer, behaviour, buf ->
+                    behaviour.blockEntity.sendToMenu(buf));
         return true;
     }
 

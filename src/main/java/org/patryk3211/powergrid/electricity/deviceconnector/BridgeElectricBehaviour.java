@@ -15,12 +15,13 @@
  */
 package org.patryk3211.powergrid.electricity.deviceconnector;
 
+import org.patryk3211.powergrid.electricity.deviceconnector.fabric.BridgeElectricBehaviourImpl;
+
 import net.minecraft.world.level.storage.ValueOutput;
 
 import net.minecraft.world.level.storage.ValueInput;
 
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -167,9 +168,8 @@ public class BridgeElectricBehaviour extends ProxyElectricBehaviour {
         energyStorage.manageWire(wire);
     }
 
-    @ExpectPlatform
     public static IFEBridgeHandler makeFEHandler(BlockEntity be) {
-        throw new AssertionError();
+        return BridgeElectricBehaviourImpl.makeFEHandler(be);
     }
 
     public boolean isFE() {

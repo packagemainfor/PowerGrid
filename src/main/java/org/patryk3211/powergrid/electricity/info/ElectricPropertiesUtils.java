@@ -16,8 +16,8 @@
 package org.patryk3211.powergrid.electricity.info;
 
 import com.zurrtum.create.client.foundation.utility.CreateLang;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -60,7 +60,7 @@ public class ElectricPropertiesUtils {
         }
 
         if(!properties.alwaysDisplay()) {
-            var shift = EnvExecutor.getInEnv(Env.CLIENT, () -> Screen::hasShiftDown).orElse(false);
+            var shift = EnvExecutor.getInEnv(Env.CLIENT, Screen::hasShiftDown).orElse(false);
             if (!hasSummary) {
                 tooltip.add(header(shift));
             }

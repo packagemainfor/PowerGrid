@@ -53,7 +53,6 @@ public class StringLightCordRecipe extends CustomRecipe {
         return hasCord;
     }
 
-    @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         var result = ModdedItems.STRING_LIGHT_CORD.asStack();
         var colors = new ArrayList<DyeColor>();
@@ -69,17 +68,14 @@ public class StringLightCordRecipe extends CustomRecipe {
         return result;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return ModdedItems.STRING_LIGHT_CORD.asStack();
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width > 0 && height > 0;
     }
 
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return SERIALIZER;
     }

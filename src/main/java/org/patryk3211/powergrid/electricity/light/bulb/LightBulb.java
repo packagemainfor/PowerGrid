@@ -18,8 +18,8 @@ package org.patryk3211.powergrid.electricity.light.bulb;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -67,7 +67,7 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
 
     public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setModelNameProvider(Supplier<Function<State, Identifier>> provider) {
         return b -> {
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
+            EnvExecutor.runInEnv(Env.CLIENT, () -> {
                 // Build a model map and use that
                 var map = new EnumMap<State, PartialModel>(State.class);
                 for (var state : State.values()) {
@@ -90,7 +90,7 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
 
     public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setDyedModelNameProvider(Supplier<Function<DyedState, Identifier>> provider) {
         return b -> {
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
+            EnvExecutor.runInEnv(Env.CLIENT, () -> {
                 // Build a model map and use that
                 var map = new EnumMap<DyedState, PartialModel>(DyedState.class);
                 for (var state : DyedState.values()) {
@@ -192,7 +192,7 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
                                                                                                         Supplier<Function<State, PartialModel>> modelProviderSupplier,
                                                                                                         @Nullable Supplier<Function<DyedState, PartialModel>> dyedModelProviderSupplier) {
             super(bulb, fixture);
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
+            EnvExecutor.runInEnv(Env.CLIENT, () -> {
                 modelProvider = modelProviderSupplier.get();
                 if(dyedModelProviderSupplier != null)
                     dyedModelProvider = dyedModelProviderSupplier.get();

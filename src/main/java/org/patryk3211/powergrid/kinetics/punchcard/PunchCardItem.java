@@ -15,7 +15,7 @@
  */
 package org.patryk3211.powergrid.kinetics.punchcard;
 
-import dev.architectury.registry.menu.MenuRegistry;
+import org.patryk3211.powergrid.utility.MenuCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -56,7 +56,7 @@ public class PunchCardItem extends Item implements MenuProvider {
         var stack = player.getItemInHand(hand);
         if(!player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND) {
             if(!world.isClientSide() && player instanceof ServerPlayer serverPlayer)
-                MenuRegistry.openExtendedMenu(serverPlayer, this, buf -> ItemStack.OPTIONAL_STREAM_CODEC.encode(new RegistryFriendlyByteBuf(buf.unwrap(), serverPlayer.registryAccess()), stack));
+                MenuCompat.openExtendedMenu(serverPlayer, this, buf -> ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack));
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;

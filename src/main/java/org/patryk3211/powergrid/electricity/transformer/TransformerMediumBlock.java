@@ -288,7 +288,6 @@ public class TransformerMediumBlock extends TransformerBlock implements IBE<Tran
         return offsetState.getValue(HORIZONTAL_AXIS) == axis && offsetState.getValue(PART) == expectPart;
     }
 
-    @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         int x = 0;
         int y = 0;

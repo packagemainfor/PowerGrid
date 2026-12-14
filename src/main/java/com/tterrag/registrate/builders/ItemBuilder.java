@@ -50,10 +50,6 @@ public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, 
         return this;
     }
 
-    public ItemBuilder<T, P> color(NonNullSupplier<Supplier<net.minecraft.client.color.item.ItemColor>> colorHandler) {
-        return this;
-    }
-
     @SafeVarargs
     @Override
     public final ItemBuilder<T, P> tag(TagKey<Item>... tags) {

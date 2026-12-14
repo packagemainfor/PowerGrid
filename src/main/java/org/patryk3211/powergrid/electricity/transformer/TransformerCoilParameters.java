@@ -45,7 +45,7 @@ public class TransformerCoilParameters {
         terminal2 = tag.getIntOr("Terminal2", 0);
 
         var identifier = Identifier.parse(tag.getStringOr("Item", ""));
-        item = BuiltInRegistries.ITEM.get(identifier);
+        item = BuiltInRegistries.ITEM.getValue(identifier);
 
         return turns != oldTurns || terminal1 != oldT1 || terminal2 != oldT2;
     }

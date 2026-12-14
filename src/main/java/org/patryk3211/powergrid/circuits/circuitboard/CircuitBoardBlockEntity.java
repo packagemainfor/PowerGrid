@@ -25,8 +25,8 @@ import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.content.kinetics.fan.AirCurrent;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -472,16 +472,19 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
 
     @Override
     protected void write(ValueOutput tag, boolean clientPacket) {
-        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Schematic", schematic.serializeNbt(registries));
-        if(baked != null)
-            baked.write(tag);
+        tag.store("Schematic", CompoundTag.CODEC, schematic.serializeNbt(level.registryAccess()));
+        if(baked != null) {
+            var bakedTag = new CompoundTag();
+            baked.write(bakedTag);
+            tag.store("Baked", CompoundTag.CODEC, bakedTag);
+        }
         super.write(tag, clientPacket);
     }
 
     @Override
     public void writeSafe(ValueOutput tag) {
         super.writeSafe(tag);
-        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Schematic", schematic.serializeSafeNbt(registries));
+        tag.store("Schematic", CompoundTag.CODEC, schematic.serializeSafeNbt(level.registryAccess()));
     }
 
     @Override
@@ -493,11 +496,11 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
         }
         super.read(tag, clientPacket);
         if(!clientPacket || tag.getBooleanOr("Rebuild", false) || baked == null) {
-            schematic.deserializeNbt(registries, tag.childOrEmpty("Schematic"));
+            schematic.deserializeNbt(level.registryAccess(), tag.read("Schematic", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             bakeCircuit();
         }
         if(baked != null)
-            baked.read(registries, tag, clientPacket);
+            baked.read(level.registryAccess(), tag.read("Baked", CompoundTag.CODEC).orElseGet(CompoundTag::new), clientPacket);
     }
 
     @Override
@@ -608,7 +611,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
             Lang.translate("gui.circuit_board.damage_body")
                     .style(ChatFormatting.GRAY)
                     .forGoggles(tooltip);
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
+            EnvExecutor.runInEnv(Env.CLIENT, () -> {
                 var player = ClientSideAccess.player();
                 if (!player.isCreative())
                     return;
@@ -618,7 +621,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
             });
             hasInfo.setTrue();
         }
-        EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
+        EnvExecutor.runInEnv(Env.CLIENT, () -> {
             var hit = ClientSideAccess.getHitResult();
             var hitLocalPos = hit.getLocation().subtract(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
             hitLocalPos = VecHelper.rotateCentered(hitLocalPos, -CircuitBoardBlock.getAngleY(getBlockState()), Direction.Axis.Y);
@@ -693,7 +696,7 @@ public class CircuitBoardBlockEntity extends ElectricBlockEntity implements IEle
     public ItemRequirement getRequiredItems(BlockState state) {
         var stack = ModdedBlocks.CIRCUIT_BOARD.asStack();
         var tag = new CompoundTag();
-        org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Schematic", schematic.serializeSafeNbt(level.registryAccess()));
+        tag.put("Schematic", schematic.serializeSafeNbt(level.registryAccess()));
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, stack);
     }

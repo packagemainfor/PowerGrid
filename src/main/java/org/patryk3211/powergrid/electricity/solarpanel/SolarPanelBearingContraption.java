@@ -75,7 +75,6 @@ public class SolarPanelBearingContraption extends BearingContraption {
     }
 
 
-    @Override
     public CompoundTag writeNBT(HolderLookup.Provider registries, boolean spawnPacket) {
         CompoundTag tag = super.writeNBT(registries, spawnPacket);
         tag.putInt("Panels", panelBlocks);
@@ -86,7 +85,6 @@ public class SolarPanelBearingContraption extends BearingContraption {
         return tag;
     }
 
-    @Override
     public void readNBT(Level world, CompoundTag tag, boolean spawnData) {
         panelBlocks = tag.getIntOr("Panels", 0);
         facing = Direction.from3DDataValue(tag.getIntOr("Facing", 0));

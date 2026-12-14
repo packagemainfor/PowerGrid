@@ -58,7 +58,7 @@ public class RotorSoundInstance extends AbstractTickableSoundInstance {
                 return;
             var playerPos = player.blockPosition();
             behaviour.forEachSegment(segment -> {
-                if(closest.value == null) {
+                if(closest.getValue() == null) {
                     closest.setValue(segment.getPos());
                 } else {
                     var dCurrent = closest.getValue().distSqr(playerPos);

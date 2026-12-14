@@ -94,7 +94,7 @@ public class FloatProperty extends ComponentProperty<Float> {
             return defaultValue;
         if(element.getId() != Tag.TAG_FLOAT)
             return defaultValue;
-        var value = ((FloatTag) element).getAsFloat();
+        var value = element.asFloat().orElse(0.0f);
         return limit(value);
     }
 

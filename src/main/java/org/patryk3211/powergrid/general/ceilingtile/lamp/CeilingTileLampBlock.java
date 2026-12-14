@@ -126,7 +126,6 @@ public class CeilingTileLampBlock extends ElectricBlock implements IBE<CeilingTi
         }
     }
 
-    @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ModdedBlocks.FACTORY_LIGHT.asStack();
     }

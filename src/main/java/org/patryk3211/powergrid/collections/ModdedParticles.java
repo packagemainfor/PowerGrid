@@ -16,7 +16,7 @@
 package org.patryk3211.powergrid.collections;
 
 import com.mojang.serialization.MapCodec;
-import dev.architectury.registry.registries.DeferredRegister;
+import org.patryk3211.powergrid.utility.registries.DeferredRegister;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;

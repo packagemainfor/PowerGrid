@@ -17,7 +17,6 @@ package org.patryk3211.powergrid.circuits.components;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -33,6 +32,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.patryk3211.powergrid.PowerGrid;
+import org.patryk3211.powergrid.circuits.components.fabric.ComponentRegistryImpl;
 
 import java.util.Optional;
 
@@ -46,9 +46,8 @@ public class ComponentRegistry {
                     Codec.optionalField("tag", TagKey.codec(Registries.ITEM), false).forGetter(ComponentItemEntry::tag)
             ).apply(instance, ComponentItemEntry::new));
 
-    @ExpectPlatform
     public static Iterable<Component> entries() {
-        throw new AssertionError();
+        return ComponentRegistryImpl.entries();
     }
 
     @Contract("_, null -> null")
@@ -114,14 +113,12 @@ public class ComponentRegistry {
     }
 
     @NotNull
-    @ExpectPlatform
     public static Identifier getId(@NotNull Component component) {
-        throw new AssertionError();
+        return ComponentRegistryImpl.getId(component);
     }
 
     @NotNull
-    @ExpectPlatform
     public static Component get(@NotNull Identifier id) {
-        throw new AssertionError();
+        return ComponentRegistryImpl.get(id);
     }
 }

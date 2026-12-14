@@ -20,9 +20,15 @@ import com.zurrtum.create.api.contraption.BlockMovementChecks;
 import com.zurrtum.create.api.registry.CreateRegistries;
 import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
-import dev.architectury.event.events.common.*;
-import dev.architectury.injectables.annotations.ExpectPlatform;
-import dev.architectury.registry.registries.DeferredRegister;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import org.patryk3211.powergrid.utility.registries.DeferredRegister;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,6 +64,7 @@ import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBlock;
 import org.patryk3211.powergrid.electricity.wire.EntityWireInteraction;
 import org.patryk3211.powergrid.electricity.wire.WireItem;
 import org.patryk3211.powergrid.equipment.thunder.LightningRodMovementBehaviour;
+import org.patryk3211.powergrid.fabric.PowerGridImpl;
 import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryItem;
 import org.patryk3211.powergrid.kinetics.punchcard.PunchCardReaderBlockEntity;
 import org.patryk3211.powergrid.network.packets.NegotiateSyncC2SPacket;
@@ -82,7 +89,7 @@ public class PowerGrid {
 		ElectricalNetwork.LOGGER = LOGGER;
 
 		NativeMNA.tryLoad();
-		if(dev.architectury.platform.Platform.isModLoaded("sable")) {
+		if(FabricLoader.getInstance().isModLoaded("sable")) {
 			SableUtils.makeFullProxy();
 		} else {
 			SableUtils.makeDummyProxy();
@@ -101,17 +108,20 @@ public class PowerGrid {
 	}
 
 	public static void registerArchitecturyEvents() {
-		TickEvent.ServerLevelTick.SERVER_LEVEL_PRE.register(GlobalElectricNetworks::preTick);
-		TickEvent.ServerLevelTick.SERVER_LEVEL_POST.register(GlobalElectricNetworks::postTick);
-		TickEvent.SERVER_POST.register(EntityWireInteraction::postTick);
-		LifecycleEvent.SERVER_LEVEL_UNLOAD.register(GlobalElectricNetworks::unloadWorld);
-        LifecycleEvent.SETUP.register(PowerGrid::setup);
-		CommandRegistrationEvent.EVENT.register(ModdedCommands::register);
-		PlayerEvent.PLAYER_JOIN.register(PowerGrid::playerJoin);
-		PlayerEvent.PLAYER_QUIT.register(PowerGrid::playerQuit);
-		PlayerEvent.CHANGE_DIMENSION.register(PowerGrid::playerChangeDimension);
-		InteractionEvent.RIGHT_CLICK_BLOCK.register(WireItem::useOn);
-    TickEvent.PLAYER_PRE.register(PowerGrid::playerPre);
+		ServerTickEvents.START_LEVEL_TICK.register(GlobalElectricNetworks::preTick);
+		ServerTickEvents.END_LEVEL_TICK.register(GlobalElectricNetworks::postTick);
+		ServerTickEvents.END_SERVER_TICK.register(EntityWireInteraction::postTick);
+		ServerLevelEvents.UNLOAD.register((server, world) -> GlobalElectricNetworks.unloadWorld(world));
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> setup());
+		CommandRegistrationCallback.EVENT.register(ModdedCommands::register);
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerJoin(handler.player));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> playerQuit(handler.player));
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> playerChangeDimension(player, origin.dimension(), destination.dimension()));
+		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> WireItem.useOn(player, hand, hitResult.getBlockPos(), hitResult.getDirection()));
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for(var player : server.getPlayerList().getPlayers())
+				playerPre(player);
+		});
 	}
 
 	private static void setup() {
@@ -183,7 +193,7 @@ public class PowerGrid {
 		FAN_PROCESSING_TYPES.register();
 		ModdedParticles.PARTICLE_TYPES.register();
 
-		MovementBehaviour.REGISTRY.register(Blocks.LIGHTNING_ROD, new LightningRodMovementBehaviour());
+		MovementBehaviour.REGISTRY.register(Blocks.LIGHTNING_ROD.asList().getFirst(), new LightningRodMovementBehaviour());
 		registerBlockMovementChecks();
 	}
 
@@ -202,9 +212,8 @@ public class PowerGrid {
 		return asResource("textures/" + path + ".png");
 	}
 
-	@ExpectPlatform
 	public static AbstractPowerGridRegistrate createRegistrate() {
-		throw new AssertionError();
+		return PowerGridImpl.createRegistrate();
 	}
 
 	public static void registerRecipes() {
@@ -224,9 +233,8 @@ public class PowerGrid {
 		});
 	}
 
-	@ExpectPlatform
 	public static void finalizeRegistrate() {
-		throw new AssertionError();
+		PowerGridImpl.finalizeRegistrate();
 	}
 
 	private static Platform platform = null;
@@ -241,13 +249,7 @@ public class PowerGrid {
 			platform = switch(str.toLowerCase()) {
 				case "fabric" -> Platform.FABRIC;
 				case "forge" -> Platform.NEOFORGE;
-				case "auto" -> {
-					if(dev.architectury.platform.Platform.isNeoForge())
-						yield Platform.NEOFORGE;
-					if(dev.architectury.platform.Platform.isFabric())
-						yield Platform.FABRIC;
-					throw new IllegalStateException("Cannot detect current platform");
-				}
+				case "auto" -> Platform.FABRIC;
 				default -> throw new IllegalArgumentException("Unknown output platform specified, allowed values: [fabric, forge]");
 			};
 		}

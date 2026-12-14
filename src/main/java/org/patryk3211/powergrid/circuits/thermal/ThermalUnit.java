@@ -127,7 +127,7 @@ public class ThermalUnit {
     }
 
     public void read(CompoundTag nbt) {
-        temperature = nbt.getFloat(getKey());
+        temperature = nbt.getFloat(getKey()).orElse(0f);
         if(temperature >= overheatTemperature)
             overheatTicks = ThermalBehaviour.OVERHEAT_TICKS;
         temperatureChanged();

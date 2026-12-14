@@ -81,7 +81,6 @@ public class ModIcons extends AllIcons {
         return new ModIcons(x, ++y);
     }
 
-    @Override
     @Environment(EnvType.CLIENT)
     public void bind() {
         RenderSystem.setShaderTexture(0, ICON_ATLAS);
@@ -93,7 +92,6 @@ public class ModIcons extends AllIcons {
         GuiCompat.blit(graphics, ICON_ATLAS, x, y, 0, (float)this.iconX, (float)this.iconY, 16, 16, ATLAS_SIZE, ATLAS_SIZE);
     }
 
-    @Override
     @Environment(EnvType.CLIENT)
     public void render(PoseStack ms, SubmitNodeCollector buffer, int color) {
         var builder = RenderCompat.getBuffer(buffer, net.minecraft.client.renderer.rendertype.RenderTypes.text(ICON_ATLAS));

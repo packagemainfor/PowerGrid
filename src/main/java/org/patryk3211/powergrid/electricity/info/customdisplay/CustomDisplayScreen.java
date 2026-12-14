@@ -108,7 +108,6 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
         //equationField.tick();
     }
 
-    @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
         var result = super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
         if(getFocused() == equationField)
@@ -129,7 +128,6 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
         }
     }
 
-    @Override
     protected void renderBg(GuiGraphicsExtractor context, float partialTick, int mouseX, int mouseY) {
         int bgX = getLeftOfCentered(WIDTH);
         context.blit(TEXTURE, bgX, topPos, 0, 0, WIDTH, HEIGHT);

@@ -15,8 +15,8 @@
  */
 package org.patryk3211.powergrid.circuits.schematic;
 
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -52,7 +52,7 @@ public class CircuitSchematicItem extends Item {
 
     
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        var player = EnvExecutor.getInEnv(Env.CLIENT, () -> ClientSideAccess::player)
+        var player = EnvExecutor.getInEnv(Env.CLIENT, ClientSideAccess::player)
                 .map(Player::isCreative)
                 .orElse(false);
         if(tooltipFlag.isCreative() || player) {

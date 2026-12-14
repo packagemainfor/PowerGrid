@@ -16,7 +16,6 @@
 package org.patryk3211.powergrid.network.packets;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import dev.architectury.networking.NetworkManager;
 import io.netty.buffer.AbstractByteBufAllocator;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;

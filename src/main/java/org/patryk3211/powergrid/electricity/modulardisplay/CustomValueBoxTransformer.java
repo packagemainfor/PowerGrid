@@ -17,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 
 public class CustomValueBoxTransformer extends ValueBoxTransform {
 
-    @Override
     public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
         int slot = blockEntity.lastHitSlot;
         int col = slot % 2;
@@ -86,7 +85,6 @@ public class CustomValueBoxTransformer extends ValueBoxTransform {
         return bestDist < 0.2;
     }
 
-    @Override
     public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
         float yRot = AngleHelper.horizontalAngle(
                 state.getValue(ModularDisplayBlock.HORIZONTAL_FACING)

@@ -54,7 +54,6 @@ public class InductionRotorBlock extends AbstractRotorBlock implements IBE<Induc
         return ModdedConfigs.server().kinetics.generatorControls.generatorInductionRotorInertia.getF();
     }
 
-    @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         withBlockEntityDo(level, pos, InductionRotorBlockEntity::neighborsChanged);
         super.neighborChanged(state, level, pos, neighborBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), movedByPiston);

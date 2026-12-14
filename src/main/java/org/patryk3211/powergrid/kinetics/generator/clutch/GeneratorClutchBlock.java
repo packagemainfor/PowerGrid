@@ -91,7 +91,6 @@ public class GeneratorClutchBlock extends DirectionalKineticBlock implements IBE
         return SHAPER.get(state.getValue(FACING));
     }
 
-    @Override
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean isMoving) {
         if(world.isClientSide())
             return;
@@ -133,7 +132,6 @@ public class GeneratorClutchBlock extends DirectionalKineticBlock implements IBE
         return true;
     }
 
-    @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return getBlockEntityOptional(level, pos)
                 .map(GeneratorClutchBlockEntity::getRedstoneOutput)

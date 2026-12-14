@@ -16,9 +16,9 @@
 package org.patryk3211.powergrid.collections;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import com.zurrtum.create.catnip.config.ConfigBase;
 import org.patryk3211.powergrid.config.*;
+import org.patryk3211.powergrid.collections.fabric.ModdedConfigsImpl;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -60,9 +60,8 @@ public class ModdedConfigs {
         return config;
     }
 
-    @ExpectPlatform
     public static void registerPlatform() {
-        throw new AssertionError();
+        ModdedConfigsImpl.registerPlatform();
     }
 
     public static void register() {

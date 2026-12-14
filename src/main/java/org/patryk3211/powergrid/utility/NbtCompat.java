@@ -31,9 +31,6 @@ public class NbtCompat {
         return readBlockPos(tag, name).orElse(fallback);
     }
 
-    public static void storeBlockPos(net.minecraft.world.level.storage.ValueOutput out, String name, BlockPos pos) {
-        out.putIntArray(name, new int[]{pos.getX(), pos.getY(), pos.getZ()});
-    }
 
     public static void put(net.minecraft.world.level.storage.ValueOutput out, String name, Tag tag) {
         if (tag instanceof CompoundTag c) out.store(name, CompoundTag.CODEC, c);

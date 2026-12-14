@@ -46,7 +46,7 @@ public class BlockTrace {
             return hit;
         }, (innerContext) -> {
             var heading = start.subtract(end);
-            return BlockHitResult.miss(end, Direction.getNearest(heading.x, heading.y, heading.z), BlockPos.containing(end));
+            return BlockHitResult.miss(end, Direction.getNearest((int) heading.x, (int) heading.y, (int) heading.z, null), BlockPos.containing(end));
         });
     }
 
@@ -62,7 +62,7 @@ public class BlockTrace {
             return hit;
         }, (innerContext) -> {
             var heading = start.subtract(end);
-            return BlockHitResult.miss(end, Direction.getNearest(heading.x, heading.y, heading.z), BlockPos.containing(end));
+            return BlockHitResult.miss(end, Direction.getNearest((int) heading.x, (int) heading.y, (int) heading.z, null), BlockPos.containing(end));
         });
     }
 

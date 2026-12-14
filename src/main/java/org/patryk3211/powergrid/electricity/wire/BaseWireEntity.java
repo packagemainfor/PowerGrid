@@ -321,7 +321,7 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     protected void readAdditionalSaveData(CompoundTag nbt) {
         if(nbt.contains("Item")) {
             var itemTag = nbt.getCompoundOrEmpty("Item");
-            var readItem = BuiltInRegistries.ITEM.get(Identifier.parse(itemTag.getStringOr("Id", "")));
+            var readItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemTag.getStringOr("Id", "")));
             if(!IWire.isWire(level(), readItem))
                 throw new IllegalStateException("WireEntity item must be a WireItem");
             setItem(readItem, itemTag.getIntOr("Count", 0));

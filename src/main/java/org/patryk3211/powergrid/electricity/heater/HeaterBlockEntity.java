@@ -80,7 +80,7 @@ public class HeaterBlockEntity extends ElectricBlockEntity implements IHaveGoggl
         assert level != null;
         if(this.state != state) {
             this.state = state;
-            level.blockUpdated(worldPosition, getBlockState().getBlock());
+            level.updateNeighborsAt(worldPosition, getBlockState().getBlock(), null);
         }
     }
 

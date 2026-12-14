@@ -97,9 +97,9 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
     @Override
     public void initialize() {
         super.initialize();
-        if(rod.value == 1)
+        if(rod.getValue() == 1)
             state = 2;
-        if(rod.value == 0)
+        if(rod.getValue() == 0)
             state = 0;
         if(wire == null && isClosed())
             electricBehaviour.rebuildCircuit(false);
@@ -233,14 +233,12 @@ public class HvSwitchBlockEntity extends ElectricKineticBlockEntity implements S
             notifyUpdate();
     }
 
-    @Override
     public void tickAudio() {
         assert level != null;
-        super.tickAudio();
         var newState = 1;
-        if(rod.value == 1)
+        if(rod.getValue() == 1)
             newState = 2;
-        if(rod.value == 0)
+        if(rod.getValue() == 0)
             newState = 0;
         if(newState != state) {
             state = newState;

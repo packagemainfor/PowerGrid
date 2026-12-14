@@ -54,7 +54,7 @@ public class StringProperty extends ComponentProperty<String> {
             return defaultValue;
         if(element.getId() != Tag.TAG_STRING)
             return defaultValue;
-        var value = element.getAsString();
+        var value = element.asString().orElse("");
         return limit(value);
     }
 

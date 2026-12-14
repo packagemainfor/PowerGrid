@@ -16,7 +16,6 @@
 package org.patryk3211.powergrid.electricity.electromagnet;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -58,11 +57,6 @@ public class ElectromagnetBlockEntity extends ElectricBlockEntity {
     public void buildCircuit(CircuitBuilder builder) {
         builder.setTerminalCount(2);
         wire = builder.connect(resistance(), builder.terminalNode(0), builder.terminalNode(1));
-    }
-
-    @ExpectPlatform
-    public static int tryTransferPower(ItemStack item, int power, boolean simulate) {
-        throw new AssertionError();
     }
 
     public float getFieldStrength() {

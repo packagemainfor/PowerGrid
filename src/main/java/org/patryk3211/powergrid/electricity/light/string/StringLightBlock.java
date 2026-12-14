@@ -21,7 +21,7 @@ import net.minecraft.world.level.material.PushReaction;
 public class StringLightBlock extends AirBlock {
     public StringLightBlock(Properties properties) {
         super(properties.lightLevel(state -> 5)
-                .noCollission()
+                .noCollision()
                 .noLootTable()
                 .noOcclusion()
                 .replaceable()

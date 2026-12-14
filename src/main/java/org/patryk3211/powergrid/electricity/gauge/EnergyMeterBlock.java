@@ -2,7 +2,7 @@ package org.patryk3211.powergrid.electricity.gauge;
 
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.foundation.block.IBE;
-import dev.architectury.registry.menu.MenuRegistry;
+import org.patryk3211.powergrid.utility.MenuCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -50,7 +50,7 @@ public class EnergyMeterBlock extends HorizontalElectricBlock implements IBE<Ene
         if(level.isClientSide())
             return InteractionResult.SUCCESS;
         withBlockEntityDo(level, pos, be -> {
-            MenuRegistry.openExtendedMenu((ServerPlayer) player, be, buf -> be.sendToMenu(new RegistryFriendlyByteBuf(buf, level.registryAccess())));
+            MenuCompat.openExtendedMenu((ServerPlayer) player, be, buf -> be.sendToMenu(buf));
         });
         return InteractionResult.SUCCESS;
     }

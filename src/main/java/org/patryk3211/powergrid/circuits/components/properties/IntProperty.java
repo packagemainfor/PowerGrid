@@ -57,7 +57,7 @@ public class IntProperty extends ComponentProperty<Integer> {
             return defaultValue;
         if(element.getId() != Tag.TAG_INT)
             return defaultValue;
-        var value = ((IntTag) element).getAsInt();
+        var value = element.asInt().orElse(0);
         return limit(value);
     }
 

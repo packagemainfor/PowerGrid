@@ -1,6 +1,7 @@
 package org.patryk3211.powergrid.utility;
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
+import org.patryk3211.powergrid.utility.fabric.PlayerLookupImpl;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.MinecraftServer;
@@ -81,9 +82,8 @@ public final class PlayerLookup {
      * @return the players tracking the entity
      * @throws IllegalArgumentException if the entity is not in a server world
      */
-    @ExpectPlatform
     public static Collection<ServerPlayer> tracking(Entity entity) {
-        throw new AssertionError();
+        return PlayerLookupImpl.tracking(entity);
     }
 
     /**
@@ -114,7 +114,7 @@ public final class PlayerLookup {
     public static Collection<ServerPlayer> tracking(ServerLevel world, BlockPos pos) {
         Objects.requireNonNull(pos, "BlockPos cannot be null");
 
-        return tracking(world, new ChunkPos(pos));
+        return tracking(world, ChunkPos.containing(pos));
     }
 
     /**

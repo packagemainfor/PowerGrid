@@ -115,7 +115,7 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
                 var resistance = props.getFloatOr("powergrid:tube_anode_resistance", 0f);
                 var kg = ElectronTubeWire.calculateKg1(
                         1, 0,
-                        props.getFloat(GAIN.id().toString()),
+                        props.getFloat(GAIN.id().toString()).orElse(0f),
                         K_P.defaultValue(),
                         K_VB.defaultValue(),
                         EX.defaultValue(),
@@ -124,7 +124,7 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
                 props.putFloat(K_G.id().toString(), kg);
                 props.remove("powergrid:tube_anode_resistance");
             } else if (props.contains(K_G.id().toString())) {
-                var kg = props.getFloat(K_G.id().toString());
+                var kg = props.getFloat(K_G.id().toString()).orElse(0f);
                 PowerGrid.LOGGER.info("Migrating electron tube k_g from {} to {} for Koren model", kg, kg * 2);
                 props.putFloat(K_G.id().toString(), kg * 2f);
             }

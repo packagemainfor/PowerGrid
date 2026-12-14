@@ -21,8 +21,8 @@ import net.minecraft.world.level.storage.ValueInput;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.catnip.theme.Color;
@@ -138,10 +138,12 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
     @Override
     protected void read(ValueInput compound, boolean clientPacket) {
         super.read(compound, clientPacket);
-        var samples = compound.getListOrEmpty("Samples");
-        sampleBuffer = new float[samples.size()];
+        var samples = compound.listOrEmpty("Samples", com.mojang.serialization.Codec.FLOAT);
+        var sampleList = new java.util.ArrayList<Float>();
+        samples.forEach(sampleList::add);
+        sampleBuffer = new float[sampleList.size()];
         for(int i = 0; i < sampleBuffer.length; ++i) {
-            sampleBuffer[i] = samples.getFloatOr(i, 0f);
+            sampleBuffer[i] = sampleList.get(i);
         }
         head = compound.getIntOr("Head", 0);
         maxValue = MAX_VALUES[gaugeValue.getValue()];
@@ -157,11 +159,10 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
     @Override
     protected void write(ValueOutput compound, boolean clientPacket) {
         super.write(compound, clientPacket);
-        var samples = new ListTag();
+        var samples = compound.list("Samples", com.mojang.serialization.Codec.FLOAT);
         for(int i = 0; i < sampleBuffer.length; ++i) {
-            samples.add(FloatTag.valueOf(sampleBuffer[i]));
+            samples.add(sampleBuffer[i]);
         }
-        compound.store("Samples", net.minecraft.nbt.CompoundTag.CODEC, samples);
         compound.putInt("Head", head);
         compound.putInt("Color", color.ordinal());
     }
@@ -203,8 +204,7 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
 
     
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        return EnvExecutor.getInEnv(Env.CLIENT, () -> () -> {
+        return EnvExecutor.getInEnv(Env.CLIENT, () -> {
             var target = ClientSideAccess.getHitResult();
             if(target.getType() == HitResult.Type.BLOCK) {
                 var hit = (BlockHitResult) target;

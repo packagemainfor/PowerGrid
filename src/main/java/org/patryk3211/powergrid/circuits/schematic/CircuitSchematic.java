@@ -129,8 +129,8 @@ public class CircuitSchematic {
                 fullPixelTraces = tag.getBooleanOr("FullPixelTraces", false);
             }
 
-            front.deserialize(tag.getLongArray("Front"), fullPixelTraces);
-            back.deserialize(tag.getLongArray("Back"), fullPixelTraces);
+            front.deserialize(tag.getLongArray("Front").orElse(new long[0]), fullPixelTraces);
+            back.deserialize(tag.getLongArray("Back").orElse(new long[0]), fullPixelTraces);
 
             if (tag.contains("Name")) {
                 name = tag.getStringOr("Name", "");

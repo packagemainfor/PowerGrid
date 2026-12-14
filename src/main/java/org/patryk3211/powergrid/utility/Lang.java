@@ -23,7 +23,7 @@ import org.patryk3211.powergrid.PowerGrid;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Lang extends com.zurrtum.create.catnip.lang.Lang {
+public class Lang extends com.zurrtum.create.client.catnip.lang.Lang {
     public static MutableComponent translateDirect(String key, Object... args) {
         return builder().translate(key, args).component();
     }

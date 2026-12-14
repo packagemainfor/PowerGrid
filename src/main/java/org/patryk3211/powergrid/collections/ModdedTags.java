@@ -19,11 +19,11 @@ import org.patryk3211.powergrid.config.CServer;
 import org.patryk3211.powergrid.collections.ModdedConfigs;
 import net.minecraft.commands.CommandSourceStack;
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import org.patryk3211.powergrid.PowerGrid;
+import org.patryk3211.powergrid.collections.fabric.ModdedTagsImpl;
 
 public class ModdedTags {
     public static final String FORGE_NAMESPACE = "c";
@@ -101,19 +101,16 @@ public class ModdedTags {
         }
     }
 
-    @ExpectPlatform
     public static TagKey<net.minecraft.world.level.block.Block> blockTag(Identifier id) {
-        throw new AssertionError();
+        return ModdedTagsImpl.blockTag(id);
     }
 
-    @ExpectPlatform
     public static TagKey<net.minecraft.world.item.Item> itemTag(Identifier id) {
-        throw new AssertionError();
+        return ModdedTagsImpl.itemTag(id);
     }
 
-    @ExpectPlatform
     public static TagKey<EntityType<?>> entityTag(Identifier id) {
-        throw new AssertionError();
+        return ModdedTagsImpl.entityTag(id);
     }
 
     public static TagKey<net.minecraft.world.item.Item> forgeItemTag(String path) {

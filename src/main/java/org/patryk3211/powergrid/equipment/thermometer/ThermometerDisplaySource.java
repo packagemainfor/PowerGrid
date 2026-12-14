@@ -71,7 +71,6 @@ public class ThermometerDisplaySource extends PercentOrProgressBarDisplaySource 
         return "thermometer";
     }
 
-    @Override
     @Environment(EnvType.CLIENT)
     public void initConfigurationWidgets(DisplayLinkContext context, ModularGuiLineBuilder builder, boolean isFirstLine) {
         super.initConfigurationWidgets(context, builder, isFirstLine);

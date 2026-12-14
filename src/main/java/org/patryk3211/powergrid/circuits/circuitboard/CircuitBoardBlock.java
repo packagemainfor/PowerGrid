@@ -18,7 +18,7 @@ package org.patryk3211.powergrid.circuits.circuitboard;
 import org.patryk3211.powergrid.utility.DirectionCompat;
 
 import com.zurrtum.create.foundation.block.IBE;
-import dev.architectury.registry.menu.MenuRegistry;
+import org.patryk3211.powergrid.utility.MenuCompat;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -181,7 +181,7 @@ public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoard
 
     
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        var stack = super.getCloneItemStack(level, pos, state);
+        var stack = super.getCloneItemStack(level, pos, state, false);
         withBlockEntityDo(level, pos, be -> {
             var tag = new CompoundTag();
             tag.put("Schematic", be.getSchematic().serializeNbt(level.registryAccess()));
@@ -356,7 +356,7 @@ public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoard
                 return InteractionResult.SUCCESS;
             } else if(player.isCreative() && player instanceof ServerPlayer sp
                     && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()) {
-                MenuRegistry.openExtendedMenu(sp, new MenuProvider() {
+                MenuCompat.openExtendedMenu(sp, new MenuProvider() {
                     @Override
                     public Component getDisplayName() {
                         return Component.literal("Circuit");
@@ -368,7 +368,7 @@ public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoard
                             return null;
                         return CircuitBoardEditMenu.create(i, inventory, be);
                     }
-                }, buf -> be.sendToMenu(new RegistryFriendlyByteBuf(buf.unwrap(), level.registryAccess())));
+                }, buf -> be.sendToMenu(buf));
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
@@ -391,7 +391,6 @@ public class CircuitBoardBlock extends ElectricBlock implements IBE<CircuitBoard
                         .component());
             }
         }
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 
     @Override

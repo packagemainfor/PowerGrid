@@ -75,10 +75,6 @@ public class BlockBuilder<T extends Block, P> extends AbstractBuilder<Block, T, 
         return this;
     }
 
-    public BlockBuilder<T, P> color(NonNullSupplier<Supplier<net.minecraft.client.color.block.BlockColor>> colorHandler) {
-        return this;
-    }
-
     public BlockBuilder<T, P> simpleItem() {
         item().register();
         return this;

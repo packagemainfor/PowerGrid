@@ -17,8 +17,8 @@ package org.patryk3211.powergrid.collections;
 
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 import com.tterrag.registrate.util.entry.RegistryEntry;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import it.unimi.dsi.fastutil.objects.*;
 import net.minecraft.client.Minecraft;
 
@@ -42,7 +42,7 @@ public class ItemDisplay {
 
         static {
             MutableObject<Predicate<Item>> isItem3d = new MutableObject<>(item -> false);
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
+            EnvExecutor.runInEnv(Env.CLIENT, () -> {
                 isItem3d.setValue(item -> {
                     ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
                     BakedModel model = itemRenderer.getModel(new ItemStack(item), null, null, 0);

@@ -157,7 +157,7 @@ public interface IElectric extends IWrenchable {
         }
 
         var result = WireItem.connect(world, context.getItemInHand(), context.getPlayer(), endpoint1, endpoint2);
-        return result.getResult();
+        return result;
     }
 
     static InteractionResult makeHangingWireConnection(Level world, BlockWireEndpoint endpoint1, BlockWireEndpoint endpoint2, UseOnContext context) {
@@ -209,7 +209,7 @@ public interface IElectric extends IWrenchable {
 
         // The amount of used items dictates the resistance of a connection,
         // to make sure everything is fair.
-        var entity = HangingWireEntity.create(serverWorld, endpoint1, endpoint2, new ItemStack(stack.getItemHolder(), requiredItemCount), null);
+        var entity = HangingWireEntity.create(serverWorld, endpoint1, endpoint2, new ItemStack(stack.typeHolder(), requiredItemCount), null);
 
         if(context.getPlayer() != null) {
             var offItem = context.getPlayer().getOffhandItem();

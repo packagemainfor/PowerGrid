@@ -181,7 +181,7 @@ public class CommutatorBlockEntity extends RotorBlockEntity implements IElectric
             List<TransmissionLinePart> wires = null;
             ElectricBehaviour oldBehaviour = electricBehaviour;
             source = oldSource;
-            if(proxyTarget.value == null && source != null && !(electricBehaviour instanceof ProxyElectricBehaviour)) {
+            if(proxyTarget.getValue() == null && source != null && !(electricBehaviour instanceof ProxyElectricBehaviour)) {
                 // Not going to be a proxy and we have a good behavior.
                 source.setResistance(resistance);
             } else {

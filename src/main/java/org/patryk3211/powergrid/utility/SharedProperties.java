@@ -26,7 +26,7 @@ public class SharedProperties {
 
     public static BlockBehaviour.Properties copperMetal() {
         return BlockBehaviour.Properties.of()
-                .mapColor(MapColor.COPPER)
+                .mapColor(MapColor.COLOR_ORANGE)
                 .strength(2.0f, 6.0f)
                 .sound(SoundType.COPPER)
                 .requiresCorrectToolForDrops();

@@ -21,7 +21,7 @@ public class FactoryLightLightBlock extends Block implements IBE<FactoryLightLig
     public FactoryLightLightBlock(Properties properties) {
         super(properties
                 .lightLevel(state -> state.getValue(POWER) == 1 ? ILightBulb.LIGHT_LEVEL_FULL_POWER : ILightBulb.LIGHT_LEVEL_LOW_POWER)
-                .noCollission()
+                .noCollision()
                 .noLootTable()
                 .noOcclusion()
                 .replaceable()

@@ -18,7 +18,7 @@ public class SimplePowerGridTrigger extends CriterionTriggerBase<SimplePowerGrid
     }
 
     public void trigger(ServerPlayer player) {
-        super.trigger(player, null);
+        super.trigger(player, java.util.List.of());
     }
 
     public Instance instance() {

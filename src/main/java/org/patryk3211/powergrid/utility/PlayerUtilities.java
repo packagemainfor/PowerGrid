@@ -15,8 +15,9 @@
  */
 package org.patryk3211.powergrid.utility;
 
+import org.patryk3211.powergrid.utility.fabric.PlayerUtilitiesImpl;
+
 import com.google.common.collect.Sets;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,18 +71,15 @@ public class PlayerUtilities {
         return Sets.symmetricDifference(players1, players2);
     }
 
-    @ExpectPlatform
     public static boolean isFake(Player player) {
-        throw new AssertionError();
+        return PlayerUtilitiesImpl.isFake(player);
     }
 
-    @ExpectPlatform
     public static boolean cancelBreak(Level world, BlockPos pos, Player player) {
-        throw new AssertionError();
+        return PlayerUtilitiesImpl.cancelBreak(world, pos, player);
     }
 
-    @ExpectPlatform
     public static float getReachDistance(Player player) {
-        throw new AssertionError();
+        return PlayerUtilitiesImpl.getReachDistance(player);
     }
 }

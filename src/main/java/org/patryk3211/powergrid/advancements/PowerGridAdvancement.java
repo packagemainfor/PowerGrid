@@ -65,7 +65,7 @@ public class PowerGridAdvancement {
 
     public boolean isAlreadyAwardedTo(Player player) {
         if (player instanceof ServerPlayer sp) {
-            AdvancementHolder advancement = sp.getServer().getAdvancements().get(PowerGrid.asResource(this.id));
+            AdvancementHolder advancement = sp.level().getServer().getAdvancements().get(PowerGrid.asResource(this.id));
             return advancement == null || sp.getAdvancements().getOrStartProgress(advancement).isDone();
         } else {
             return true;

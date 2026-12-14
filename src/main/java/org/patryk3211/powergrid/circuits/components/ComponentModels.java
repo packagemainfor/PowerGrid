@@ -15,13 +15,13 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 
 import net.minecraft.resources.Identifier;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
+import org.patryk3211.powergrid.circuits.components.fabric.ComponentModelsImpl;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -56,8 +56,7 @@ public class ComponentModels {
         return ids;
     }
 
-    @ExpectPlatform
     public static BakedModel getModel(PlacedComponent placed) {
-        throw new AssertionError();
+        return ComponentModelsImpl.getModel(placed);
     }
 }

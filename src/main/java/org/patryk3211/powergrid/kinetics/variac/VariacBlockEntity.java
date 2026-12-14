@@ -119,7 +119,6 @@ public class VariacBlockEntity extends TunedBlockEntity implements IHaveGoggleIn
     
     @Environment(EnvType.CLIENT)
     public void tickAudio() {
-        super.tickAudio();
         SoundScapes.play(SoundScapes.AmbienceGroup.HUM, worldPosition, 1, lastCurrent / 20);
     }
 

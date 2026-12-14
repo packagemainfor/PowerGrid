@@ -60,7 +60,6 @@ public abstract class ElectricBlock extends Block implements IElectric {
 
     @Override
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
-        IBE.onRemove(state, world, pos, newState);
     }
 
     @Override

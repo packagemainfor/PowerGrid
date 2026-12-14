@@ -56,7 +56,7 @@ public class TransmissionLinePart extends ElectricWire {
         this.global = global;
         this.owner = owner;
         this.persistentOwnerId = id;
-        this.lastKnownChunk = new ChunkPos(owner.blockPosition());
+        this.lastKnownChunk = ChunkPos.containing(owner.blockPosition());
         global.registerPart(persistentOwnerId, this);
     }
 
@@ -129,7 +129,7 @@ public class TransmissionLinePart extends ElectricWire {
         assert owner != null : "Node already unloaded";
         if(ModdedConfigs.logsEnabled())
             PowerGrid.LOGGER.debug("{}: Unloading part, UUID={}, chunk={}", line, persistentOwnerId, lastKnownChunk);
-        lastKnownChunk = new ChunkPos(owner.blockPosition());
+        lastKnownChunk = ChunkPos.containing(owner.blockPosition());
         global.bounty(persistentOwnerId, lastKnownChunk);
         owner = null;
     }
@@ -196,9 +196,9 @@ public class TransmissionLinePart extends ElectricWire {
             tag.putInt("ComplexOwner", id.sub());
         }
         if(owner != null)
-            lastKnownChunk = new ChunkPos(owner.blockPosition());
-        tag.putInt("X", lastKnownChunk.x);
-        tag.putInt("Z", lastKnownChunk.z);
+            lastKnownChunk = ChunkPos.containing(owner.blockPosition());
+        tag.putInt("X", lastKnownChunk.x());
+        tag.putInt("Z", lastKnownChunk.z());
         tag.putDouble("Resistance", resistance);
         return tag;
     }

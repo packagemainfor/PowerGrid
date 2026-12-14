@@ -16,8 +16,8 @@
 package org.patryk3211.powergrid.equipment.portablebattery;
 
 import com.zurrtum.create.AllEnchantments;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
@@ -136,7 +136,7 @@ public class BatteryUtils {
     public static boolean isBarVisible(ItemStack stack, int energyPerUse, float minPower) {
         if(energyPerUse == 0)
             return false;
-        return EnvExecutor.getInEnv(Env.CLIENT, () -> ClientSideAccess::player)
+        return EnvExecutor.getInEnv(Env.CLIENT, ClientSideAccess::player)
                 .map(player -> {
                     var battery = getBattery(player);
                     if(battery != null && tryDrawEnergy(battery, energyPerUse) > minPower)
@@ -148,7 +148,7 @@ public class BatteryUtils {
     public static int getBarWidth(ItemStack stack, int energyPerUse, float minPower) {
         if(energyPerUse == 0)
             return 13;
-        return EnvExecutor.getInEnv(Env.CLIENT, () -> ClientSideAccess::player)
+        return EnvExecutor.getInEnv(Env.CLIENT, ClientSideAccess::player)
                 .map(player -> {
                     var battery = getBattery(player);
                     if(battery == null || tryDrawEnergy(battery, energyPerUse) <= minPower)
@@ -160,7 +160,7 @@ public class BatteryUtils {
     public static int getBarColor(ItemStack stack, int energyPerUse, float minPower) {
         if(energyPerUse == 0)
             return 0;
-        return EnvExecutor.getInEnv(Env.CLIENT, () -> ClientSideAccess::player)
+        return EnvExecutor.getInEnv(Env.CLIENT, ClientSideAccess::player)
                 .map(player -> {
                     var battery = getBattery(player);
                     if(battery == null || tryDrawEnergy(battery, energyPerUse) <= minPower)

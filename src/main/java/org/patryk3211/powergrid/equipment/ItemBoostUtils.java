@@ -1,13 +1,15 @@
 package org.patryk3211.powergrid.equipment;
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import com.zurrtum.create.AllRecipeTypes;
+import com.zurrtum.create.content.kinetics.deployer.ItemApplicationInput;
 import org.patryk3211.powergrid.collections.ModdedDataComponents;
 import org.patryk3211.powergrid.utility.Lang;
 
@@ -56,8 +58,14 @@ public class ItemBoostUtils {
         return true;
     }
 
-    @ExpectPlatform
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static RecipeHolder<?> findRecipe(Level level, ItemStack chip, ItemStack toBoost) {
-        throw new AssertionError();
+        var input = new ItemApplicationInput(toBoost, chip);
+        for(var type : AllRecipeTypes.DEPLOYER_RECIPES) {
+            var recipe = level.getRecipeManager().getRecipeFor((RecipeType) type, input, level);
+            if(recipe.isPresent())
+                return recipe.get();
+        }
+        return null;
     }
 }

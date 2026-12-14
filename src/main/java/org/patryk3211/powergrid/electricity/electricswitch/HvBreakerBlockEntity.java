@@ -97,7 +97,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
     public void trigger() {
         assert level != null;
         var redstone = level.getBestNeighborSignal(worldPosition) > 0;
-        if(redstone && !redstoneState && (charge.value == 1 || state)) {
+        if(redstone && !redstoneState && (charge.getValue() == 1 || state)) {
             state = !state;
             if(wire != null) {
                 wire.setState(state);
@@ -129,7 +129,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
                 level.playSound(null, worldPosition, SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundSource.BLOCKS,
                         volume, pitch);
             wasCharged = false;
-        } else if(charge.value == 1 && !wasCharged) {
+        } else if(charge.getValue() == 1 && !wasCharged) {
             level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS,
                     .25f, 1.5f);
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
@@ -156,7 +156,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
     public int getSignal() {
         if(state)
             return 15;
-        if(charge.value == 1)
+        if(charge.getValue() == 1)
             return 1;
         return 0;
     }
@@ -194,9 +194,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
         }
     }
 
-    @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         Lang.translate("gui.hv_breaker.status")
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip);
@@ -209,7 +207,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
             line = Lang.translate("gui.hv_breaker.open")
                     .style(ChatFormatting.GREEN);
         }
-        if(charge.value == 1) {
+        if(charge.getValue() == 1) {
             line.add(Lang.text(" - ").style(ChatFormatting.DARK_GRAY))
                     .add(Lang.translate("gui.hv_breaker.charged").style(ChatFormatting.YELLOW));
         }

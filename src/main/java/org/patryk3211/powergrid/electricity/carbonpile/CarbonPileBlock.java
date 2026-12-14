@@ -58,7 +58,6 @@ public class CarbonPileBlock extends Block implements IBE<CarbonPileBlockEntity>
 
     
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        IBE.onRemove(state, level, pos, newState);
         if(newState.getBlock() instanceof CarbonPileBlock && !newState.getValue(TOP)) {
             // IBE handles the regular block entity destruction.
             var blockEntity = level.getBlockEntity(pos);

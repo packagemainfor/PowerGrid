@@ -146,7 +146,6 @@ public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IA
         return axis == Direction.Axis.Z ? 3 : 6;
     }
 
-    @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                   LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
 
@@ -205,7 +204,7 @@ public class FactoryLightBlock extends HorizontalAxisElectricBlock implements IA
             }
         }
 
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        return state;
     }
 
     @Override

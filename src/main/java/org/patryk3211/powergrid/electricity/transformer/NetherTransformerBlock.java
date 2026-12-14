@@ -102,7 +102,6 @@ public class NetherTransformerBlock extends ElectricBlock implements IAcceptConn
                 0.0f, 0.04, 0.0f);
     }
 
-    @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         int y = switch(state.getValue(PART)) {
             case 0, 1 -> 1;
@@ -124,7 +123,6 @@ public class NetherTransformerBlock extends ElectricBlock implements IAcceptConn
         return state;
     }
 
-    @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ModdedBlocks.TRANSFORMER_CORE.asStack();
     }

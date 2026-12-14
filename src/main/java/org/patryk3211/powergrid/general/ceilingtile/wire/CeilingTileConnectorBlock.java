@@ -76,7 +76,6 @@ public class CeilingTileConnectorBlock extends ElectricBlock implements IBE<Ceil
         ));
     }
 
-    @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ModdedBlocks.WIRE_CONNECTOR.asStack();
     }

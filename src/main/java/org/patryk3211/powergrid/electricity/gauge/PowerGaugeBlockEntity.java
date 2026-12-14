@@ -182,7 +182,6 @@ public class PowerGaugeBlockEntity extends GaugeBlockEntity {
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         Lang.builder().translate("gui.power_meter.title")
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip);

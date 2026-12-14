@@ -74,7 +74,7 @@ public class EnumProperty<T extends Enum<T>> extends ComponentProperty<T> {
             return defaultValue;
         if(element.getId() != Tag.TAG_INT)
             return defaultValue;
-        var value = ((IntTag) element).getAsInt();
+        var value = element.asInt().orElse(0);
         return values[ordinalMap[value]];
     }
 

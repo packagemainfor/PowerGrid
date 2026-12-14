@@ -15,26 +15,23 @@
  */
 package org.patryk3211.powergrid.collections;
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.world.level.material.Fluid;
+import org.patryk3211.powergrid.collections.fabric.ModdedFluidsImpl;
 
 public class ModdedFluids {
-    @ExpectPlatform
     public static Fluid acid() {
-        throw new AssertionError();
+        return ModdedFluidsImpl.acid();
     }
 
-    @ExpectPlatform
     public static Fluid acidFlowing() {
-        throw new AssertionError();
+        return ModdedFluidsImpl.acidFlowing();
     }
 
     public static void register() {
         platformInit();
     }
 
-    @ExpectPlatform
     public static void platformInit() {
-        throw new AssertionError();
+        ModdedFluidsImpl.platformInit();
     }
 }

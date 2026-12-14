@@ -3,8 +3,8 @@ package org.patryk3211.powergrid.collections;
 
 import com.zurrtum.create.api.contraption.ContraptionType;
 import com.zurrtum.create.api.registry.CreateRegistries;
-import dev.architectury.registry.registries.DeferredRegister;
-import dev.architectury.registry.registries.RegistrySupplier;
+import org.patryk3211.powergrid.utility.registries.DeferredRegister;
+import org.patryk3211.powergrid.utility.registries.RegistrySupplier;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBearingContraption;
 

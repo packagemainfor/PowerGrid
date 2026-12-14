@@ -20,10 +20,8 @@ import org.patryk3211.powergrid.utility.ColorCompat;
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
-import dev.architectury.event.CompoundEventResult;
-import dev.architectury.event.EventResult;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+import org.patryk3211.powergrid.utility.EnvExecutor.Env;
+import org.patryk3211.powergrid.utility.EnvExecutor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -287,40 +285,27 @@ public class WireItem extends Item implements IWire {
         return super.isFoil(stack) || stack.has(ModdedDataComponents.CONNECTION_DATA.get());
     }
 
-    public static CompoundEventResult<ItemStack> use(Player user, InteractionHand hand) {
-        var stack = user.getItemInHand(hand);
-        if(!IWire.isWire(user.level(), stack.getItem()))
-            return CompoundEventResult.pass();
-        if(stack.has(ModdedDataComponents.CONNECTION_DATA.get()) && user.isShiftKeyDown()) {
-            stack.remove(ModdedDataComponents.CONNECTION_DATA.get());
-            if(!user.level().isClientSide())
-                user.sendSystemMessage(Lang.translate("message.connection_reset").style(ChatFormatting.GRAY).component());
-            return CompoundEventResult.interruptTrue(stack);
-        }
-        return CompoundEventResult.pass();
-    }
-
     public static boolean alternateWirePlacement(Player player) {
         return EnvExecutor
-                .getInEnv(Env.CLIENT, () -> ModdedKeys.ALTERNATE_WIRE_PLACEMENT::isPressed)
+                .getInEnv(Env.CLIENT, ModdedKeys.ALTERNATE_WIRE_PLACEMENT::isPressed)
                 .orElseGet(() -> player instanceof IAlternatePlacementExtension ext && ext.powerGrid$alternatePlacement());
     }
 
-    public static EventResult useOn(Player player, InteractionHand hand, BlockPos blockPos, Direction direction) {
+    public static InteractionResult useOn(Player player, InteractionHand hand, BlockPos blockPos, Direction direction) {
         if(player != null && player.isShiftKeyDown())
-            return EventResult.pass();
+            return InteractionResult.PASS;
         if(hand != InteractionHand.MAIN_HAND)
-            return EventResult.pass();
+            return InteractionResult.PASS;
         var stack = player.getMainHandItem();
         if(!IWire.isWire(player.level(), stack.getItem()))
-            return EventResult.pass();
+            return InteractionResult.PASS;
         if(IWire.isCord(player.level(), stack.getItem()))
             return CordItem.useOn(player, hand, blockPos, direction);
         var hit = player.pick(PlayerUtilities.getReachDistance(player) + 1.0f, 0.0f, false);
         if(!(hit instanceof BlockHitResult blockHit))
-            return EventResult.pass();
+            return InteractionResult.PASS;
         if(hit.getType() != HitResult.Type.BLOCK || !blockHit.getBlockPos().equals(blockPos))
-            return EventResult.interruptFalse();
+            return InteractionResult.FAIL;
 
         var level = player.level();
         var electric = IElectric.getAt(level, blockPos);
@@ -329,14 +314,14 @@ public class WireItem extends Item implements IWire {
             var context = new UseOnContext(player, hand, blockHit);
             var result = electric.onWire(blockState, context);
             if(result != InteractionResult.PASS)
-                return EventResult.interrupt(result.consumesAction());
+                return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
         }
         var connection = stack.get(ModdedDataComponents.CONNECTION_DATA.get());
         if(connection != null) {
             // This will result in the connection being a block wire (instead of a hanging wire)
             var endpoint = connection.endpoint();
             if(endpoint == null)
-                return EventResult.interruptFalse();
+                return InteractionResult.FAIL;
 
             var result = connect(level, stack, player, endpoint, new ImaginaryWireEndpoint(
                     hit.getLocation().relative(direction, 1 / 32f)
@@ -348,10 +333,10 @@ public class WireItem extends Item implements IWire {
                     if(player != null)
                         player.setItemInHand(hand, stack);
                 }
-                return EventResult.interruptTrue();
+                return InteractionResult.SUCCESS;
             }
         }
-        return EventResult.pass();
+        return InteractionResult.PASS;
     }
 
     private static final IHaveElectricProperties WIRE_DISPLAY = (stack, player, tooltip) -> {

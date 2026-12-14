@@ -70,7 +70,7 @@ public class CapacitorComponent extends OrientableComponent {
     public void dataFixup(@NotNull CompoundTag tag, int version) {
         if(version == 1) {
             var props = tag.getCompoundOrEmpty("Properties");
-            props.putFloat(CAPACITANCE.id().toString(), props.getFloat(CAPACITANCE.id().toString()) / 1000);
+            props.putFloat(CAPACITANCE.id().toString(), props.getFloat(CAPACITANCE.id().toString()).orElse(0f) / 1000);
         }
     }
 

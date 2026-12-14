@@ -48,7 +48,7 @@ public class BooleanProperty extends ComponentProperty<Boolean> {
             return false;
         if(element.getId() != Tag.TAG_BYTE)
             return false;
-        return ((ByteTag) element).getAsByte() != 0;
+        return element.asByte().orElse((byte) 0) != 0;
     }
 
     @Override

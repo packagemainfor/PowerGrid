@@ -97,7 +97,6 @@ public class CeilingTileSolarBlock extends ElectricBlock implements IBE<CeilingT
         return ModdedBlockEntities.CEILING_TILE_SOLAR.get();
     }
 
-    @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ModdedBlocks.SOLAR_PANEL.asStack();
     }

@@ -109,7 +109,7 @@ public class IncompleteCircuitItem extends Item {
     public static float getProgress(ItemStack stack) {
         if(!stack.has(DataComponents.CUSTOM_DATA) || !stack.get(DataComponents.CUSTOM_DATA).copyTag().contains("Assembly"))
             return 0;
-        var assemblyTag = stack.get(DataComponents.CUSTOM_DATA).getUnsafe().childOrEmpty("Assembly");
+        var assemblyTag = stack.get(DataComponents.CUSTOM_DATA).copyTag().childOrEmpty("Assembly");
         return (float) assemblyTag.getIntOr("Inserted", 0) / assemblyTag.getIntOr("Total", 0);
     }
 

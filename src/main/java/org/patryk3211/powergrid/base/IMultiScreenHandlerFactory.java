@@ -15,9 +15,7 @@
  */
 package org.patryk3211.powergrid.base;
 
-import dev.architectury.registry.menu.ExtendedMenuProvider;
-import dev.architectury.registry.menu.MenuRegistry;
-import net.minecraft.network.FriendlyByteBuf;
+import org.patryk3211.powergrid.utility.MenuCompat;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,13 +38,7 @@ public interface IMultiScreenHandlerFactory extends MenuProvider {
     AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player, int menuIndex);
 
     static void openScreen(ServerPlayer player, IMultiScreenHandlerFactory factory, Consumer<RegistryFriendlyByteBuf> extraDataWriter, int menuIndex) {
-        MenuRegistry.openExtendedMenu(player, new ExtendedMenuProvider() {
-            @Override
-            public void saveExtraData(FriendlyByteBuf buf) {
-                var regBuf = new RegistryFriendlyByteBuf(buf.unwrap(), player.registryAccess());
-                extraDataWriter.accept(regBuf);
-            }
-
+        MenuCompat.openExtendedMenu(player, new MenuProvider() {
             @Override
             public Component getDisplayName() {
                 return factory.getDisplayName();
@@ -57,10 +49,10 @@ public interface IMultiScreenHandlerFactory extends MenuProvider {
                 return factory.createMenu(syncId, playerInventory, player, menuIndex);
             }
 
-            // Override on NeoForge
-            public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+            @Override
+            public boolean shouldCloseCurrentScreen() {
                 return false;
             }
-        });
+        }, extraDataWriter);
     }
 }

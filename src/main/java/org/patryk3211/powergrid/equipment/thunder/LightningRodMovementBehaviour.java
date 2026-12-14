@@ -39,7 +39,6 @@ import java.util.ArrayList;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 
 public class LightningRodMovementBehaviour implements MovementBehaviour {
-    @Override
     public boolean isActive(MovementContext context) {
         return MovementBehaviour.super.isActive(context) && context.contraption instanceof BearingContraption;
     }
@@ -66,7 +65,7 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
         context.contraption.forEachActor(context.world, (behaviour, innerContext) -> {
             if(behaviour instanceof LightningRodMovementBehaviour) {
                 actors.add(innerContext);
-                if(fastestActor.value == null) {
+                if(fastestActor.getValue() == null) {
                     fastestActor.setValue(innerContext);
                 } else {
                     var maxSpeed = fastestActor.getValue().motion.length();
@@ -103,7 +102,6 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
         });
     }
 
-    @Override
     public void tick(MovementContext context) {
         pickController(context);
 
@@ -166,7 +164,6 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
         context.data.putFloat("Charge", charge);
     }
 
-    @Override
     public void writeExtraData(MovementContext context) {
         MovementBehaviour.super.writeExtraData(context);
     }

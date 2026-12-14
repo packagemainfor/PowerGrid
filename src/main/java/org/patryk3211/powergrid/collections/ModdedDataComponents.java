@@ -16,8 +16,8 @@
 package org.patryk3211.powergrid.collections;
 
 import com.mojang.serialization.Codec;
-import dev.architectury.registry.registries.DeferredRegister;
-import dev.architectury.registry.registries.RegistrySupplier;
+import org.patryk3211.powergrid.utility.registries.DeferredRegister;
+import org.patryk3211.powergrid.utility.registries.RegistrySupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;

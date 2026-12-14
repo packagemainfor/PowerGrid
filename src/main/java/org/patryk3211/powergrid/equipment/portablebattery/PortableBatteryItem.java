@@ -16,7 +16,6 @@
 package org.patryk3211.powergrid.equipment.portablebattery;
 
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.Holder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -108,8 +107,17 @@ public class PortableBatteryItem extends net.minecraft.world.item.Item implement
         if (heldStack.isEmpty()) return;
         tryTransferPower(heldStack, batteryStack, player);
     }
-    @ExpectPlatform
     public static void tryTransferPower(ItemStack heldStack, ItemStack batteryStack, Player player) {
-        throw new AssertionError();
+        var charge = ModdedDataComponents.PORTABLE_BATTERY_CHARGE.get();
+        if(!heldStack.has(charge))
+            return;
+        int maxEnergyDrain = BatteryUtils.getMaxCharge(heldStack) - BatteryUtils.getCurrentCharge(heldStack);
+        if(maxEnergyDrain < 1)
+            return;
+        float available = BatteryUtils.drawEnergy(player, maxEnergyDrain);
+        if(available <= 0)
+            return;
+        int accepted = (int) (available * maxEnergyDrain);
+        heldStack.set(charge, BatteryUtils.getCurrentCharge(heldStack) + accepted);
     }
 }

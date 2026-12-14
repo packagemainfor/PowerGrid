@@ -39,7 +39,6 @@ public class CustomDisplayMenu extends MenuBase<SmartBlockEntity> {
         super(type, id, inv, contentHolder);
     }
 
-    @Override
     protected SmartBlockEntity createOnClient(RegistryFriendlyByteBuf extraData) {
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());

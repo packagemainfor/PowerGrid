@@ -17,7 +17,7 @@ package org.patryk3211.powergrid.circuits.editor;
 
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.foundation.block.IBE;
-import dev.architectury.registry.menu.MenuRegistry;
+import org.patryk3211.powergrid.utility.MenuCompat;
 import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -105,8 +105,8 @@ public class CircuitDesignTableBlock extends HorizontalElectricBlock implements 
                         .component());
                 return;
             }
-            MenuRegistry.openExtendedMenu((ServerPlayer) player, be, buf -> {
-                be.sendToMenu(new RegistryFriendlyByteBuf(buf, level.registryAccess()));
+            MenuCompat.openExtendedMenu((ServerPlayer) player, be, buf -> {
+                be.sendToMenu(buf);
             });
         });
         return InteractionResult.SUCCESS;

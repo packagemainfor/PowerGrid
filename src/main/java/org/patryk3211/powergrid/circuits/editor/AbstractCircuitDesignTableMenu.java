@@ -34,7 +34,6 @@ public abstract class AbstractCircuitDesignTableMenu<T extends SmartBlockEntity>
 
     protected abstract Class<T> clazz();
 
-    @Override
     protected T createOnClient(RegistryFriendlyByteBuf extraData) {
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());

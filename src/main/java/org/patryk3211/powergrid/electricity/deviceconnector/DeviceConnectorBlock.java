@@ -15,8 +15,9 @@
  */
 package org.patryk3211.powergrid.electricity.deviceconnector;
 
+import org.patryk3211.powergrid.electricity.deviceconnector.fabric.DeviceConnectorBlockImpl;
+
 import com.zurrtum.create.foundation.block.IBE;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.ChatFormatting;
@@ -138,9 +139,8 @@ public class DeviceConnectorBlock extends Rotation4ElectricBlock implements IBE<
                 .setValue(POLARIZED, polarized);
     }
 
-    @ExpectPlatform
     public static boolean hasEnergyStorage(Level world, BlockPos pos, Direction side) {
-        throw new AssertionError();
+        return DeviceConnectorBlockImpl.hasEnergyStorage(world, pos, side);
     }
 
     public static VoxelShape makeCheckShape(Direction side) {
@@ -160,7 +160,7 @@ public class DeviceConnectorBlock extends Rotation4ElectricBlock implements IBE<
         var connectorShape = makeCheckShape(side);
         var shape = state.getCollisionShape(world, pos);
         // Check if side of the connector is covered by the supporting block's shape.
-        return Shapes.blockOccudes(connectorShape, shape, side.getOpposite());
+        return Shapes.blockOccludes(connectorShape, shape, side.getOpposite());
     }
 
     @Override
@@ -184,7 +184,6 @@ public class DeviceConnectorBlock extends Rotation4ElectricBlock implements IBE<
         return acceptor.canConnect(world, neighborPos, neighbor, facing.getOpposite());
     }
 
-    @Override
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
         super.neighborChanged(state, world, pos, sourceBlock, net.minecraft.world.level.redstone.Orientation.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP, net.minecraft.world.level.redstone.Orientation.SideBias.LEFT), notify);
         if(!canSurvive(state, world, pos))

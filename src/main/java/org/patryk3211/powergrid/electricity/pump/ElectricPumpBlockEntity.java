@@ -7,7 +7,6 @@ import com.zurrtum.create.content.fluids.PipeConnection;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import com.zurrtum.create.catnip.data.Couple;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.catnip.data.Pair;
@@ -28,6 +27,7 @@ import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
 import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
 import org.patryk3211.powergrid.electricity.sim.ElectricWire;
 import org.patryk3211.powergrid.utility.Lang;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -245,9 +245,10 @@ public class ElectricPumpBlockEntity extends ElectricBlockEntity implements IHav
         }
     }
 
-    @ExpectPlatform
     public static boolean platformEndpointCheck(BlockEntity be, Direction face) {
-        throw new AssertionError();
+        if(be.getLevel() == null)
+            return false;
+        return FluidStorage.SIDED.find(be.getLevel(), be.getBlockPos(), face.getOpposite()) != null;
     }
 
     public void updatePipesOnSide(Direction side) {
