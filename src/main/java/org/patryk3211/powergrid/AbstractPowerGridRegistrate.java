@@ -138,12 +138,12 @@ public abstract class AbstractPowerGridRegistrate extends AbstractRegistrate<Abs
         }
 
         public PowerGridBlockEntityBuilder<T, P> displaySource(RegistryEntry<DisplaySource, ? extends DisplaySource> source) {
-            this.onRegisterAfter(CreateRegistries.DISPLAY_SOURCE, type -> DisplaySource.BY_BLOCK_ENTITY.add(type, source.get()));
+            this.onRegisterAfter(CreateRegistries.DISPLAY_SOURCE.key(), type -> DisplaySource.BY_BLOCK_ENTITY.add(type, source.get()));
             return this;
         }
 
         public PowerGridBlockEntityBuilder<T, P> displayTarget(RegistryEntry<DisplayTarget, ? extends DisplayTarget> target) {
-            this.onRegisterAfter(CreateRegistries.DISPLAY_TARGET, type -> DisplayTarget.BY_BLOCK_ENTITY.register(type, target.get()));
+            this.onRegisterAfter(CreateRegistries.DISPLAY_TARGET.key(), type -> DisplayTarget.BY_BLOCK_ENTITY.register(type, target.get()));
             return this;
         }
 
@@ -219,7 +219,7 @@ public abstract class AbstractPowerGridRegistrate extends AbstractRegistrate<Abs
                 json.addProperty("item", id.get().identifier().toString());
                 var tag1 = tags.get(entry.getKey());
                 if(tag1 != null) {
-                    json.addProperty("tag", tag1.identifier().toString());
+                    json.addProperty("tag", tag1.location().toString());
                 }
                 return DataProvider.saveStable(output, json, path.resolve(entry.getKey() + ".json"));
             }).toArray(CompletableFuture[]::new)), tag);

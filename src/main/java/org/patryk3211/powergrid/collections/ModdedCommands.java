@@ -27,7 +27,7 @@ import org.patryk3211.powergrid.commands.SourceCommand;
 public class ModdedCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context, Commands.CommandSelection selection) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("powergrid")
-                .requires(cs -> cs.hasPermission(3))
+                .requires(cs -> cs.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
                 .then(PerformanceCommand.register())
                 .then(DebugCommand.register())
                 .then(SourceCommand.register());

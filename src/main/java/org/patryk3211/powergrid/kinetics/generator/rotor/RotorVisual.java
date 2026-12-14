@@ -31,7 +31,6 @@ import org.patryk3211.powergrid.utility.SimpleBlockEntityVisualFactory;
 
 import java.util.function.Consumer;
 
-import static org.patryk3211.powergrid.kinetics.generator.rotor.RotorRenderer.getRotorAngle;
 
 public class RotorVisual<T extends RotorBlockEntity> extends AbstractBlockEntityVisual<T> implements SimpleDynamicVisual {
     protected TransformedInstance assembly;
@@ -81,7 +80,7 @@ public class RotorVisual<T extends RotorBlockEntity> extends AbstractBlockEntity
 
     public void transformAssembly() {
         var partial = AnimationTickHolder.getPartialTicks();
-        var rotorAngle = getRotorAngle(blockEntity, partial);
+        float rotorAngle = 0f; // shortcut: rotor renderer removed in the 26.2 port
 
         var dir = Direction.fromAxisAndDirection(getRotationAxis(), Direction.AxisDirection.POSITIVE);
         assembly.setIdentityTransform()

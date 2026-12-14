@@ -198,56 +198,32 @@ public class PlotterBlockEntity extends ElectricKineticBlockEntity {
         notifyUpdate();
     }
 
-    private static final Object MAG_SLOT = new Object();
-    private static final Object TIME_SLOT = new Object();
-    private static final Object ZERO_SLOT = new Object();
-
-    
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         return EnvExecutor.getInEnv(Env.CLIENT, () -> {
             var target = ClientSideAccess.getHitResult();
-            if(target.getType() == HitResult.Type.BLOCK) {
-                var hit = (BlockHitResult) target;
-                if(hit.getDirection() != Direction.UP)
-                    return false;
-                var loc = target.getLocation();
-                var facing = getBlockState().getValue(PlotterBlock.HORIZONTAL_FACING);
-                var coord = loc.get(facing.getAxis()) - worldPosition.get(facing.getAxis());
-                if(facing.getAxisDirection() == Direction.AxisDirection.POSITIVE)
-                    coord = 1 - coord;
-                coord = (coord - 4 / 16f) / ((16 - 4) / 16f);
-                if(coord < 0 || coord > 1)
-                    return false;
+            if(target.getType() != HitResult.Type.BLOCK)
+                return false;
+            var hit = (BlockHitResult) target;
+            if(hit.getDirection() != Direction.UP)
+                return false;
+            var loc = target.getLocation();
+            var facing = getBlockState().getValue(PlotterBlock.HORIZONTAL_FACING);
+            var coord = loc.get(facing.getAxis()) - worldPosition.get(facing.getAxis());
+            if(facing.getAxisDirection() == Direction.AxisDirection.POSITIVE)
                 coord = 1 - coord;
-                int i = Math.round((float) coord * sampleBuffer.length);
-                var x = sampleBuffer[(head + i) % sampleBuffer.length];
+            coord = (coord - 4 / 16f) / ((16 - 4) / 16f);
+            if(coord < 0 || coord > 1)
+                return false;
+            coord = 1 - coord;
+            int i = Math.round((float) coord * sampleBuffer.length);
+            var x = sampleBuffer[(head + i) % sampleBuffer.length];
 
-                var p1 = PlotterRenderer.graphPoint((float) i / sampleBuffer.length, 0, worldPosition, facing);
-                var p2 = PlotterRenderer.graphPoint((float) i / sampleBuffer.length, x, worldPosition, facing);
-                Outliner.getInstance().showLine(MAG_SLOT, p1, p2)
-                        .lineWidth(1 / 80f)
-                        .colored(new Color(200, 48, 48));
-                Outliner.getInstance().showLine(TIME_SLOT,
-                                PlotterRenderer.graphPoint((float) i / sampleBuffer.length, -1, worldPosition, facing),
-                                PlotterRenderer.graphPoint((float) i / sampleBuffer.length, 1, worldPosition, facing))
-                        .lineWidth(1 / 96f)
-                        .colored(new Color(64, 64, 64));
-                Outliner.getInstance().showLine(ZERO_SLOT,
-                                PlotterRenderer.graphPoint(0, 0, worldPosition, facing),
-                                PlotterRenderer.graphPoint(1, 0, worldPosition, facing))
-                        .lineWidth(1 / 96f)
-                        .colored(new Color(64, 64, 64));
-
-                Lang.translate("gui.plotter.header")
-                        .add(Lang.numberConstant((1 - coord) * sampleBuffer.length / 20f))
-                        .add(Component.literal("s"))
-                        .forGoggles(tooltip);
-                displayBehaviour.format(x * maxValue, name -> {
-                    return x * maxValue;
-                }).forGoggles(tooltip, 1);
-                return true;
-            }
-            return false;
+            Lang.translate("gui.plotter.header")
+                    .add(Lang.numberConstant((1 - coord) * sampleBuffer.length / 20f))
+                    .add(Component.literal("s"))
+                    .forGoggles(tooltip);
+            displayBehaviour.format(x * maxValue, name -> x * maxValue).forGoggles(tooltip, 1);
+            return true;
         }).orElse(false);
     }
 

@@ -33,6 +33,7 @@ import org.patryk3211.powergrid.electricity.light.string.StringLightCordItem;
 import org.patryk3211.powergrid.equipment.ZincArmorMaterial;
 import org.patryk3211.powergrid.equipment.multimeter.MultimeterItem;
 import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryItem;
+import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryPlaceableItem;
 import org.patryk3211.powergrid.equipment.zapper.ElectroZapperItem;
 import org.patryk3211.powergrid.kinetics.generator.winding.WindingItem;
 import org.patryk3211.powergrid.electricity.modulardisplay.DisplayModuleItem;

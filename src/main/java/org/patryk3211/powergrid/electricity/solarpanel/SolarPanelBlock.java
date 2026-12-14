@@ -68,7 +68,7 @@ public class SolarPanelBlock extends DirectionalElectricBlock implements IBE<Sol
         if (!player.isShiftKeyDown() && player.mayBuild()) {
             if (placementHelper.matchesItem(heldItem)) {
                 var offset = placementHelper.getOffset(player, level, state, pos, hit);
-                offset.placeInWorld(level, (BlockItem) heldItem.getItem(), player, hand, hit);
+                offset.placeInWorld(level, (BlockItem) heldItem.getItem(), player, hand);
                 if(level.getBlockEntity(pos) instanceof SolarPanelBlockEntity be && be.canAccept()) {
                     var newBE = level.getBlockEntity(offset.getBlockPos());
                     if(newBE instanceof SolarPanelBlockEntity panel) {

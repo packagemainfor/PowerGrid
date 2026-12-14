@@ -37,7 +37,7 @@ public class EntityDataS2CPacket implements S2CPacket {
 
     public EntityDataS2CPacket(FriendlyByteBuf buffer) {
         entityId = buffer.readInt();
-        data = buffer.read();
+        data = buffer.readNbt();
     }
 
     public static void clientEntityAdded(Entity entity) {

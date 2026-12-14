@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.kinetics.rheostat;
 
+import net.minecraft.core.Direction;
+
 import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;

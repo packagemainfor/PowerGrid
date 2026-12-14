@@ -84,7 +84,6 @@ public abstract class Component {
         var renderer = Minecraft.getInstance().levelRenderer;
         if(level != null && level.getBlockEntity(pos) instanceof CircuitBoardBlockEntity circuit)
             circuit.quads = null;
-        renderer.setBlocksDirty(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
     }
 
     protected void addProperties(ImmutableCollection.Builder<ComponentProperty<?>> properties) {

@@ -191,7 +191,7 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> implem
         return new BlockEntityBuilder<>(this, parent, name, this, factory);
     }
 
-    public <T extends net.minecraft.world.inventory.AbstractContainerMenu, SC extends net.minecraft.client.gui.screens.Screen>
+    public <T extends net.minecraft.world.inventory.AbstractContainerMenu, SC extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<T>>
     MenuBuilder<T, SC, S> menu(String name, MenuBuilder.ForgeMenuFactory<T> factory, NonNullSupplier<MenuBuilder.ScreenFactory<T, SC>> screenFactory) {
         return new MenuBuilder<>(this, self(), name, this, factory, screenFactory);
     }

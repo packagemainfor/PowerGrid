@@ -56,7 +56,7 @@ public class ComponentRegistry {
             return null;
         return level.registryAccess()
                 .lookupOrThrow(ITEM_REGISTRY_KEY)
-                .get(getId(component)).item();
+                .getValue(getId(component)).item();
     }
 
     @Contract("_, null -> null")
@@ -65,7 +65,7 @@ public class ComponentRegistry {
             return null;
         return level.registryAccess()
                 .lookupOrThrow(ITEM_REGISTRY_KEY)
-                .get(getId(component)).tag();
+                .getValue(getId(component)).tag();
     }
 
     public static Identifier getComponentId(@NotNull Level level, ItemStack stack) {
@@ -87,7 +87,7 @@ public class ComponentRegistry {
             return null;
         return Minecraft.getInstance().getConnection().registryAccess()
                 .lookupOrThrow(ITEM_REGISTRY_KEY)
-                .get(getId(component)).item();
+                .getValue(getId(component)).item();
     }
 
     @Environment(EnvType.CLIENT)

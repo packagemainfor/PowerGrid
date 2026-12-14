@@ -48,7 +48,7 @@ public class PunchCardItem extends Item implements MenuProvider {
     public InteractionResult useOn(UseOnContext context) {
         if(context.getPlayer() == null)
             return InteractionResult.PASS;
-        return use(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
+        return use(context.getLevel(), context.getPlayer(), context.getHand());
     }
 
     @Override
@@ -68,8 +68,8 @@ public class PunchCardItem extends Item implements MenuProvider {
     }
 
     
-    public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, tooltipContext, tooltipComponents, isAdvanced);
+    public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, net.minecraft.world.item.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipComponents, TooltipFlag isAdvanced) {
+        super.appendHoverText(stack, tooltipContext, tooltipDisplay, tooltipComponents, isAdvanced);
         if(!stack.has(DataComponents.CUSTOM_DATA))
             return;
         if(stack.get(DataComponents.CUSTOM_DATA).copyTag().getBooleanOr("Locked", false)) {

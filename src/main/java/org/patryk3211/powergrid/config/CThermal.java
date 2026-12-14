@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 package org.patryk3211.powergrid.config;
-import org.patryk3211.powergrid.electricity.light.string.StringLightCordRecipe;
 import org.patryk3211.powergrid.collections.ModdedTags;
 import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.collections.ModdedEntities;

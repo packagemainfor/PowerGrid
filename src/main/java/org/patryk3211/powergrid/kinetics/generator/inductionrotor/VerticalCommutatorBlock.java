@@ -52,7 +52,7 @@ public class VerticalCommutatorBlock extends AbstractRotorBlock implements IBE<C
 
     private final BlockStateTerminalCollection terminals;
     private final BlockStateTerminalCollection terminalsFlipped;
-    private final ImmutableMap<BlockState, VoxelShape> outlines;
+    private final java.util.function.Function<BlockState, VoxelShape> outlines;
 
     private static final TerminalBoundingBox[] TERMINALS_HORIZONTAL = new TerminalBoundingBox[] {
             new TerminalBoundingBox(IDecoratedTerminal.POSITIVE, 0, 14, 6, 3, 16, 9)
@@ -123,7 +123,7 @@ public class VerticalCommutatorBlock extends AbstractRotorBlock implements IBE<C
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return outlines.get(state);
+        return outlines.apply(state);
     }
 
     @Override

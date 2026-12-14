@@ -42,7 +42,7 @@ public abstract class PunchCardMenu extends GhostItemMenu<ItemStack> {
             data = new byte[16];
         if(!stack.has(DataComponents.CUSTOM_DATA))
             return;
-        var bytes = stack.get(DataComponents.CUSTOM_DATA).copyTag().getByteArray("Data");
+        var bytes = stack.get(DataComponents.CUSTOM_DATA).copyTag().getByteArray("Data").orElse(new byte[0]);
         System.arraycopy(bytes, 0, data, 0, Math.min(data.length, bytes.length));
     }
 

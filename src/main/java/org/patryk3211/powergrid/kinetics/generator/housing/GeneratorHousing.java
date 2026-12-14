@@ -77,7 +77,7 @@ public class GeneratorHousing extends Block implements IWrenchable, IWindingConn
         if (!player.isShiftKeyDown() && player.mayBuild()) {
             if (placementHelper.matchesItem(stack)) {
                 placementHelper.getOffset(player, level, state, pos, hit)
-                        .placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hit);
+                        .placeInWorld(level, (BlockItem) stack.getItem(), player, hand);
                 return InteractionResult.SUCCESS;
             }
         }

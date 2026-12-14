@@ -61,7 +61,7 @@ public class ClutchDisplaySource extends PercentOrProgressBarDisplaySource {
     }
 
     @Override
-    protected boolean allowsLabeling(DisplayLinkContext context) {
+    public boolean allowsLabeling(DisplayLinkContext context) {
         return true;
     }
 
@@ -76,7 +76,6 @@ public class ClutchDisplaySource extends PercentOrProgressBarDisplaySource {
 
     
     public void initConfigurationWidgets(DisplayLinkContext context, ModularGuiLineBuilder builder, boolean isFirstLine) {
-        super.initConfigurationWidgets(context, builder, isFirstLine);
         if(isFirstLine)
             return;
 

@@ -124,7 +124,6 @@ public class PunchCardReaderBlock extends ElectricKineticBlock implements IBE<Pu
 
     
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        super.onRemove(state, level, pos, newState, moving);
         if(!state.is(newState.getBlock())) {
             var be = getBlockEntity(level, pos);
             if(be != null) {

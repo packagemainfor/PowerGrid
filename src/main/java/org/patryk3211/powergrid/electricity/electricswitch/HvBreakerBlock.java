@@ -44,7 +44,7 @@ import java.util.List;
 
 public class HvBreakerBlock extends HorizontalKineticBlock implements IElectric, IBE<HvBreakerBlockEntity>, IHaveElectricProperties {
     private BlockStateTerminalCollection terminals = null;
-    private ImmutableMap<BlockState, VoxelShape> outlines = null;
+    private java.util.function.Function<BlockState, VoxelShape> outlines = null;
 
     private static final VoxelShape SHAPE = Shapes.or(
             box(0, 0, 0, 3, 16, 16),
@@ -88,7 +88,7 @@ public class HvBreakerBlock extends HorizontalKineticBlock implements IElectric,
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         if(outlines != null)
-            return outlines.get(state);
+            return outlines.apply(state);
         return super.getShape(state, world, pos, context);
     }
 

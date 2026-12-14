@@ -89,7 +89,7 @@ public class PowerGridAdvancement {
         if (pgBuilder.func != null)
             pgBuilder.icon(pgBuilder.func.apply(registries));
 
-        builder.display(pgBuilder.icon, Component.translatable(titleKey()),
+        builder.display(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(pgBuilder.icon), Component.translatable(titleKey()),
                 Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213)),
                 id.equals("root") ? BACKGROUND : null, pgBuilder.type.type, pgBuilder.type.toast,
                 pgBuilder.type.announce, pgBuilder.type.hide);
@@ -182,11 +182,6 @@ public class PowerGridAdvancement {
 
         public Builder whenItemCollected(ItemLike itemProvider) {
             return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(itemProvider));
-        }
-
-        public Builder whenItemCollected(TagKey<Item> tag) {
-            return externalTrigger(InventoryChangeTrigger.TriggerInstance
-                    .hasItems(ItemPredicate.Builder.item().of(tag).build()));
         }
 
         public Builder awardedForFree() {

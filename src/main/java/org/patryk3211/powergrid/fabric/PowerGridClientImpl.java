@@ -18,7 +18,6 @@ import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.electricity.ClientElectricNetwork;
 import org.patryk3211.powergrid.collections.ModdedSoundEvents;
 import org.patryk3211.powergrid.collections.ModdedAdvancements;
-import org.patryk3211.powergrid.circuits.components.ComponentModels;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.data.DataProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;

@@ -43,9 +43,9 @@ public interface IRedstoneComponent {
         if(component.has(Orientation.PROPERTY)) {
             var updateDir = CircuitBoardBlock.getDirection(state, component.get(Orientation.PROPERTY));
             var updatePos = component.getPos().relative(updateDir);
-            component.getLevel().neighborChanged(updatePos, circuit, component.getPos());
+            component.getLevel().neighborChanged(updatePos, circuit, null);
         } else {
-            component.getLevel().blockUpdated(component.getPos(), circuit);
+            component.getLevel().updateNeighborsAt(component.getPos(), circuit, null);
         }
     }
 }

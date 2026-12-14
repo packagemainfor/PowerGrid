@@ -80,8 +80,6 @@ public abstract class AbstractBuilder<R, T extends R, P, S extends AbstractBuild
     public S lang(String localizedName) {
         return (S) this;
     }
-
-    @SafeVarargs
     @SuppressWarnings("unchecked")
     public S tag(TagKey<R>... tags) {
         return (S) this;

@@ -109,7 +109,7 @@ public class IncompleteCircuitItem extends Item {
     public static float getProgress(ItemStack stack) {
         if(!stack.has(DataComponents.CUSTOM_DATA) || !stack.get(DataComponents.CUSTOM_DATA).copyTag().contains("Assembly"))
             return 0;
-        var assemblyTag = stack.get(DataComponents.CUSTOM_DATA).copyTag().childOrEmpty("Assembly");
+        var assemblyTag = stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("Assembly");
         return (float) assemblyTag.getIntOr("Inserted", 0) / assemblyTag.getIntOr("Total", 0);
     }
 
@@ -155,7 +155,7 @@ public class IncompleteCircuitItem extends Item {
                 .component());
         var missing = assemblyTag.getCompoundOrEmpty("Missing");
         int index = 0;
-        for(var componentId : missing.getAllKeys()) {
+        for(var componentId : missing.keySet()) {
             var component = ComponentRegistry.get(Identifier.parse(componentId));
             var item = ComponentRegistry.getItem(component);
             var key = item.getDescriptionId();

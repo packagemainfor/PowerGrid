@@ -73,7 +73,7 @@ public class ElectricGaugeDisplaySource extends PercentOrProgressBarDisplaySourc
     }
 
     @Override
-    protected boolean allowsLabeling(DisplayLinkContext context) {
+    public boolean allowsLabeling(DisplayLinkContext context) {
         return true;
     }
 
@@ -85,7 +85,6 @@ public class ElectricGaugeDisplaySource extends PercentOrProgressBarDisplaySourc
     
     @Environment(EnvType.CLIENT)
     public void initConfigurationWidgets(DisplayLinkContext context, ModularGuiLineBuilder builder, boolean isFirstLine) {
-        super.initConfigurationWidgets(context, builder, isFirstLine);
         if (isFirstLine)
             return;
 

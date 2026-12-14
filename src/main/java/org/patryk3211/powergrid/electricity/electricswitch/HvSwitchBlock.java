@@ -72,7 +72,7 @@ public class HvSwitchBlock extends HorizontalKineticBlock implements IElectric, 
     private static final TerminalBoundingBox TERMINAL_1 = new TerminalBoundingBox(IDecoratedTerminal.CONNECTOR, 6, 0, 15, 10, 4, 16);
 
     private BlockStateTerminalCollection terminals = null;
-    private ImmutableMap<BlockState, VoxelShape> outlines = null;
+    private java.util.function.Function<BlockState, VoxelShape> outlines = null;
 
     public HvSwitchBlock(Properties properties) {
         super(properties);
@@ -111,7 +111,7 @@ public class HvSwitchBlock extends HorizontalKineticBlock implements IElectric, 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         if(outlines != null)
-            return outlines.get(state);
+            return outlines.apply(state);
         return super.getShape(state, world, pos, context);
     }
 

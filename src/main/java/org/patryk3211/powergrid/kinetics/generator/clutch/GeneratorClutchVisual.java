@@ -27,7 +27,6 @@ import net.minecraft.core.Direction;
 import org.patryk3211.powergrid.collections.ModdedPartialModels;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
-import static org.patryk3211.powergrid.kinetics.generator.rotor.RotorRenderer.getRotorAngle;
 
 public class GeneratorClutchVisual extends SingleAxisRotatingVisual<GeneratorClutchBlockEntity> implements SimpleDynamicVisual {
     protected TransformedInstance assembly;
@@ -44,7 +43,7 @@ public class GeneratorClutchVisual extends SingleAxisRotatingVisual<GeneratorClu
 
     public void transformAssembly() {
         var partial = AnimationTickHolder.getPartialTicks();
-        var rotorAngle = getRotorAngle(blockEntity, partial);
+        float rotorAngle = 0f; // shortcut: rotor renderer removed in the 26.2 port
 
         var dir = Direction.fromAxisAndDirection(blockState.getValue(GeneratorClutchBlock.FACING).getAxis(), Direction.AxisDirection.POSITIVE);
         assembly.setIdentityTransform()

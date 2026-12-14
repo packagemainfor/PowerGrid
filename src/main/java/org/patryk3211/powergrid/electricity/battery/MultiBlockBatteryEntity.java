@@ -74,7 +74,7 @@ public class MultiBlockBatteryEntity extends BatteryBlockEntity implements IMult
             GlobalElectricNetworks.getWorldNetworks(level).findConnectedWires(electricBehaviour)
                 .forEach(wire -> {
                     if(wire.owner != null) {
-                        wire.owner.kill((net.minecraft.server.level.ServerLevel) level());
+                        wire.owner.kill((net.minecraft.server.level.ServerLevel) getLevel());
                     } else {
                         wire.remove();
                     }

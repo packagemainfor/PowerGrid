@@ -56,7 +56,7 @@ public abstract class TransformerBlock extends ElectricBlock {
 
     
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return ModdedBlocks.TRANSFORMER_CORE.get().getCloneItemStack(level, pos, state);
+        return ModdedBlocks.TRANSFORMER_CORE.asStack();
     }
 
     public abstract Optional<TransformerBlockEntity> getBlockEntity(Level world, BlockPos pos, BlockState state);

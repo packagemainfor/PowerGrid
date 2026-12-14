@@ -45,6 +45,10 @@ public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, 
         return this;
     }
 
+    public ItemBuilder<T, P> defaultModel() {
+        return this;
+    }
+
     public ItemBuilder<T, P> properties(NonNullConsumer<Item.Properties> func) {
         func.accept(this.properties);
         return this;

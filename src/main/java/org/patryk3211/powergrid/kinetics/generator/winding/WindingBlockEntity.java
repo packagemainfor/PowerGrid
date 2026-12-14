@@ -666,7 +666,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
         if(mainBE != null) {
             for(var part : mainBE.wires()) {
                 if(part.owner != null) {
-                    part.owner.kill((net.minecraft.server.level.ServerLevel) level());
+                    part.owner.kill((net.minecraft.server.level.ServerLevel) getLevel());
                 } else {
                     part.remove();
                 }

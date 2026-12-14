@@ -38,7 +38,8 @@ public class ModdedDataComponents {
 
     public static final RegistrySupplier<DataComponentType<Integer>> PORTABLE_BATTERY_CHARGE = persistent("portable_battery_charge", Codec.INT);
 
+    @SuppressWarnings("unchecked")
     public static <T> RegistrySupplier<DataComponentType<T>> persistent(String id, Codec<T> codec) {
-        return REGISTER.register(id, () -> DataComponentType.<T>builder().persistent(codec).build());
+        return (RegistrySupplier<DataComponentType<T>>) (RegistrySupplier<?>) REGISTER.register(id, () -> DataComponentType.<T>builder().persistent(codec).build());
     }
 }

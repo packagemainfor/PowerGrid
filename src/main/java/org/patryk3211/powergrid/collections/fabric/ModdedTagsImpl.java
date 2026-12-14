@@ -16,7 +16,6 @@
 package org.patryk3211.powergrid.collections.fabric;
 import org.patryk3211.powergrid.utility.Lang;
 import org.patryk3211.powergrid.PowerGrid;
-import org.patryk3211.powergrid.electricity.electromagnet.recipe.MagnetizingRecipe;
 import org.patryk3211.powergrid.compat.HiddenItems;
 import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.collections.ModdedBlocks;

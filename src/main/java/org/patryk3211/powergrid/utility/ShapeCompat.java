@@ -8,11 +8,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.function.Function;
 
 public class ShapeCompat {
-    public static ImmutableMap<BlockState, VoxelShape> shapeMap(Block block, Function<BlockState, VoxelShape> mapper) {
-        ImmutableMap.Builder<BlockState, VoxelShape> builder = ImmutableMap.builder();
-        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-            builder.put(state, mapper.apply(state));
-        }
-        return builder.build();
+    public static Function<BlockState, VoxelShape> shapeMap(Block block, Function<BlockState, VoxelShape> mapper) {
+        return mapper;
     }
 }

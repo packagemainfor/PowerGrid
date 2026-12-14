@@ -62,7 +62,7 @@ public class ThermometerDisplaySource extends PercentOrProgressBarDisplaySource 
     }
 
     @Override
-    protected boolean allowsLabeling(DisplayLinkContext context) {
+    public boolean allowsLabeling(DisplayLinkContext context) {
         return true;
     }
 
@@ -73,7 +73,6 @@ public class ThermometerDisplaySource extends PercentOrProgressBarDisplaySource 
 
     @Environment(EnvType.CLIENT)
     public void initConfigurationWidgets(DisplayLinkContext context, ModularGuiLineBuilder builder, boolean isFirstLine) {
-        super.initConfigurationWidgets(context, builder, isFirstLine);
         if (isFirstLine)
             return;
 

@@ -40,7 +40,7 @@ import org.patryk3211.powergrid.electricity.base.terminals.BlockStateTerminalCol
 
 public abstract class ElectricKineticBlock extends KineticBlock implements IElectric {
     private BlockStateTerminalCollection terminals = null;
-    private ImmutableMap<BlockState, VoxelShape> outlines = null;
+    private java.util.function.Function<BlockState, VoxelShape> outlines = null;
 
     public ElectricKineticBlock(Properties properties) {
         super(properties);
@@ -62,7 +62,7 @@ public abstract class ElectricKineticBlock extends KineticBlock implements IElec
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         if(outlines != null)
-            return outlines.get(state);
+            return outlines.apply(state);
         return super.getShape(state, world, pos, context);
     }
 

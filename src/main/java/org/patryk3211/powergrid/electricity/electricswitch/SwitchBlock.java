@@ -74,7 +74,7 @@ public abstract class SwitchBlock extends ElectricBlock implements IBE<SwitchBlo
         if(terminal != null)
             return InteractionResult.PASS;
         if(!player.isShiftKeyDown()) {
-            if(!player.getItemInHand(hand).getItem() == AllItems.WRENCH) {
+            if(player.getItemInHand(hand).getItem() != AllItems.WRENCH) {
                 var isOpen = !state.getValue(OPEN);
                 if(!isButton) {
                     world.setBlockAndUpdate(pos, state.setValue(OPEN, isOpen));
