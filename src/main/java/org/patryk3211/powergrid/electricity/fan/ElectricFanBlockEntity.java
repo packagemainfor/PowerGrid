@@ -62,7 +62,6 @@ public class ElectricFanBlockEntity extends ElectricBlockEntity implements IAirC
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
-        registerAwardables(behaviours, AllAdvancements.FAN_PROCESSING);
     }
 
     @Override

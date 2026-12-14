@@ -512,7 +512,7 @@ public class WindingBlockEntity extends ElectricBlockEntity implements IMultipar
                     var data = parallelPositions.stream()
                             .flatMap(pos -> Stream.of(pos.getX(), pos.getY(), pos.getZ()))
                             .toList();
-                    tag.putIntArray("Parallel", data);
+                    tag.putIntArray("Parallel", data.stream().mapToInt(Integer::intValue).toArray());
                 }
             }
         }

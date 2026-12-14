@@ -54,7 +54,6 @@ public abstract class GaugeBlock<BE extends GaugeBlockEntity> extends Horizontal
         return InteractionResult.PASS;
     }
 
-    @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         var be = getBlockEntity(level, pos);
         if(be == null)

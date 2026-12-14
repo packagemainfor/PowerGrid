@@ -96,7 +96,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
     @Override
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
-        schematic.deserializeNbt(level.registryAccess(), tag.getCompoundOrEmpty("Schematic"));
+        schematic.deserializeNbt(level.registryAccess(), tag.childOrEmpty("Schematic"));
         if(clientPacket)
             schematicChanged = true;
     }
@@ -134,7 +134,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
             inventory.setItem(1, stack);
         }
         try {
-            schematic.deserializeNbt(level.registryAccess(), stack.get(DataComponents.CUSTOM_DATA).copyTag().childOrEmpty("Schematic"));
+            schematic.deserializeNbt(level.registryAccess(), stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("Schematic"));
         } catch(RuntimeException e) {
             PowerGrid.LOGGER.error("Failed to load schematic from item: ", e);
         }

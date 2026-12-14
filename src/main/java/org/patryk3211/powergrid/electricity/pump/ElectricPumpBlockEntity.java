@@ -52,7 +52,6 @@ public class ElectricPumpBlockEntity extends ElectricBlockEntity implements IHav
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         behaviours.add(new PumpFluidTransferBehaviour(this));
-        this.registerAwardables(behaviours, FluidPropagator.getSharedTriggers());
     }
 
     @Override
