@@ -28,9 +28,9 @@ import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.level.ChunkHolder;
-import net.minecraft.server.level.ChunkLevel;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
@@ -400,20 +400,16 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
         return !internalNodes.isEmpty() || !internalWires.isEmpty();
     }
 
-    public static void handleTicketChange(int newLevel, @NotNull ChunkHolder holder, int oldLevel) {
-        var chunk = holder.getTickingChunk();
-        if(chunk == null)
-            return;
-        if(!ChunkLevel.isBlockTicking(newLevel) && ChunkLevel.isBlockTicking(oldLevel)) {
+    public static void handleChunkStatusChange(FullChunkStatus newStatus, LevelChunk chunk, FullChunkStatus oldStatus) {
+        if(!newStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING) && oldStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
             // Block entities no longer ticking.
-            // Above level 33 the entities get completely unloaded so no need to pause them.
             for(var be : chunk.getBlockEntities().values()) {
                 var electric = BlockEntityBehaviour.get(be, ElectricBehaviour.TYPE);
                 if(electric == null)
                     continue;
                 electric.pause();
             }
-        } else if(ChunkLevel.isBlockTicking(newLevel)) {
+        } else if(newStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
             // Block entities ticking again.
             for(var be : chunk.getBlockEntities().values()) {
                 var electric = BlockEntityBehaviour.get(be, ElectricBehaviour.TYPE);

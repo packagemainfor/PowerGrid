@@ -16,9 +16,7 @@
     "KineticBlockEntityAccessor",
     "LightningAccessor",
     "PlayerMixin",
-    "SheepMixin",
-    "sable.SubLevelAssemblerMixin",
-    "simulated.GimbalSensorScrollMixin"
+    "SheepMixin"
   ],
   "injectors": {
     "defaultRequire": 1

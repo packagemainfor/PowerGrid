@@ -37,7 +37,7 @@ public abstract class ArmBlockEntityMixin {
     @Inject(method = "tick()V", at = @At(
             value = "INVOKE",
             shift = At.Shift.AFTER,
-            target = "Lcom/simibubi/create/content/kinetics/mechanicalArm/ArmBlockEntity;tickMovementProgress()Z"))
+            target = "Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;tickMovementProgress()Z"))
     private void powerGrid$tickLockCircuitOnBelt(CallbackInfo ci) {
         for(var point : outputs) {
             var beltBE = BeltHelper.getSegmentBE(point.getLevel(), point.getPos());

@@ -70,7 +70,7 @@ loom {
 
 	runs {
 		named("client") {
-			vmArg("-enableassertions")
+			// Create Fly builds a dummy BlockState with null properties; StateHolder's assertion (enabled by -ea) rejects it.
 			vmArg("-Dfabric.development=true")
 		}
 	}

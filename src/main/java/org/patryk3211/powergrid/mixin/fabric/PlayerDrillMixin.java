@@ -39,7 +39,6 @@ import org.patryk3211.powergrid.equipment.drill.DrillItem;
 import org.patryk3211.powergrid.equipment.drill.PlayerDrillExtensions;
 import org.patryk3211.powergrid.network.packets.DrillSpeedS2CPacket;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -51,9 +50,6 @@ public abstract class PlayerDrillMixin extends LivingEntity implements PlayerDri
     private PlayerDrillMixin(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
     }
-
-    @Shadow
-    public abstract ItemStack getItemBySlot(EquipmentSlot slot);
 
     @Unique
     public boolean powerGrid$mining = false;

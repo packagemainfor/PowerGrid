@@ -23,7 +23,7 @@ import java.util.Locale;
 
 public class ModdedKeysImpl {
     public static void register() {
-        var currentCategory = KeyMapping.Category.register(PowerGrid.asResource("power_grid"));
+        KeyMapping.Category currentCategory = null;
         for(var key : ModdedKeys.values()) {
             if(key.description == null) {
                 currentCategory = KeyMapping.Category.register(PowerGrid.asResource(

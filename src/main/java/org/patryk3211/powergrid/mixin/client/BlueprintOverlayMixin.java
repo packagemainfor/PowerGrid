@@ -25,11 +25,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(BlueprintOverlayRenderer.class)
 public abstract class BlueprintOverlayMixin {
     @Inject(method = "tick",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/Minecraft;getInstance()Lnet/minecraft/client/Minecraft;",
-                    shift = At.Shift.AFTER),
+            at = @At("HEAD"),
             cancellable = true)
-    private static void powerGrid$preventDeactivation(CallbackInfo ci) {
+    private static void powerGrid$preventDeactivation(net.minecraft.client.Minecraft minecraft, CallbackInfo ci) {
         if(PlacementOverlay.thisActivation) {
             PlacementOverlay.thisActivation = false;
             ci.cancel();

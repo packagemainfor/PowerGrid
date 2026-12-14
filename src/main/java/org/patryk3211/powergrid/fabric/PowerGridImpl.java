@@ -49,6 +49,7 @@ import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.collections.fabric.ModdedSoundEventsImpl;
 import org.patryk3211.powergrid.commands.PerformanceCommand;
 import org.patryk3211.powergrid.electricity.GlobalElectricNetworks;
+import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
 import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
 import org.patryk3211.powergrid.electricity.wire.registry.WireItemEntry;
 import org.patryk3211.powergrid.electricity.wire.registry.WireRegistry;
@@ -89,6 +90,8 @@ public class PowerGridImpl implements ModInitializer {
         // Register platform events
         ServerEntityEvents.ENTITY_UNLOAD.register(BaseWireEntity::entityUnload);
         ServerChunkEvents.CHUNK_LOAD.register(PowerGridImpl::chunkLoad);
+        ServerChunkEvents.FULL_CHUNK_STATUS_CHANGE.register((level, chunk, oldStatus, newStatus) ->
+                ElectricBehaviour.handleChunkStatusChange(newStatus, chunk, oldStatus));
     }
 
     private static void registerPackets() {

@@ -12,7 +12,6 @@
     "minecraft:paper",
     "powergrid:varistor",
     "powergrid:bjt_pnp",
-    "create:copper_nugget",
     "powergrid:lv_switch",
     "powergrid:capacitor",
     "powergrid:triode",

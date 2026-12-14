@@ -29,7 +29,7 @@ public class Lang extends com.zurrtum.create.client.catnip.lang.Lang {
     }
 
     public static LangBuilder builder() {
-        return Lang.builder();
+        return com.zurrtum.create.client.catnip.lang.Lang.builder(PowerGrid.MOD_ID);
     }
 
     public static LangBuilder translate(String langKey, Object... args) {

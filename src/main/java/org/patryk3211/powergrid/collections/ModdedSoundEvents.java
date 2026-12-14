@@ -96,7 +96,6 @@ public class ModdedSoundEvents {
             .build(),
 
     MAGNETIZING = create("magnetizing").subtitle("Magnetizing")
-            .addVariant("magnetizing")
             .category(SoundSource.BLOCKS)
             .build(),
 

@@ -45,7 +45,7 @@ public abstract class ValueSettingsScreenMixin {
 
     @Inject(method = "renderWindow(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)I",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V",
             ordinal = 2))
     private void powerGrid$renderBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci, @Local(name = "x") int x, @Local(name = "y") int y) {
         if(!((Object) this instanceof TransformerWindingScreen screen))
@@ -56,7 +56,7 @@ public abstract class ValueSettingsScreenMixin {
 
     @Inject(method = "renderWindow(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At(
             value = "INVOKE",
-            target = "Lcom/simibubi/create/foundation/gui/AllGuiTextures;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
+            target = "Lcom/zurrtum/create/client/foundation/gui/AllGuiTextures;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
             ordinal = 1,
             shift = At.Shift.AFTER))
     private void powerGrid$renderMilestone(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci, @Local(name = "milestoneX") int x, @Local(name = "y") int y, @Local(name = "milestone") int milestone) {

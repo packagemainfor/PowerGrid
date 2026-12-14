@@ -12,6 +12,7 @@ import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -34,6 +35,7 @@ public class BlockBuilder<T extends Block, P> extends AbstractBuilder<Block, T, 
 
     @Override
     protected T createEntry() {
+        properties.setId(ResourceKey.create(Registries.BLOCK, getOwner().asResource(getName())));
         return factory.apply(properties);
     }
 
@@ -76,7 +78,8 @@ public class BlockBuilder<T extends Block, P> extends AbstractBuilder<Block, T, 
     }
 
     public BlockBuilder<T, P> simpleItem() {
-        item().register();
+        item();
+        register();
         return this;
     }
 

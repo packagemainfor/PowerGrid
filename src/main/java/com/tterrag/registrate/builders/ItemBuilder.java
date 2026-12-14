@@ -8,6 +8,7 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -26,6 +27,7 @@ public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, 
 
     @Override
     protected T createEntry() {
+        properties.setId(ResourceKey.create(Registries.ITEM, getOwner().asResource(getName())));
         return factory.apply(properties);
     }
 
@@ -38,6 +40,18 @@ public class ItemBuilder<T extends Item, P> extends AbstractBuilder<Item, T, P, 
     @SuppressWarnings("unchecked")
     public ItemEntry<T> register() {
         return (ItemEntry<T>) super.register();
+    }
+
+    @Override
+    public P build() {
+        // The block's item can only be created once the block itself is in the registry,
+        // otherwise getEntry() resolves to the block registry's default (air).
+        if (getParent() instanceof BlockBuilder<?, ?> blockBuilder) {
+            blockBuilder.register();
+            return getParent();
+        }
+        register();
+        return getParent();
     }
 
     public ItemBuilder<T, P> properties(NonNullUnaryOperator<Item.Properties> func) {
