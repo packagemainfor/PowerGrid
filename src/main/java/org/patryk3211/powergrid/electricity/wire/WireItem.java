@@ -326,13 +326,7 @@ public class WireItem extends Item implements IWire {
             var result = connect(level, stack, player, endpoint, new ImaginaryWireEndpoint(
                     hit.getLocation().relative(direction, 1 / 32f)
             ));
-            if(result.getResult().consumesAction()) {
-                var entity = result.getObject();
-                if(entity != null) {
-                    stack.set(ModdedDataComponents.CONNECTION_DATA.get(), WireConnection.of(new BlockWireEntityEndpoint(entity, true)));
-                    if(player != null)
-                        player.setItemInHand(hand, stack);
-                }
+            if(result.consumesAction()) {
                 return InteractionResult.SUCCESS;
             }
         }

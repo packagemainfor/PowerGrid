@@ -96,7 +96,7 @@ public class CircuitDesignTableBlockEntity extends ElectricBlockEntity implement
     @Override
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
-        schematic.deserializeNbt(level.registryAccess(), tag.childOrEmpty("Schematic"));
+        schematic.deserializeNbt(level.registryAccess(), tag.read("Schematic", net.minecraft.nbt.CompoundTag.CODEC).orElseGet(net.minecraft.nbt.CompoundTag::new));
         if(clientPacket)
             schematicChanged = true;
     }

@@ -38,7 +38,7 @@ public class FabricPowerGridRegistrate extends AbstractPowerGridRegistrate {
 
     @NotNull
     @Override
-    protected <R, T extends R> RegistryEntry<R, T> accept(String name, ResourceKey<? extends Registry<R>> type, Builder<R, T, ?, ?> builder, NonNullSupplier<? extends T> creator, NonNullFunction<RegistryObject<T>, ? extends RegistryEntry<R, T>> entryFactory) {
+    public <R, T extends R> RegistryEntry<R, T> accept(String name, ResourceKey<? extends Registry<R>> type, Builder<R, T, ?, ?> builder, NonNullSupplier<? extends T> creator, NonNullFunction<RegistryObject<T>, ? extends RegistryEntry<R, T>> entryFactory) {
         RegistryEntry<R, T> entry = super.accept(name, type, builder, creator, entryFactory);
         if(type.equals(Registries.ITEM) && this.tooltipModifierFactory != null) {
             this.addRegisterCallback(name, Registries.ITEM, item -> {

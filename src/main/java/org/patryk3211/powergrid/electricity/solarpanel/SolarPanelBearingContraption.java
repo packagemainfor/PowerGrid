@@ -75,21 +75,22 @@ public class SolarPanelBearingContraption extends BearingContraption {
     }
 
 
-    public CompoundTag writeNBT(HolderLookup.Provider registries, boolean spawnPacket) {
-        CompoundTag tag = super.writeNBT(registries, spawnPacket);
-        tag.putInt("Panels", panelBlocks);
-        tag.putInt("Facing", facing.get3DDataValue());
-        tag.putDouble("normalX", panelNormal.x);
-        tag.putDouble("normalY", panelNormal.y);
-        tag.putDouble("normalZ", panelNormal.z);
-        return tag;
+    @Override
+    public void write(net.minecraft.world.level.storage.ValueOutput output, boolean spawnPacket) {
+        super.write(output, spawnPacket);
+        output.putInt("Panels", panelBlocks);
+        output.putInt("Facing", facing.get3DDataValue());
+        output.putDouble("normalX", panelNormal.x);
+        output.putDouble("normalY", panelNormal.y);
+        output.putDouble("normalZ", panelNormal.z);
     }
 
-    public void readNBT(Level world, CompoundTag tag, boolean spawnData) {
-        panelBlocks = tag.getIntOr("Panels", 0);
-        facing = Direction.from3DDataValue(tag.getIntOr("Facing", 0));
-        panelNormal = new Vector3d(tag.getDouble(("normalX")), tag.getDoubleOr("normalY", 0), tag.getDoubleOr("normalZ", 0));
-        super.read(world, tag, spawnData);
+    @Override
+    public void read(Level world, net.minecraft.world.level.storage.ValueInput input, boolean spawnData) {
+        panelBlocks = input.getIntOr("Panels", 0);
+        facing = Direction.from3DDataValue(input.getIntOr("Facing", 0));
+        panelNormal = new Vector3d(input.getDoubleOr("normalX", 0), input.getDoubleOr("normalY", 0), input.getDoubleOr("normalZ", 0));
+        super.read(world, input, spawnData);
     }
 
     @Override

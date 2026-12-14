@@ -98,7 +98,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
 
     @Override
     public AABB getDeSabledBB() {
-        if(SableCompanion.INSTANCE.getContaining(this) == null || deSabledBB == null)
+        if(SableCompanion.INSTANCE.getContaining(level(), blockPosition()) == null || deSabledBB == null)
             return getBoundingBox();
         return deSabledBB.move(SableCompanion.INSTANCE.projectOutOfSubLevel(level(), position()));
     }

@@ -41,6 +41,6 @@ public class HvBreakerScrollBehaviour extends CompatScrollValueBehaviour {
     @Override
     public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
         return new ValueSettingsBoard(label, max, 10, ImmutableList.of(Unit.CURRENT.get().component()),
-                new ValueSettingsFormatter(ValueSettings::format));
+                new ValueSettingsFormatter(settings -> Component.literal(String.valueOf(settings.value()))));
     }
 }

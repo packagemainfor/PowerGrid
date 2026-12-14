@@ -15,7 +15,7 @@ public class DefaultRedstoneConverterBehaviour implements IRedstoneConverterBeha
     @Override
     public float getSignal(Level level, BlockState state, BlockPos pos, Direction face) {
         if(state.hasAnalogOutputSignal()) {
-            return state.getAnalogOutputSignal(level, pos) / 15.0f;
+            return state.getAnalogOutputSignal(level, pos, net.minecraft.core.Direction.UP) / 15.0f;
         } else if(state.isSignalSource()) {
             return state.getSignal(level, pos, face) / 15.0f;
         } else {

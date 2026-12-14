@@ -226,7 +226,7 @@ public class GraphedElectricalNetwork extends ElectricalNetwork {
                 collection.add(0, simple);
             }
         } else if(nextWire instanceof SeriesWire series) {
-            seriesWires.entrySet().removeIf(entry -> entry.value == series);
+            seriesWires.entrySet().removeIf(entry -> entry.getValue() == series);
             super.removeWire(series);
             if(atEnd) {
                 if(nextWire.getNode1() == node) {
@@ -362,7 +362,7 @@ public class GraphedElectricalNetwork extends ElectricalNetwork {
 
     private void dissolveSeriesWire(SeriesWire series, @Nullable AbstractElectricWire except) {
         super.removeWire(series);
-        seriesWires.entrySet().removeIf(entry -> entry.value == series);
+        seriesWires.entrySet().removeIf(entry -> entry.getValue() == series);
         series.nodes.forEach(node -> {
             super.addNode(node);
             addToCheck(node);

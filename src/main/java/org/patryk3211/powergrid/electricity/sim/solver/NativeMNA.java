@@ -238,7 +238,7 @@ public class NativeMNA implements IMNA {
         for(var hook : network.innerHooks) {
             hook.addResidual((row, change) -> {
                 var offset = row * Double.BYTES;
-                double current = residualBuffer.getDoubleOr(offset, 0);
+                double current = residualBuffer.getDouble(offset);
                 residualBuffer.putDouble(offset, current - change);
             });
         }
@@ -262,7 +262,7 @@ public class NativeMNA implements IMNA {
 
             @Override
             public double get(int row, int column) {
-                return residualBuffer.getDoubleOr(row * Double.BYTES, 0);
+                return residualBuffer.getDouble(row * Double.BYTES);
             }
 
             @Override
@@ -353,7 +353,7 @@ public class NativeMNA implements IMNA {
         @Override
         public double get(int row, int column) {
             // TODO: This seems slow for some reason?
-            return stateBuffer.getDoubleOr(row * Double.BYTES, 0);
+            return stateBuffer.getDouble(row * Double.BYTES);
         }
 
         @Override

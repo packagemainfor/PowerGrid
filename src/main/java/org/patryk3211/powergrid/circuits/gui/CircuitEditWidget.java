@@ -25,12 +25,12 @@ import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
 
 import java.util.function.BiConsumer;
 
-import static org.patryk3211.powergrid.circuits.editor.CircuitDesignTableEditScreen.CIRCUIT_SCALE;
 import static org.patryk3211.powergrid.circuits.editor.CircuitDesignTableEditScreen.TRACE_PADDING;
 import static org.patryk3211.powergrid.circuits.schematic.CircuitLayer.GRID_SIZE;
 import static org.patryk3211.powergrid.circuits.schematic.CircuitLayer.GRID_TO_GRID_SCALE;
 
 public class CircuitEditWidget extends AbstractSimiWidget {
+    private static final int CIRCUIT_SCALE = 1;
     private int scale = CIRCUIT_SCALE;
 
     private final Font textRenderer;
@@ -203,7 +203,6 @@ public class CircuitEditWidget extends AbstractSimiWidget {
         }
     }
 
-    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int gridX = (int) ((mouseX - getX()) / scale);
         int gridY = (int) ((mouseY - getY()) / scale);

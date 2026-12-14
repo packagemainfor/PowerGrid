@@ -60,7 +60,7 @@ public class UpdateComponentBiPacket implements S2CPacket, C2SPacket {
         pos = buf.readBlockPos();
         componentId = buf.readInt();
         propertyId = buf.readIdentifier();
-        propertyValue = buf.read();
+        propertyValue = buf.readNbt();
     }
 
     @Override

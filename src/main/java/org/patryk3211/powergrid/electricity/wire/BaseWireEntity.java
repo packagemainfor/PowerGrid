@@ -403,6 +403,23 @@ public abstract class BaseWireEntity extends Entity implements EntityDataS2CPack
     }
 
     
+    @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        var tag = new CompoundTag();
+        addAdditionalSaveData(tag);
+        NbtCompat.put(output, "WireData", tag);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        readAdditionalSaveData(input.read("WireData", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+    }
+
     protected void addAdditionalSaveData(CompoundTag nbt) {
         if(endpoint1 != null)
             nbt.put("Endpoint1", endpoint1.serialize());

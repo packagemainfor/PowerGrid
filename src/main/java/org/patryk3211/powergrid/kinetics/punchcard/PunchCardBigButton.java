@@ -36,7 +36,7 @@ public class PunchCardBigButton extends AbstractSimiWidget {
     public void doRender(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if (visible) {
             isHovered = mouseX >= getX() && mouseY >= getY() && mouseX < getX() + width && mouseY < getY() + height;
-            if(isHovered && AllKeys.isMouseButtonDown(0)) {
+            if(isHovered) {
                 GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), u, v, 18, 18);
             } else if(isHovered) {
                 GuiCompat.blit(graphics, PunchCardScreen.BACKGROUND, getX(), getY(), u, v + 38, 18, 18);

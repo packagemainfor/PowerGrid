@@ -102,7 +102,8 @@ public class BlockStateTerminalCollection {
 
             var states = block.getStateDefinition().getPossibleStates();
             for(var state : states) {
-                var properties = Maps.newLinkedHashMap(state.getValues());
+                java.util.Map<Property<?>, Comparable<?>> properties = new java.util.LinkedHashMap<>();
+                state.getValues().forEach(v -> properties.put(v.property(), v.value()));
                 for(var prop : ignored)
                     properties.remove(prop);
 

@@ -55,14 +55,14 @@ public class CircuitDesignTableScreen extends AbstractSimiContainerScreen<Circui
     private final CircuitSchematic schematic;
 
     public CircuitDesignTableScreen(CircuitDesignTableMenu container, Inventory inv, Component title) {
-        super(container, inv, title);
+        super(container, inv, title, WIDTH, HEIGHT);
 
         schematic = container.contentHolder.getSchematic();
     }
 
     @Override
     protected void init() {
-        setWindowSize(WIDTH, HEIGHT + 4 + PLAYER_INVENTORY.getHeight());
+        this.width = WIDTH; this.height = HEIGHT + 4 + PLAYER_INVENTORY.getHeight();
         setWindowOffset(11, 0);
 
         super.init();

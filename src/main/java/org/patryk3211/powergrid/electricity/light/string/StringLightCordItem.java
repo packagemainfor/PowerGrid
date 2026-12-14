@@ -39,8 +39,8 @@ public class StringLightCordItem extends CordItem {
     }
 
     
-    public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, tooltipContext, tooltipComponents, isAdvanced);
+    public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipComponents, TooltipFlag isAdvanced) {
+        super.appendHoverText(stack, tooltipContext, tooltipDisplay, tooltipComponents, isAdvanced);
         var pattern = stack.get(ModdedDataComponents.LIGHT_PATTERN.get());
         if(pattern == null)
             return;
@@ -49,6 +49,6 @@ public class StringLightCordItem extends CordItem {
         for(var color : pattern.colors()) {
             line.text(color.getTextColor(), "O");
         }
-        tooltipComponents.add(line.component());
+        tooltipComponents.accept(line.component());
     }
 }

@@ -121,13 +121,14 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
         final float operatingTemperature = 1450f;
         final float dissipationFactor = ratedPower / (operatingTemperature - ThermalBehaviour.STANDARD_TEMPERATURE);
         NonNullUnaryOperator<ItemBuilder<I, P>> result = setProperties(minResistance, R_max, operatingTemperature, dissipationFactor, operatingTemperature + 400f, thermalMass);
-        return result.andThen(b -> {
+        var extra = result.andThen(b -> {
             b.onRegister(item -> {
                 item.power = ratedPower;
                 item.voltage = ratedVoltage;
             });
             return b;
         });
+        return b -> extra.apply(b);
     }
 
     @Override

@@ -10,7 +10,7 @@ public class DaylightSensorBehaviour implements IRedstoneConverterBehaviour {
     @Override
     public float getSignal(Level level, BlockState state, BlockPos pos, Direction face) {
         // 0.25 - 0.75 = Night
-        float timeOfDay = level.getTimeOfDay(1.0f);
+        float timeOfDay = (level.getOverworldClockTime() % 24000) / 24000f;
         boolean invert = state.getValue(DaylightDetectorBlock.INVERTED);
         if (invert) {
             timeOfDay -= 0.25f;

@@ -94,11 +94,7 @@ public class ComponentFootprint {
             final int maxSize = 2;
             var scale = Math.min(Math.min(width, height), maxSize) / 16f * GRID_TO_GRID_SCALE;
             if(width > maxSize && height > maxSize) {
-                ms.translate(
-                        (width - maxSize) * 0.5f,
-                        (height - maxSize) * 0.5f,
-                        0
-                );
+                ms.translate((width - maxSize) * 0.5f, (height - maxSize) * 0.5f);
             } else if(width > height) {
                 float offset = (width - height) * 0.5f;
                 ms.translate(offset, 0);
@@ -367,4 +363,6 @@ public class ComponentFootprint {
     }
 
     public record PadData(int nodeIndex, @Nullable Component tooltip, @Nullable Component shortText) { }
+    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor ctx, org.patryk3211.powergrid.circuits.components.Component component, int x, int y, boolean hovering) {
+    }
 }

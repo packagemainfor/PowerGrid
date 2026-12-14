@@ -131,14 +131,14 @@ public abstract class TransformerBlockEntity extends ElectricBlockEntity impleme
     protected void read(ValueInput tag, boolean clientPacket) {
         boolean rebuild = false;
         if(tag.contains("Primary")) {
-            var primary = tag.childOrEmpty("Primary");
-            rebuild |= primaryCoil.read(primary);
+            var primary = tag.read("Primary", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+            rebuild |= primaryCoil.readNbt(primary);
         } else if(primaryCoil != null) {
             rebuild |= primaryCoil.clear();
         }
 
         if(tag.contains("Secondary")) {
-            var secondary = tag.childOrEmpty("Secondary");
+            var secondary = tag.read("Secondary", CompoundTag.CODEC).orElseGet(CompoundTag::new);
             rebuild |= secondaryCoil.readNbt(secondary);
         } else if(primaryCoil != null) {
             rebuild |= secondaryCoil.clear();

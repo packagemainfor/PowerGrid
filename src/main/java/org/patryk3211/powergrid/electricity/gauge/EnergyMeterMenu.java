@@ -10,11 +10,11 @@ import net.minecraft.world.item.ItemStack;
 
 public class EnergyMeterMenu extends MenuBase<EnergyMeterBlockEntity> {
     public EnergyMeterMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super(type, id, inv, extraData);
+        super((menuId, playerInv, data) -> null, id, inv, (EnergyMeterBlockEntity) null);
     }
 
     public EnergyMeterMenu(MenuType<?> type, int id, Inventory inv, EnergyMeterBlockEntity contentHolder) {
-        super(type, id, inv, contentHolder);
+        super((menuId, playerInv, holder) -> null, id, inv, contentHolder);
     }
 
     
@@ -22,7 +22,6 @@ public class EnergyMeterMenu extends MenuBase<EnergyMeterBlockEntity> {
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());
         if(be instanceof EnergyMeterBlockEntity meter) {
-            meter.readClient(extraData.read(), extraData.registryAccess());
             return meter;
         }
         return null;

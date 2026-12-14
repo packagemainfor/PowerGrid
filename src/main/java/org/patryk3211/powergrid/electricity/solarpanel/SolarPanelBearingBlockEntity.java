@@ -172,7 +172,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
         Vec3 worldDir = worldTip.subtract(worldOrigin).normalize();
         panelNormal = new Vector3d(worldDir.x, worldDir.y, worldDir.z);
 
-        var subLevel = SableCompanion.INSTANCE.getContaining(this);
+        var subLevel = SableCompanion.INSTANCE.getContaining(getLevel(), getBlockPos());
         if (subLevel != null) {
             subLevel.logicalPose().orientation().transform(panelNormal);
             panelNormal.normalize();
@@ -439,7 +439,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
             compound.putDouble("SequencedAngleLimit", sequencedAngleLimit);
         compound.putInt("StringsInParallel", parallelNumbers.getDivisor());
         compound.putInt("PanelCount", parallelNumbers.getPanelCount());
-        AssemblyException.write(compound, registries, lastException);
+        AssemblyException.write(compound, lastException);
         super.write(compound, clientPacket);
     }
 
@@ -454,7 +454,7 @@ public class SolarPanelBearingBlockEntity extends ElectricKineticBlockEntity imp
         running = compound.getBooleanOr("Running", false);
         angle = compound.getFloatOr("Angle", 0f);
         sequencedAngleLimit = compound.contains("SequencedAngleLimit") ? compound.getDoubleOr("SequencedAngleLimit", 0) : -1;
-        lastException = AssemblyException.read(compound, registries);
+        lastException = AssemblyException.read(compound);
         if (compound.contains("PanelCount"))
             parallelNumbers.refreshDivisors(compound.getIntOr("PanelCount", 0));
         super.read(compound, clientPacket);

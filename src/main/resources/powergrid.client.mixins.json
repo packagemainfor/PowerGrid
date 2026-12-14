@@ -7,7 +7,6 @@
     "BlueprintOverlayMixin",
     "BlueprintOverlayRendererAccessor",
     "ComplexEntityRaycastMixin",
-    "RenderBuffersMixin",
     "ValueSettingsScreenMixin"
   ],
   "injectors": {

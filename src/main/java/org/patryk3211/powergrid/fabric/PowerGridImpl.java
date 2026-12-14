@@ -62,8 +62,7 @@ import org.patryk3211.powergrid.network.CustomPayloadWrapper;
 public class PowerGridImpl implements ModInitializer {
     public void onInitialize() {
         registerPackets();
-        ComponentRegistryImpl.REGISTRY = FabricRegistryBuilder
-                .createSimple(ComponentRegistry.REGISTRY_KEY)
+        ComponentRegistryImpl.REGISTRY = FabricRegistryBuilder.create(ComponentRegistry.REGISTRY_KEY)
                 .buildAndRegister();
         DynamicRegistries.registerSynced(ComponentRegistry.ITEM_REGISTRY_KEY, ComponentRegistry.ITEM_CODEC,
                 DynamicRegistries.SyncOption.SKIP_WHEN_EMPTY);
@@ -94,8 +93,8 @@ public class PowerGridImpl implements ModInitializer {
 
     private static void registerPackets() {
         var packets = ModPackets.PACKETS;
-        PayloadTypeRegistry.playC2S().register(CustomPayloadWrapper.type(packets.c2sPacket), CustomPayloadWrapper.codec(packets.c2sPacket));
-        PayloadTypeRegistry.playS2C().register(CustomPayloadWrapper.type(packets.s2cPacket), CustomPayloadWrapper.codec(packets.s2cPacket));
+        PayloadTypeRegistry.serverboundPlay().register(CustomPayloadWrapper.type(packets.c2sPacket), CustomPayloadWrapper.codec(packets.c2sPacket));
+        PayloadTypeRegistry.clientboundPlay().register(CustomPayloadWrapper.type(packets.s2cPacket), CustomPayloadWrapper.codec(packets.s2cPacket));
         ServerPlayNetworking.registerGlobalReceiver(CustomPayloadWrapper.type(packets.c2sPacket), (payload, context) -> {
             try {
                 packets.handleC2SPacket(context.player(), payload.data());

@@ -140,7 +140,7 @@ public abstract class PacketSet {
         }
         Function<FriendlyByteBuf, C2SPacket> factory = c2sPackets.get(i);
         C2SPacket packet = factory.apply(buf);
-        sender.server.execute(() -> packet.handle(sender));
+        ((net.minecraft.server.level.ServerLevel) sender.level()).getServer().execute(() -> packet.handle(sender));
     }	@ApiStatus.Internal
     public static PacketSet create(String id, int version,
                                    List<Function<FriendlyByteBuf, S2CPacket>> s2cPackets,

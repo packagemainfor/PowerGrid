@@ -81,8 +81,7 @@ public abstract class AbstractBuilder<R, T extends R, P, S extends AbstractBuild
         return (S) this;
     }
     @SuppressWarnings("unchecked")
-    @SuppressWarnings("unchecked")
-    public <T> S addMiscData(com.tterrag.registrate.providers.ProviderType<T> type, NonNullConsumer<T> consumer) {
+    public <X extends com.tterrag.registrate.providers.RegistrateProvider> S addMiscData(com.tterrag.registrate.providers.ProviderType<X> type, com.tterrag.registrate.util.nullness.NonNullConsumer<X> consumer) {
         return (S) this;
     }
 

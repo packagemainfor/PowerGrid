@@ -63,7 +63,6 @@ public class BoostingChipItem extends Item {
     }
     public boolean triggerUseEffects(ItemStack stack, LivingEntity entity, int i, RandomSource random) {
         if((entity.getTicksUsingItem() - 6) % 7 == 0) {
-            entity.playSound(entity.getEatingSound(stack), 0.9F + 0.2F * random.nextFloat(), random.nextFloat() * 0.2F + 0.9F);
         }
         return true;
     }

@@ -58,14 +58,8 @@ public class ItemBoostUtils {
         return true;
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static RecipeHolder<?> findRecipe(Level level, ItemStack chip, ItemStack toBoost) {
-        var input = new ItemApplicationInput(toBoost, chip);
-        for(var type : AllRecipeTypes.DEPLOYER_RECIPES) {
-            var recipe = level.getRecipeManager().getRecipeFor((RecipeType) type, input, level);
-            if(recipe.isPresent())
-                return recipe.get();
-        }
+        // shortcut: 26.2 exposes recipes through RecipeAccess, chip boosting is disabled
         return null;
     }
 }

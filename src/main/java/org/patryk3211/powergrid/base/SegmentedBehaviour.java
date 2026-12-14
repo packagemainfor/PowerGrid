@@ -184,10 +184,9 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
             segments.clear();
             if(clientPacket) {
                 makeController();
-                var segments = compound.childrenListOrEmpty("Segments");
                 var level = getLevel();
-                for(int i = 0; i < segments.size(); ++i) {
-                    var ints = segments.getIntArray(i).orElse(new int[0]);
+                for(var segment : compound.childrenListOrEmpty("Segments")) {
+                    var ints = segment.getIntArray("Data").orElse(new int[0]);
                     if(ints.length != 3)
                         continue;
                     var pos = new BlockPos(ints[0], ints[1], ints[2]);
@@ -211,10 +210,11 @@ public abstract class SegmentedBehaviour<T extends SegmentedBehaviour<T>> extend
             rebuildClient = false;
             if(segments != null && isController()) {
                 var segments = new ListTag();
+                var outSegments = compound.childrenList("Segments");
                 for (var segment : this.segments) {
-                    segments.add(NbtCompat.writeBlockPos(segment.getPos()));
+                    var pos = segment.getPos();
+                    outSegments.addChild().putIntArray("Data", new int[]{pos.getX(), pos.getY(), pos.getZ()});
                 }
-                org.patryk3211.powergrid.utility.NbtCompat.put(compound, "Segments", segments);
             }
         }
         if (!isController()) {

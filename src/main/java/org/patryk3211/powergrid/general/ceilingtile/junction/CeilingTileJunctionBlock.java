@@ -119,7 +119,6 @@ public class CeilingTileJunctionBlock extends ElectricBlock implements IBE<Ceili
                 point.x + 1.5, point.y + 1.5, point.z + 1.5);
     }
 
-    @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ModdedBlocks.CORD_JUNCTION.asStack();
     }

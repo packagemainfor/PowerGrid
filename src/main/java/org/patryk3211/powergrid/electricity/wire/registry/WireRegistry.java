@@ -33,7 +33,7 @@ public class WireRegistry {
             return null;
         return level.registryAccess()
                 .lookupOrThrow(KEY)
-                .get(getId(item));
+                .getValue(getId(item));
     }
 
     public static Identifier getId(@NotNull Item item) {

@@ -83,7 +83,6 @@ public class ModIcons extends AllIcons {
 
     @Environment(EnvType.CLIENT)
     public void bind() {
-        RenderSystem.setShaderTexture(0, ICON_ATLAS);
     }
 
     @Override
@@ -118,5 +117,7 @@ public class ModIcons extends AllIcons {
                 .setColor(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), 255)
                 .setUv(u, v)
                 .setLight(light);
+    }
+    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor ctx, int x, int y) {
     }
 }

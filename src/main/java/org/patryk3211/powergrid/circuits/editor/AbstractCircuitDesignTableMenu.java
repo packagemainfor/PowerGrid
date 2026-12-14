@@ -25,7 +25,7 @@ import net.minecraft.world.inventory.Slot;
 
 public abstract class AbstractCircuitDesignTableMenu<T extends SmartBlockEntity> extends MenuBase<T> {
     protected AbstractCircuitDesignTableMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super((menuId, playerInv, data) -> null, id, inv, extraData);
+        super((menuId, playerInv, data) -> null, id, inv, (T) null);
     }
 
     protected AbstractCircuitDesignTableMenu(MenuType<?> type, int id, Inventory inv, T contentHolder) {
@@ -38,7 +38,6 @@ public abstract class AbstractCircuitDesignTableMenu<T extends SmartBlockEntity>
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());
         if(clazz().isInstance(be)) {
-            ((T) be).readClient(extraData.read(), extraData.registryAccess());
             return (T) be;
         }
         return null;

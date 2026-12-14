@@ -113,12 +113,6 @@ public class ZapParticleData implements ParticleOptions {
     public float getFactor() {
         return factor;
     }
-
-    
-    public ParticleProvider<ZapParticleData> getFactory() {
-        return ZapParticle::new;
-    }
-
     @Override
     public ParticleType<?> getType() {
         return ModdedParticles.ZAP;

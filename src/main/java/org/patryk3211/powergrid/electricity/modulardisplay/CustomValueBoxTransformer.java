@@ -96,4 +96,11 @@ public class CustomValueBoxTransformer extends ValueBoxTransform {
     public float getScale() {
         return 0.65f;
     }
+    @Override
+    public void rotate(BlockState state, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+    }
+    @Override
+    public Vec3 getLocalOffset(BlockState state) {
+        return Vec3.ZERO;
+    }
 }

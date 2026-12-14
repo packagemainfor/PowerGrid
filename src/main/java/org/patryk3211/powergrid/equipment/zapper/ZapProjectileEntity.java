@@ -201,13 +201,13 @@ public class ZapProjectileEntity extends AbstractHurtingProjectile {
     }
 
     
-    public void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putFloat("Power", power);
     }
 
     
-    public void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput compound) {
         super.readAdditionalSaveData(compound);
         power = compound.getFloatOr("Power", 0f);
     }

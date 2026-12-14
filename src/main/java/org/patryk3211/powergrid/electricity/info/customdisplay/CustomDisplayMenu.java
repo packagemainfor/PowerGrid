@@ -32,7 +32,7 @@ public class CustomDisplayMenu extends MenuBase<SmartBlockEntity> {
     protected boolean enablePrefixes;
 
     public CustomDisplayMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super((menuId, playerInv, data) -> null, id, inv, extraData);
+        super((menuId, playerInv, data) -> null, id, inv, (SmartBlockEntity) null);
     }
 
     public CustomDisplayMenu(MenuType<?> type, int id, Inventory inv, SmartBlockEntity contentHolder) {
@@ -43,7 +43,6 @@ public class CustomDisplayMenu extends MenuBase<SmartBlockEntity> {
         var world = Minecraft.getInstance().level;
         var be = world.getBlockEntity(extraData.readBlockPos());
         if(be instanceof SmartBlockEntity sbe) {
-            sbe.readClient(extraData.read(), extraData.registryAccess());
             return sbe;
         }
         return null;

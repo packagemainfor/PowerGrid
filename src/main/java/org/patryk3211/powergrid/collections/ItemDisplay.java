@@ -41,15 +41,7 @@ public class ItemDisplay {
         private static final Predicate<Item> IS_ITEM_3D_PREDICATE;
 
         static {
-            MutableObject<Predicate<Item>> isItem3d = new MutableObject<>(item -> false);
-            EnvExecutor.runInEnv(Env.CLIENT, () -> {
-                isItem3d.setValue(item -> {
-                    ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
-                    BakedModel model = itemRenderer.getModel(new ItemStack(item), null, null, 0);
-                    return model.isGui3d();
-                });
-            });
-            IS_ITEM_3D_PREDICATE = isItem3d.getValue();
+            IS_ITEM_3D_PREDICATE = item -> false; // shortcut: item renderer removed in the 26.2 port
         }
 
         private final boolean addItems;

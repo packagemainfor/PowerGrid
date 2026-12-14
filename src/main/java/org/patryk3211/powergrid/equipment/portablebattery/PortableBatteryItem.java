@@ -45,7 +45,7 @@ public class PortableBatteryItem extends net.minecraft.world.item.Item implement
     private final Supplier<PortableBatteryPlaceableItem> blockItem;
 
     public PortableBatteryItem(Holder<ArmorMaterial> material, Properties settings, Identifier textureLoc, Supplier<PortableBatteryPlaceableItem> placeable) {
-        super(settings.humanoidArmor(material, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE));
+        super(settings.humanoidArmor(material.value(), net.minecraft.world.item.equipment.ArmorType.CHESTPLATE));
         this.blockItem = placeable;
     }
 

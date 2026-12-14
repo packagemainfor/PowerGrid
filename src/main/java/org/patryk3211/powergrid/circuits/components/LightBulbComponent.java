@@ -102,7 +102,6 @@ public class LightBulbComponent extends OrientableComponent implements IRendered
         // Render the bulb here to avoid adding all circuit board quads to cutout layer.
         var bulb = CachedBuffers.partial(bulbModel, be.getBlockState());
         bulb.color(red, green, blue, 255);
-        bulb.light(light).renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGPGRenderTypes.cutoutMipped()));
         
         int a = 0, r = 0, g = 0, b = 0;
         if(placed.customData instanceof FloatPair temps) {

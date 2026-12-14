@@ -100,7 +100,6 @@ public class LabelComponent extends Component implements IRenderedComponent, IGo
             var tint = SEGMENT_TINT[i];
             var model = CachedBuffers.partial(ModdedPartialModels.LABEL, be.getBlockState());
             model.translate((1/16f) * (float) i, 0, 0).light(light).color(tint, tint, tint, 255);
-            model.renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGPGRenderTypes.solid()));
         }
 
         ms.pushPose();
@@ -114,8 +113,6 @@ public class LabelComponent extends Component implements IRenderedComponent, IGo
         Font fontRenderer = Minecraft.getInstance().font;
 
         int color = placed.get(COLOR).getTextColor();
-
-        fontRenderer.drawInBatch(fontRenderer.plainSubstrByWidth(placed.get(LABEL), 8 * placed.get(SIZE)), 0, 0, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, light); 
 
         ms.popPose();
     }

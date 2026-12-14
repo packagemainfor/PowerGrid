@@ -92,7 +92,7 @@ public class ClientWireInteractions {
                     end = wireSegment.start.relative(wireSegment.direction, point2 / 16f);
                 }
                 var pos = VecHelper.lerp(r.nextFloat(), start, end).offsetRandom(r, 1 / 16f);
-                mc.level.addAlwaysVisibleParticle(new DustParticleOptions(new Vector3f(1.0f, 0.5f, 0.5f), 0.5f),
+                mc.level.addAlwaysVisibleParticle(new DustParticleOptions(0xFF8080, 0.5f),
                         pos.x, pos.y, pos.z, 0, 0, 0);
             }
         }

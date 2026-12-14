@@ -94,7 +94,6 @@ public abstract class LightBulbState implements ElectricBehaviour.SyncAppender {
         var world = fixtureBE.getLevel();
         if(world.isClientSide()) {
             var pos = net.minecraft.world.phys.Vec3.atCenterOf(fixtureBE.getBlockPos());
-            world.addParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
         }
     }
 

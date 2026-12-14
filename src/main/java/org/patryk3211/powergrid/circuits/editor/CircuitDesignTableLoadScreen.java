@@ -76,7 +76,7 @@ public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<Ci
     private boolean confirm;
 
     public CircuitDesignTableLoadScreen(CircuitDesignTableLoadMenu container, Inventory inv, Component title) {
-        super(container, inv, title);
+        super(container, inv, title, WIDTH, HEIGHT);
     }
 
     private static SoundManager soundManager() {
@@ -150,7 +150,7 @@ public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<Ci
 
     @Override
     protected void init() {
-        setWindowSize(WIDTH, HEIGHT);
+        this.width = WIDTH; this.height = HEIGHT;
         super.init();
 
         fileNameInput = new CircuitFileBox(font, leftPos + 48, topPos + 28, 135, 10, Component.empty());
@@ -186,7 +186,6 @@ public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<Ci
     }
 
     private void popup(Component text) {
-        playSound(ModdedSoundEvents.UI_FAIL);
         this.popupText = text;
         this.popupTimeout = 60;
     }
@@ -215,7 +214,7 @@ public class CircuitDesignTableLoadScreen extends AbstractSimiContainerScreen<Ci
             List<Component> tooltip = fileNameInput.getToolTip();
             if (tooltip.isEmpty())
                 return;
-            graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
+            graphics.setComponentTooltipForNextFrame(font, tooltip, mouseX, mouseY);
         }
     }
 

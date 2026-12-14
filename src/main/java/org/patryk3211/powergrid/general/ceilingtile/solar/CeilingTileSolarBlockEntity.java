@@ -116,7 +116,7 @@ public class CeilingTileSolarBlockEntity extends ElectricBlockEntity {
         var worldPos = SableCompanion.INSTANCE.projectOutOfSubLevel(world,
                 new Vector3d(this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ()));
         var blockPos = BlockPos.containing(JOMLConversion.toMojang(worldPos));
-        var subLevel = SableCompanion.INSTANCE.getContaining(this);
+        var subLevel = SableCompanion.INSTANCE.getContaining(getLevel(), getBlockPos());
 
         if (firstTick || subLevel != null) {
             solarBiomeEntry = SolarBiomeRegistry.forBiome(world, blockPos);

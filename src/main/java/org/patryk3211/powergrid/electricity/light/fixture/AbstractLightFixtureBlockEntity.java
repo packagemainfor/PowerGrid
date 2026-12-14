@@ -89,7 +89,9 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
     protected void write(ValueOutput tag, boolean clientPacket) {
         super.write(tag, clientPacket);
         if(bulbState != null) {
-            bulbState.write(tag);
+            var bulbTag = new CompoundTag();
+            bulbState.write(bulbTag);
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Bulb", bulbTag);
         }
     }
 
@@ -97,7 +99,9 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
     public void writeSafe(ValueOutput tag) {
         super.writeSafe(tag);
         if(bulbState != null) {
-            bulbState.write(tag);
+            var bulbTag = new CompoundTag();
+            bulbState.write(bulbTag);
+            org.patryk3211.powergrid.utility.NbtCompat.put(tag, "Bulb", bulbTag);
         }
     }
 
@@ -105,7 +109,8 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         var currentItem = bulbState != null ? bulbState.getItem() : null;
-        var nbtItem = LightBulbState.getBulbItem(tag);
+        var bulbTag = tag.read("Bulb", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        var nbtItem = LightBulbState.getBulbItem(bulbTag);
         if(currentItem != nbtItem) {
             if(nbtItem == null) {
                 bulbState = null;
@@ -114,7 +119,7 @@ public abstract class AbstractLightFixtureBlockEntity extends ElectricBlockEntit
             }
         }
         if(bulbState != null) {
-            bulbState.read(tag);
+            bulbState.read(bulbTag);
         }
         lightBulbChanged();
     }

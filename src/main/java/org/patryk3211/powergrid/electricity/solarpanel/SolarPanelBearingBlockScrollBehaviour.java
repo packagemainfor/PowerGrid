@@ -144,7 +144,6 @@ public class SolarPanelBearingBlockScrollBehaviour extends CompatScrollValueBeha
             }
         }
 
-        @Override
         public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
             Direction side = getSide();
             Direction facing = state.getValue(SolarPanelBearingBlock.FACING);
@@ -167,12 +166,11 @@ public class SolarPanelBearingBlockScrollBehaviour extends CompatScrollValueBeha
             return local;
         }
 
-        @Override
-        public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
+        public void rotate(BlockState state, PoseStack ms) {
             Direction facing = state.getValue(SolarPanelBearingBlock.FACING);
 
             if (facing.getAxis() == Direction.Axis.Y) {
-                super.rotate(level, pos, state, ms);
+                super.rotate(state, ms);
                 return;
             }
 

@@ -167,7 +167,7 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
 
     @Override
     public AABB getDeSabledBB() {
-        if(SableCompanion.INSTANCE.getContaining(this) == null || mainBoundingBox == null)
+        if(SableCompanion.INSTANCE.getContaining(level(), blockPosition()) == null || mainBoundingBox == null)
             return getBoundingBox();
         return mainBoundingBox.move(position());
     }

@@ -16,7 +16,6 @@
 package org.patryk3211.powergrid.kinetics.generator.inductionrotor;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;

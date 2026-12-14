@@ -16,7 +16,7 @@ public class SolarBiomeRegistry {
                 .lookupOrThrow(KEY);
         SolarBiomeEntry result = null;
         for (var i = 0; i < test.size(); ++i) {
-            var holder = test.getHolder(i);
+            var holder = test.get(i);
             if (holder.isPresent()){
                 var biomeEntry = holder.get().value();
                 result = biomeEntry.biome().equals(level.getBiome(pos).getRegisteredName()) ? biomeEntry : null;

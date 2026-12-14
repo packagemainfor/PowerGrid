@@ -29,7 +29,7 @@ import org.patryk3211.powergrid.collections.ModdedItems;
 @Environment(EnvType.CLIENT)
 public class ElectroZapperRenderHandler extends ShootableGadgetRenderHandler {
     @Override
-    protected void playSound(InteractionHand hand, Vec3 position) {
+    public void playSound(InteractionHand hand, Vec3 position) {
         ZapProjectileEntity.playLaunchSound(Minecraft.getInstance().level, position, 1);
     }
 

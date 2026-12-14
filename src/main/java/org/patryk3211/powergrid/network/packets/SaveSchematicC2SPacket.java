@@ -48,7 +48,7 @@ public class SaveSchematicC2SPacket implements C2SPacket {
     public SaveSchematicC2SPacket(FriendlyByteBuf buf) {
         pos = buf.readBlockPos();
         if(buf.readBoolean()) {
-            nbt = buf.read();
+            nbt = buf.readNbt();
             if(buf.readBoolean()) {
                 name = buf.readUtf();
             }

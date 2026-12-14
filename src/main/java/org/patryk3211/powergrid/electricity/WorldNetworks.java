@@ -853,7 +853,6 @@ public class WorldNetworks extends SavedData implements NetworkGraph.IGraphModif
         deferredRewireEntities.add(part);
     }
 
-    @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         var partList = new ListTag();
         for(var part : lineParts.values()) {

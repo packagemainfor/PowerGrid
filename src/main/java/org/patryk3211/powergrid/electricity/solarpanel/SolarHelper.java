@@ -233,7 +233,7 @@ public class SolarHelper {
     }
 
     public static boolean skyCheck(Level world, BlockPos pos) {
-        var subLevel = SableCompanion.INSTANCE.getContaining(world, new Vector3d(pos.getX(), pos.getY(), pos.getZ()));
+        var subLevel = SableCompanion.INSTANCE.getContaining(world, new Vec3(pos.getX(), pos.getY(), pos.getZ()));
         if (subLevel == null) {
             if (!world.canSeeSky(pos)) {
                 var topY = world.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());

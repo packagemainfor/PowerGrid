@@ -28,7 +28,7 @@ public abstract class PunchCardMenu extends GhostItemMenu<ItemStack> {
     public byte[] data;
 
     public PunchCardMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super((menuId, playerInv, data) -> null, id, inv, extraData);
+        this(type, id, inv, ItemStack.OPTIONAL_STREAM_CODEC.decode(extraData));
     }
 
     public PunchCardMenu(MenuType<?> type, int id, Inventory inv, ItemStack contentHolder) {

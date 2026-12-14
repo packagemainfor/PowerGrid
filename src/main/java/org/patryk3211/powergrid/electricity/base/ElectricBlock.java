@@ -58,7 +58,6 @@ public abstract class ElectricBlock extends Block implements IElectric {
             outlines = getShapeForEachState(org.patryk3211.powergrid.utility.ShapeCompat.shapeMap(this, mapper));
     }
 
-    @Override
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
     }
 

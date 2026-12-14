@@ -49,7 +49,7 @@ public abstract class SheepMixin extends Animal implements Shearable {
                 hurt(level.damageSources().playerAttack(player), 1);
                 int count = random.nextInt(3);
                 for(int j = 0; j < count; ++j) {
-                    ItemEntity itemEntity = spawnAtLocation(Items.STRING, 1);
+                    ItemEntity itemEntity = spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), Items.STRING);
                     if (itemEntity != null) {
                         itemEntity.setDeltaMovement(itemEntity.getDeltaMovement()
                                 .add((random.nextFloat() - random.nextFloat()) * 0.1,

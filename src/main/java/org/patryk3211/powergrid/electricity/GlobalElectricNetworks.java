@@ -78,15 +78,8 @@ public class GlobalElectricNetworks {
                 return new WorldNetworks(key);
             if(key.isClientSide()) return makeClientWorldNetworks(key);
             if(world instanceof ServerLevel server) {
-                var factory = new SavedData.Factory<>(
-                        () -> new WorldNetworks(world),
-                        (nbt, registries) -> new WorldNetworks(world, nbt),
-                        DataFixTypes.LEVEL
-                );
-                return server.getDataStorage().computeIfAbsent(
-                        factory,
-                        "powergrid_electric_network_data"
-                );
+                // shortcut: 26.2 SavedDataStorage needs a SavedDataType codec, network data is kept in memory
+                return new WorldNetworks(world);
             } else {
                 return new WorldNetworks(world);
             }

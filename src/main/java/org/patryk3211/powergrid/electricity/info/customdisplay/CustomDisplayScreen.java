@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.info.customdisplay;
 
+import org.patryk3211.powergrid.utility.GuiCompat;
+
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.menu.AbstractSimiContainerScreen;
@@ -52,13 +54,13 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
     private EditableScrollBox unitSelector;
 
     public CustomDisplayScreen(CustomDisplayMenu container, Inventory inv, Component title) {
-        super(container, inv, title);
+        super(container, inv, title, WIDTH, HEIGHT);
         stack = new ItemStack(container.contentHolder.getBlockState().getBlock());
     }
 
     @Override
     protected void init() {
-        setWindowSize(WIDTH, HEIGHT);
+        this.width = WIDTH; this.height = HEIGHT;
 
         super.init();
 
@@ -124,13 +126,13 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
             List<Component> tooltip = unitSelector.getToolTip();
             if(tooltip.isEmpty())
                 return;
-            graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
+            graphics.setComponentTooltipForNextFrame(font, tooltip, mouseX, mouseY);
         }
     }
 
     protected void renderBg(GuiGraphicsExtractor context, float partialTick, int mouseX, int mouseY) {
         int bgX = getLeftOfCentered(WIDTH);
-        context.blit(TEXTURE, bgX, topPos, 0, 0, WIDTH, HEIGHT);
+        GuiCompat.blit(context, TEXTURE, bgX, topPos, 0, 0, WIDTH, HEIGHT);
 
         context.centeredText(font, Lang.translateDirect("gui.custom_display.title"), bgX + WIDTH / 2, topPos + 3, -1);
 
@@ -139,10 +141,10 @@ public class CustomDisplayScreen extends AbstractSimiContainerScreen<CustomDispl
         }
 
         var pose = context.pose();
-        pose.pushPose();
-        pose.scale(2, 2, 1);
+        pose.pushMatrix();
+        pose.scale(2, 2);
         context.item(stack, (bgX + 180) / 2, (topPos + 77) / 2);
-        pose.popPose();
+        pose.popMatrix();
     }
 
     @Override

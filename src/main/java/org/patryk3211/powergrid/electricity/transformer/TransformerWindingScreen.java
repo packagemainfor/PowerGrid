@@ -22,7 +22,6 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
@@ -94,33 +93,7 @@ public class TransformerWindingScreen extends ValueSettingsScreen {
     }
 
     public static void renderCropped(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int u, int v) {
-        var left = x;
-        var top = y;
-        var right = left + width;
-        var bot = top + height;
-
-        var u1 = u / 256f;
-        var v1 = v / 256f;
-        var u2 = u1 + width / 256f;
-        var v2 = v1 + height / 256f;
-
-        var m = graphics.pose().last().pose();
-        var c = Color.WHITE;
-        int z = 0;
-
-        Tesselator tesselator = Tesselator.getInstance();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-        .addVertex(m, (float) left , (float) bot, (float) z).setColor(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()).setUv(u1, v2);
-        tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-        .addVertex(m, (float) right, (float) bot, (float) z).setColor(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()).setUv(u2, v2);
-        tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-        .addVertex(m, (float) right, (float) top, (float) z).setColor(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()).setUv(u2, v1);
-        tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-        .addVertex(m, (float) left , (float) top, (float) z).setColor(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()).setUv(u1, v1);
-        RenderSystem.disableBlend();
+        GuiCompat.blit(graphics, CAP_TEXTURE, x, y, u, v, width, height);
     }
 
     public void renderBarCap(GuiGraphicsExtractor graphics, int x, int y, int width, ValueSettingsBoard board) {
@@ -141,8 +114,6 @@ public class TransformerWindingScreen extends ValueSettingsScreen {
         width += 2;
         if(width <= 2)
             return;
-
-        RenderSystem.setShaderTexture(0, CAP_TEXTURE);
         int sideWidth = Math.min(3, width / 2);
         int centerWidth = width - sideWidth * 2;
 

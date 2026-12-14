@@ -93,7 +93,6 @@ public class EnumPropertyWidget<T extends Enum<?>, P extends PropertyEntry<T>> e
         return widget.isMouseOver(mouseX, mouseY);
     }
 
-    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         var clicked = widget.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
         setFocused(clicked);

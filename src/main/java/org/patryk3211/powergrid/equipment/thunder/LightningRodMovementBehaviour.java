@@ -42,16 +42,14 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 
 public class LightningRodMovementBehaviour extends MovementBehaviour {
     public boolean isActive(MovementContext context) {
-        return MovementBehaviour.super.isActive(context) && context.contraption instanceof BearingContraption;
+        return super.isActive(context) && context.contraption instanceof BearingContraption;
     }
 
     protected void fire(MovementContext context) {
         spawnLightning((ServerLevel) context.world, context.position);
-        var lightningEntity = EntityTypes.LIGHTNING_BOLT.create(context.world);
+        var lightningEntity = EntityTypes.LIGHTNING_BOLT.spawn((ServerLevel) context.world, BlockPos.containing(context.position), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if(lightningEntity != null) {
-            lightningEntity.moveTo(Vec3.atBottomCenterOf(BlockPos.containing(context.position)));
             lightningEntity.setVisualOnly(false);
-            ((ServerLevel) context.world).tryAddFreshEntityWithPassengers(lightningEntity);
         }
         var players = context.world.getEntitiesOfClass(Player.class, new AABB(BlockPos.containing(context.position)).inflate(16));
         for(var player : players) {
@@ -87,11 +85,9 @@ public class LightningRodMovementBehaviour extends MovementBehaviour {
         var blockPos = ((LightningAccessor) world).invokeGetLightningPos(BlockPos.containing(pos));
         // This is equivalent to the natural lightning spawning code in ServerWorld
         if(world.isRainingAt(blockPos)) {
-            var lightningEntity = EntityTypes.LIGHTNING_BOLT.create(world);
+            var lightningEntity = EntityTypes.LIGHTNING_BOLT.spawn(world, blockPos, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if(lightningEntity != null) {
-                lightningEntity.moveTo(Vec3.atBottomCenterOf(blockPos));
                 lightningEntity.setVisualOnly(false);
-                world.tryAddFreshEntityWithPassengers(lightningEntity);
             }
         }
     }
@@ -167,6 +163,6 @@ public class LightningRodMovementBehaviour extends MovementBehaviour {
     }
 
     public void writeExtraData(MovementContext context) {
-        MovementBehaviour.super.writeExtraData(context);
+        super.writeExtraData(context);
     }
 }

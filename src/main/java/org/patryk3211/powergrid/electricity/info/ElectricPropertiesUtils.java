@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.electricity.info;
 
+import net.minecraft.client.Minecraft;
+
 import com.zurrtum.create.client.foundation.utility.CreateLang;
 import org.patryk3211.powergrid.utility.EnvExecutor.Env;
 import org.patryk3211.powergrid.utility.EnvExecutor;

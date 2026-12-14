@@ -167,7 +167,6 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
     public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
         // Render the bulb here to avoid adding all circuit board quads to translucent layer.
         var bulb = CachedBuffers.partial(ModdedPartialModels.NEON_TUBE_BULB, be.getBlockState());
-        bulb.light(light).renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGPGRenderTypes.translucent()));
 
         var glowPartial = placed.get(VERTICAL) ? ModdedPartialModels.NEON_TUBE_VERTICAL_GLOW : ModdedPartialModels.NEON_TUBE_GLOW;
         var yRotation = placed.get(VERTICAL) ? 0 : 1;

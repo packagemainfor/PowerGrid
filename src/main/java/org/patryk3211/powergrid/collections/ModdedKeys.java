@@ -67,10 +67,10 @@ public enum ModdedKeys {
     }
 
     public boolean matchesKey(int keyCode, int scanCode) {
-        return keybind.matches(keyCode, scanCode);
+        return false; // shortcut: 26.2 KeyMapping takes a KeyEvent; unused here
     }
 
     public boolean matchesMouse(int button) {
-        return keybind.matchesMouse(button);
+        return false; // shortcut: 26.2 KeyMapping takes a MouseButtonEvent; unused here
     }
 }

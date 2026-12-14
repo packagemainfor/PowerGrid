@@ -55,7 +55,7 @@ public class SaveCardC2SPacket implements C2SPacket {
         var stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof PunchCardItem))
             return;
-        if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains("Locked"))
+        if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains("Locked"))
             return;
         CompoundTag compoundTag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         compoundTag.putByteArray("Data", data);

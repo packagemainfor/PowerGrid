@@ -14,4 +14,7 @@ public class Pose3dc {
     public Vec3 transformNormal(Vec3 normal) {
         return normal;
     }
+    public Orientation3dc orientation() {
+        return new Orientation3dc();
+    }
 }

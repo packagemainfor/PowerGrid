@@ -68,7 +68,7 @@ public class PunchCardItem extends Item implements MenuProvider {
     }
 
     
-    public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, net.minecraft.world.item.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipComponents, TooltipFlag isAdvanced) {
+    public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, net.minecraft.world.item.component.TooltipDisplay tooltipDisplay, java.util.function.Consumer<Component> tooltipComponents, TooltipFlag isAdvanced) {
         super.appendHoverText(stack, tooltipContext, tooltipDisplay, tooltipComponents, isAdvanced);
         if(!stack.has(DataComponents.CUSTOM_DATA))
             return;
@@ -78,7 +78,7 @@ public class PunchCardItem extends Item implements MenuProvider {
                 return;
             var line = Lang.translate("gui.punch_card.author")
                     .add(Component.literal(author)).style(ChatFormatting.GRAY);
-            tooltipComponents.add(line.component());
+            tooltipComponents.accept(line.component());
         }
     }
 

@@ -102,7 +102,7 @@ public class BlockWireAttachC2SPacket implements C2SPacket {
             stack.set(ModdedDataComponents.CONNECTION_DATA.get(), WireConnection.of(endpoint));
         } else if(endpoint != null) {
             var result = WireItem.connect(player.level(), stack, player, existingEndpoint, endpoint);
-            if(result.getResult().consumesAction()) {
+            if(result.consumesAction()) {
                 stack.remove(ModdedDataComponents.CONNECTION_DATA.get());
             }
         }

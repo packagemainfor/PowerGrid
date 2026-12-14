@@ -47,7 +47,7 @@ public class ElectricProperties implements TooltipModifier {
     }
 
     @Override
-    public void modify(ItemStack stack, Player player, TooltipFlag flags, List<Component> tooltip) {
-        ElectricPropertiesUtils.modify(properties, stack, player, flags, tooltip);
+    public void modify(List<Component> tooltip, Player player) {
+        ElectricPropertiesUtils.modify(properties, ItemStack.EMPTY, player, TooltipFlag.NORMAL, tooltip);
     }
 }

@@ -39,7 +39,7 @@ public class ZincArmorMaterial {
         defenses.put(ArmorType.BODY, 3);
     }
 
-    public static final Holder<ArmorMaterial> INSTANCE = BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(
+    public static final Holder<ArmorMaterial> INSTANCE = Holder.direct(
             new ArmorMaterial(
                     12,
                     defenses,
