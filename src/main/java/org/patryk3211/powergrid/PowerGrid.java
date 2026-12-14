@@ -68,6 +68,7 @@ import org.patryk3211.powergrid.fabric.PowerGridImpl;
 import org.patryk3211.powergrid.equipment.portablebattery.PortableBatteryItem;
 import org.patryk3211.powergrid.kinetics.punchcard.PunchCardReaderBlockEntity;
 import org.patryk3211.powergrid.network.packets.NegotiateSyncC2SPacket;
+import org.patryk3211.powergrid.network.PlayerSelectionImpl;
 import org.patryk3211.powergrid.utility.Lang;
 import org.patryk3211.powergrid.utility.proxy.SubstituteBlockEntityProvider;
 import org.slf4j.Logger;
@@ -108,6 +109,8 @@ public class PowerGrid {
 	}
 
 	public static void registerArchitecturyEvents() {
+		ServerLifecycleEvents.SERVER_STARTED.register(PlayerSelectionImpl::setServer);
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> PlayerSelectionImpl.setServer(null));
 		ServerTickEvents.START_LEVEL_TICK.register(GlobalElectricNetworks::preTick);
 		ServerTickEvents.END_LEVEL_TICK.register(GlobalElectricNetworks::postTick);
 		ServerTickEvents.END_SERVER_TICK.register(EntityWireInteraction::postTick);

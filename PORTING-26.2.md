@@ -12,10 +12,8 @@
 | Minecraft | 26.2 |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.161.0+26.2 |
-| Architectury API | 21.2.14 |
 | Create | Create-Fly `26.2-rc-2-6.0.9-1` (`maven.modrinth:create-fly`) |
-| Architectury Loom | 1.17.495 |
-| Architectury plugin | 3.5.168 |
+| Fabric Loom | 1.19.7 (`net.fabricmc.fabric-loom`, no-remap mode) |
 | Gradle wrapper | 9.8.2 |
 | JDK | 25 |
 | MixinExtras | 0.5.4 |
@@ -24,13 +22,22 @@
 Notes:
 
 - Parchment does not publish mappings for 26.2, so no Parchment layer is used.
-- 26.2 is unobfuscated and has no intermediary mappings. Architectury Loom 1.17 still requires a mappings dependency, so `gradle/identity-mappings.zip` (a synthetic identity tiny mapping) is used.
+- 26.2 is unobfuscated and has no intermediary mappings, so the build uses Fabric Loom in no-remap mode with no mappings dependency. The access widener header is therefore `official`.
 - Create-Fly relocates Create, Ponder, Flywheel and catnip into `com.zurrtum.create[.client]`. Registrate is not shipped by Create-Fly.
 
 ## Platforms
 
 - **Fabric**: the only viable platform. Create 6.0.9 for 26.2 is only published as Create-Fly for Fabric.
 - **NeoForge**: blocked. `maven.createmod.net` has no `create-26.2` artifact and Create-Fly is Fabric-only. There is also no 26.2 Registrate, Ponder, Flywheel or Sable/Simulated build.
+
+## Architectury removal
+
+- The Architectury Loom plugin, the Architectury Gradle plugin and the Architectury API dependency were removed. The build is plain Fabric Loom 1.19.7.
+- `common/` and `fabric/` were merged into a single `src/main` module and the `forge` module was deleted. `native` remains a separate subproject.
+- `@ExpectPlatform` methods now delegate directly to the merged Fabric implementation classes, or were implemented locally where no Fabric implementation existed.
+- Architectury `DeferredRegister`/`RegistrySupplier`, `EnvExecutor`/`Env` and the extended-menu helper were replaced by small local Fabric-backed helpers in the mod (`utility/registries`, `utility/EnvExecutor`, `utility/MenuCompat`).
+- Architectury events were replaced by Fabric API events (`ServerTickEvents`, `ServerLevelEvents`, `ServerLifecycleEvents`, `ServerPlayConnectionEvents`, `ServerEntityLevelChangeEvents`, `UseBlockCallback`, `CommandRegistrationCallback`).
+- `architectury.common.json` and the Architectury entries in `fabric.mod.json`/Gradle metadata were removed.
 
 ## What was done
 
@@ -60,7 +67,7 @@ Notes:
 
 ## Build result
 
-`gradlew :compileJava` currently fails with about 730 javac errors (down from about 11700 on the first full compile). `gradlew build` does not pass.
+`gradlew :compileJava` currently fails with about 255 javac errors after the Architectury removal; `gradlew build` does not pass yet.
 
 Main remaining categories:
 

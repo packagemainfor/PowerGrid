@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.equipment.zapper;
 
+import net.minecraft.world.entity.EntityTypes;
+
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -159,7 +161,7 @@ public class ZapProjectileEntity extends AbstractHurtingProjectile {
             ModdedPackets.sendToClientsAround(new ZapProjectileS2CPacket(target, damagedEntities), (ServerLevel) level(), position(), 50);
         }
 
-        if(target.getType() == EntityType.ENDERMAN)
+        if(target.getType() == EntityTypes.ENDERMAN)
             return;
 
         if(!(target instanceof LivingEntity livingTarget)) {
@@ -183,7 +185,7 @@ public class ZapProjectileEntity extends AbstractHurtingProjectile {
         }
 
         if(livingTarget != owner && livingTarget instanceof Player && owner instanceof ServerPlayer ownerPlayer && !isSilent()) {
-            ownerPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
+            ownerPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND, 0.0F));
         }
 
         if(onServer && owner instanceof ServerPlayer serverPlayer) {

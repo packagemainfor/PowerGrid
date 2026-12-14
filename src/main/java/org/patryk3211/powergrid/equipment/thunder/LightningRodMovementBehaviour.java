@@ -15,6 +15,8 @@
  */
 package org.patryk3211.powergrid.equipment.thunder;
 
+import net.minecraft.world.entity.EntityTypes;
+
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.content.contraptions.bearing.BearingContraption;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
@@ -38,14 +40,14 @@ import java.util.ArrayList;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 
-public class LightningRodMovementBehaviour implements MovementBehaviour {
+public class LightningRodMovementBehaviour extends MovementBehaviour {
     public boolean isActive(MovementContext context) {
         return MovementBehaviour.super.isActive(context) && context.contraption instanceof BearingContraption;
     }
 
     protected void fire(MovementContext context) {
         spawnLightning((ServerLevel) context.world, context.position);
-        var lightningEntity = EntityType.LIGHTNING_BOLT.create(context.world);
+        var lightningEntity = EntityTypes.LIGHTNING_BOLT.create(context.world);
         if(lightningEntity != null) {
             lightningEntity.moveTo(Vec3.atBottomCenterOf(BlockPos.containing(context.position)));
             lightningEntity.setVisualOnly(false);
@@ -85,7 +87,7 @@ public class LightningRodMovementBehaviour implements MovementBehaviour {
         var blockPos = ((LightningAccessor) world).invokeGetLightningPos(BlockPos.containing(pos));
         // This is equivalent to the natural lightning spawning code in ServerWorld
         if(world.isRainingAt(blockPos)) {
-            var lightningEntity = EntityType.LIGHTNING_BOLT.create(world);
+            var lightningEntity = EntityTypes.LIGHTNING_BOLT.create(world);
             if(lightningEntity != null) {
                 lightningEntity.moveTo(Vec3.atBottomCenterOf(blockPos));
                 lightningEntity.setVisualOnly(false);

@@ -160,7 +160,7 @@ public abstract class AbstractPowerGridRegistrate extends AbstractRegistrate<Abs
 
         public PowerGridBlockEntityBuilder<T, P> visual(NonNullSupplier<SimpleBlockEntityVisualFactory<T>> visualFactory, Predicate<T> renderNormally) {
             if (this.visualFactory == null) {
-                EnvExecutor.runInEnv(Env.CLIENT, () -> this::registerVisualizer);
+                EnvExecutor.runInEnv(Env.CLIENT, this::registerVisualizer);
             }
 
             this.visualFactory = visualFactory;

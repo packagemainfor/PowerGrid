@@ -28,7 +28,6 @@ import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
 public class Components {
     public static final RegistryEntry<Component, ViaComponent> VIA = REGISTRATE.component("via", ViaComponent::new)
             .footprint(1, 1, b -> b.addPad(0, 0))
-            .item(AllItems.COPPER_NUGGET, ModdedTags.nuggets("copper"))
             .register();
 
     public static final RegistryEntry<Component, LabelComponent> LABEL = REGISTRATE.component("label", LabelComponent::new)

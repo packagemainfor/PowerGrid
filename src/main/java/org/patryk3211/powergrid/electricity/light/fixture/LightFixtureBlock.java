@@ -105,14 +105,14 @@ public class LightFixtureBlock extends DirectionalElectricBlock implements IBE<L
 
     public static <B extends LightFixtureBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> setBulbModelOffset(Vec3 modelOffset) {
         return b -> {
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> b.onRegister(block -> block.modelOffset = modelOffset));
+            EnvExecutor.runInEnv(Env.CLIENT, () -> b.onRegister(block -> block.modelOffset = modelOffset));
             return b;
         };
     }
 
     public static <B extends LightFixtureBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> setBulbModelOffset(float x, float y, float z) {
         return b -> {
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> b.onRegister(block -> block.modelOffset = new Vec3(x, y, z)));
+            EnvExecutor.runInEnv(Env.CLIENT, () -> b.onRegister(block -> block.modelOffset = new Vec3(x, y, z)));
             return b;
         };
     }

@@ -230,10 +230,13 @@ public class ModularDisplayBlockEntity extends ElectricBlockEntity{
         super.read(tag, clientPacket);
 
         if (tag.contains("slots")) {
-            ListTag slotList = tag.getListOrEmpty("slots");
-            for (int i = 0; i < Math.min(slotList.size(), SLOT_COUNT); i++) {
-                modules[i] = DisplayModuleRegistry.deserialize(slotList.getStringOr(i, ""));
-                defaultSlotWires(i);
+            int slot = 0;
+            for (String moduleId : tag.listOrEmpty("slots", com.mojang.serialization.Codec.STRING)) {
+                if (slot >= SLOT_COUNT)
+                    break;
+                modules[slot] = DisplayModuleRegistry.deserialize(moduleId);
+                defaultSlotWires(slot);
+                slot++;
             }
         }
         if (tag.contains("rbp")) {

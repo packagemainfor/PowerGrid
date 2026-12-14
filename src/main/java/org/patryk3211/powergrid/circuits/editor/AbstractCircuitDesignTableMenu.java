@@ -25,11 +25,11 @@ import net.minecraft.world.inventory.Slot;
 
 public abstract class AbstractCircuitDesignTableMenu<T extends SmartBlockEntity> extends MenuBase<T> {
     protected AbstractCircuitDesignTableMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super(type, id, inv, extraData);
+        super((menuId, playerInv, data) -> null, id, inv, extraData);
     }
 
     protected AbstractCircuitDesignTableMenu(MenuType<?> type, int id, Inventory inv, T contentHolder) {
-        super(type, id, inv, contentHolder);
+        super((menuId, playerInv, holder) -> null, id, inv, contentHolder);
     }
 
     protected abstract Class<T> clazz();

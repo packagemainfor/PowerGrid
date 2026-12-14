@@ -28,13 +28,7 @@ import com.tterrag.registrate.util.ClientRegistrations;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendereregistry.v1.EntityRendererRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.patryk3211.powergrid.PowerGridClient;
 import org.patryk3211.powergrid.collections.ModPackets;
 import org.patryk3211.powergrid.collections.fabric.ModdedKeysImpl;
@@ -61,9 +55,5 @@ public class PowerGridClientImpl implements ClientModInitializer {
 
         // Run the client registrations collected while the common registries were built.
         ClientRegistrations.CLIENT_CALLBACKS.forEach(Runnable::run);
-        ClientRegistrations.ENTITY_RENDERERS.forEach(holder -> EntityRendererRegistry.register(
-                (EntityType) holder.type(), (EntityRendererProvider) holder.provider()));
-        ClientRegistrations.BLOCK_ENTITY_RENDERERS.forEach(holder -> BlockEntityRendererRegistry.register(
-                (BlockEntityType) holder.type(), (BlockEntityRendererProvider) holder.provider()));
     }
 }

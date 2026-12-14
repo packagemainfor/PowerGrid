@@ -61,7 +61,7 @@ public class InductionRotorBlock extends AbstractRotorBlock implements IBE<Induc
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 
     @Override

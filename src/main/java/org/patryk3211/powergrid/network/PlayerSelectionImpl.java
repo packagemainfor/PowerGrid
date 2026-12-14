@@ -12,13 +12,18 @@ import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.patryk3211.powergrid.mixin.ChunkMapAccessor;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class PlayerSelectionImpl extends PlayerSelection {
+    private static net.minecraft.server.MinecraftServer server;
+
+    public static void setServer(net.minecraft.server.MinecraftServer value) {
+        server = value;
+    }
+
     private final Consumer<ClientboundCustomPayloadPacket> sender;
 
     private PlayerSelectionImpl(Consumer<ClientboundCustomPayloadPacket> sender) {
@@ -34,7 +39,7 @@ public class PlayerSelectionImpl extends PlayerSelection {
 
     public static PlayerSelection all() {
         return new PlayerSelectionImpl(packet -> {
-            for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 player.connection.send(packet);
             }
         });
@@ -42,7 +47,7 @@ public class PlayerSelectionImpl extends PlayerSelection {
 
     public static PlayerSelection allWith(Predicate<ServerPlayer> condition) {
         return new PlayerSelectionImpl(packet -> {
-            for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (condition.test(player)) {
                     player.connection.send(packet);
                 }

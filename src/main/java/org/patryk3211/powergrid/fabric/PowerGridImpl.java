@@ -71,7 +71,7 @@ public class PowerGridImpl implements ModInitializer {
         DynamicRegistries.registerSynced(WireRegistry.KEY, WireItemEntry.CODEC,
                 DynamicRegistries.SyncOption.SKIP_WHEN_EMPTY);
 
-        var tab = FabricItemGroup.builder()
+        var tab = net.minecraft.world.item.CreativeModeTab.builder(net.minecraft.world.item.CreativeModeTab.Row.TOP, 0)
                 .icon(() -> new ItemStack(ModdedBlocks.ELECTRIC_MOTOR))
                 .displayItems(new ItemDisplay.BaseItemDisplay(true))
                 .title(Component.translatable("itemGroup.powergrid.main"))
@@ -106,7 +106,7 @@ public class PowerGridImpl implements ModInitializer {
         });
     }
 
-    private static void chunkLoad(ServerLevel level, LevelChunk chunk) {
+    private static void chunkLoad(ServerLevel level, LevelChunk chunk, boolean unload) {
         var global = GlobalElectricNetworks.getWorldNetworks((LevelAccessor) level);
         if(global == null)
             return;

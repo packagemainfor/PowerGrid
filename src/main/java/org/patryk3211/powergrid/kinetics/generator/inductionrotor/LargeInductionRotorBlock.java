@@ -31,7 +31,6 @@ public class LargeInductionRotorBlock extends InductionRotorBlock {
 
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        DebugPackets.sendNeighborsUpdatePacket(level, pos);
     }
 
     @Override

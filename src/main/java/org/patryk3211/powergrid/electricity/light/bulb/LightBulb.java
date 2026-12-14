@@ -60,7 +60,7 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
 
     public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setModelProvider(Supplier<Function<State, PartialModel>> provider) {
         return b -> {
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> b.onRegister(item -> item.modelSupplier = provider));
+            EnvExecutor.runInEnv(Env.CLIENT, () -> b.onRegister(item -> item.modelSupplier = provider));
             return b;
         };
     }
@@ -82,7 +82,7 @@ public class LightBulb extends Item implements ILightBulb, IHaveElectricProperti
 
     public static <I extends LightBulb, P> NonNullUnaryOperator<ItemBuilder<I, P>> setDyedModelProvider(Supplier<Function<DyedState, PartialModel>> provider) {
         return b -> {
-            EnvExecutor.runInEnv(Env.CLIENT, () -> () -> b.onRegister(item -> item.dyedModelSupplier = provider));
+            EnvExecutor.runInEnv(Env.CLIENT, () -> b.onRegister(item -> item.dyedModelSupplier = provider));
             b.onRegister(item -> item.canBeDyed = true);
             return b;
         };

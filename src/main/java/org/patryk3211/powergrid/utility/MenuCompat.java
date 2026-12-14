@@ -1,7 +1,7 @@
 package org.patryk3211.powergrid.utility;
 
 import io.netty.buffer.Unpooled;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +20,7 @@ public final class MenuCompat {
     }
 
     public static void openExtendedMenu(ServerPlayer player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> writer) {
-        player.openMenu(new ExtendedScreenHandlerFactory<RegistryFriendlyByteBuf>() {
+        player.openMenu(new ExtendedMenuProvider<RegistryFriendlyByteBuf>() {
             public Component getDisplayName() {
                 return provider.getDisplayName();
             }

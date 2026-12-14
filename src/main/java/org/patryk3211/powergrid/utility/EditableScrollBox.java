@@ -78,10 +78,10 @@ public class EditableScrollBox extends EditBox {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int step = (int) -Math.signum(scrollY) * (AllKeys.shiftDown() ? 5 : 1);
+        int step = (int) -Math.signum(scrollY) * (Minecraft.getInstance().hasShiftDown() ? 5 : 1);
 
         int priorState = selectedIndex;
-        boolean shifted = AllKeys.shiftDown();
+        boolean shifted = Minecraft.getInstance().hasShiftDown();
         selectedIndex += step;
         if(shifted)
             selectedIndex -= selectedIndex % 5;

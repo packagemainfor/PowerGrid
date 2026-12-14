@@ -339,13 +339,16 @@ public class ElectricBehaviour extends BlockEntityBehaviour implements ISynchron
             var level = nbt.getByteOr("Rebuild", (byte) 0);
             if(level > 0)
                 rebuildCircuit(level > 1);
-            var list = nbt.getListOrEmpty("Nodes");
+            var nodeList = new java.util.ArrayList<Float>();
+            nbt.listOrEmpty("Nodes", com.mojang.serialization.Codec.FLOAT).forEach(nodeList::add);
             int index = 0;
             for(var node : externalNodes) {
-                node.setStateValue(list.getFloatOr(index++, 0f) * 0.5f + node.getStateValue() * 0.5f);
+                float value = index < nodeList.size() ? nodeList.get(index++) : 0f;
+                node.setStateValue(value * 0.5f + node.getStateValue() * 0.5f);
             }
             for(var node : internalNodes) {
-                node.setStateValue(list.getFloatOr(index++, 0f) * 0.5f + node.getStateValue() * 0.5f);
+                float value = index < nodeList.size() ? nodeList.get(index++) : 0f;
+                node.setStateValue(value * 0.5f + node.getStateValue() * 0.5f);
             }
             if(syncCount == lastSyncCount) {
                 // Server not sending data to client

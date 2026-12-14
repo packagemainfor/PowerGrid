@@ -51,7 +51,7 @@ public class ElectroBatonItem extends Item {
                 var health = target.getMaxHealth();
                 var stunStrength = (int) Mth.clamp(Math.round((boosted ? 60 : 30) - health) * power, 0, 10);
                 if (stunStrength > 0)
-                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, boosted ? 120 : 60, stunStrength, false, false));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, boosted ? 120 : 60, stunStrength, false, false));
             }
             return;
         }

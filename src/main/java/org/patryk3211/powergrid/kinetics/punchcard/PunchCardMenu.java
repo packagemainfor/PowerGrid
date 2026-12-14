@@ -28,11 +28,11 @@ public abstract class PunchCardMenu extends GhostItemMenu<ItemStack> {
     public byte[] data;
 
     public PunchCardMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super(type, id, inv, extraData);
+        super((menuId, playerInv, data) -> null, id, inv, extraData);
     }
 
     public PunchCardMenu(MenuType<?> type, int id, Inventory inv, ItemStack contentHolder) {
-        super(type, id, inv, contentHolder);
+        super((menuId, playerInv, holder) -> null, id, inv, contentHolder);
     }
 
     @Override

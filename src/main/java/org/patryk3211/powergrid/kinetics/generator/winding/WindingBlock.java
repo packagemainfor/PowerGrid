@@ -164,7 +164,7 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
         return (pos1, state1) -> {
             world.destroyBlock(pos1, true);
             if(state1.getValue(PART) != 1) {
-                world.setBlock(pos1, AllBlocks.SHAFT.getDefaultState().setValue(AXIS, getMagneticAxis(state1)), UPDATE_ALL);
+                world.setBlock(pos1, AllBlocks.SHAFT.defaultBlockState().setValue(AXIS, getMagneticAxis(state1)), UPDATE_ALL);
             }
         };
     }
@@ -440,7 +440,7 @@ public class WindingBlock extends ElectricBlock implements IBE<WindingBlockEntit
             state1.spawnAfterBreak(serverLevel, pos1, ItemStack.EMPTY, true);
             world.destroyBlock(pos1, false);
             if(!pos.equals(pos1) && state1.getValue(PART) != 1) {
-                world.setBlockAndUpdate(pos1, AllBlocks.SHAFT.getDefaultState().setValue(AXIS, getMagneticAxis(state1)));
+                world.setBlockAndUpdate(pos1, AllBlocks.SHAFT.defaultBlockState().setValue(AXIS, getMagneticAxis(state1)));
             }
         });
 

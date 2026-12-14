@@ -32,11 +32,11 @@ public class CustomDisplayMenu extends MenuBase<SmartBlockEntity> {
     protected boolean enablePrefixes;
 
     public CustomDisplayMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
-        super(type, id, inv, extraData);
+        super((menuId, playerInv, data) -> null, id, inv, extraData);
     }
 
     public CustomDisplayMenu(MenuType<?> type, int id, Inventory inv, SmartBlockEntity contentHolder) {
-        super(type, id, inv, contentHolder);
+        super((menuId, playerInv, holder) -> null, id, inv, contentHolder);
     }
 
     protected SmartBlockEntity createOnClient(RegistryFriendlyByteBuf extraData) {

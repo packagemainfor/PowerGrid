@@ -60,7 +60,7 @@ public class ElectricPropertiesUtils {
         }
 
         if(!properties.alwaysDisplay()) {
-            var shift = EnvExecutor.getInEnv(Env.CLIENT, Screen::hasShiftDown).orElse(false);
+            var shift = EnvExecutor.getInEnv(Env.CLIENT, () -> Minecraft.getInstance().hasShiftDown()).orElse(false);
             if (!hasSummary) {
                 tooltip.add(header(shift));
             }
