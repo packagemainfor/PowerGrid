@@ -133,10 +133,10 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
         return entity;
     }
 
-    
-    protected AABB powerGrid$boundingBox() {
+    @Override
+    protected AABB makeBoundingBox(Vec3 pos) {
         if(terminalPos1 != null && terminalPos2 != null) {
-            if(level().isClientSide()) {
+            if(level() != null && level().isClientSide()) {
                 var box = calculateClientBoundingBox();
                 if(box != null)
                     return box;
@@ -144,7 +144,7 @@ public class HangingWireEntity extends WireEntity implements IComplexRaycast {
             var box = new AABB(terminalPos1, terminalPos2);
             return box.inflate(0.1f);
         } else
-            return super.makeBoundingBox();
+            return super.makeBoundingBox(pos);
     }
 
     protected boolean isConnectedTo(LivingEntity entity) {

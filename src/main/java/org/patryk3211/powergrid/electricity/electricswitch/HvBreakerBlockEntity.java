@@ -20,6 +20,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -46,7 +47,7 @@ import org.patryk3211.powergrid.utility.Lang;
 
 import java.util.List;
 
-public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
+public class HvBreakerBlockEntity extends ElectricKineticBlockEntity implements IHaveGoggleInformation {
     @Nullable
     private SwitchedWire wire;
     private org.patryk3211.powergrid.utility.CompatScrollValueBehaviour setting;
@@ -194,6 +195,7 @@ public class HvBreakerBlockEntity extends ElectricKineticBlockEntity {
         }
     }
 
+    @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         Lang.translate("gui.hv_breaker.status")
                 .style(ChatFormatting.GRAY)

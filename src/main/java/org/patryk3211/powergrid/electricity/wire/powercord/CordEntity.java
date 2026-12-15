@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableFloat;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.PowerGrid;
 import org.patryk3211.powergrid.collections.ModdedDataComponents;
@@ -155,11 +154,10 @@ public class CordEntity extends BaseWireEntity implements IComplexRaycast {
         return deSabledBB.move(SableCompanion.INSTANCE.projectOutOfSubLevel(level(), position()));
     }
 
-    @NotNull
-    
-    protected AABB powerGrid$boundingBox() {
+    @Override
+    protected AABB makeBoundingBox(Vec3 pos) {
         if(terminalPos1 != null && terminalPos2 != null) {
-            if(level().isClientSide()) {
+            if(level() != null && level().isClientSide()) {
                 var box = calculateClientBoundingBox();
                 if(box != null)
                     return box;
@@ -167,7 +165,7 @@ public class CordEntity extends BaseWireEntity implements IComplexRaycast {
             var box = new AABB(terminalPos1, terminalPos2);
             return box.inflate(0.1f);
         } else
-            return super.makeBoundingBox();
+            return super.makeBoundingBox(pos);
     }
 
     @Override

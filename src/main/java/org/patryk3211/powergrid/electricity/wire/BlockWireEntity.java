@@ -117,12 +117,12 @@ public class BlockWireEntity extends WireEntity implements IComplexRaycast {
         }
     }
 
-    
-    protected AABB powerGrid$boundingBox() {
+    @Override
+    protected AABB makeBoundingBox(Vec3 pos) {
         if(mainBoundingBox != null) {
-            return mainBoundingBox.move(position());
+            return mainBoundingBox.move(pos);
         } else {
-            return super.makeBoundingBox();
+            return super.makeBoundingBox(pos);
         }
     }
 

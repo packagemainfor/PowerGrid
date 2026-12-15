@@ -180,7 +180,7 @@ public final class WireGeometry {
                 thickness, thicknessOffset, thickness, thicknessOffset);
     }
 
-    private static void quad(PoseStack.Pose matrix, VertexConsumer buffer, int light, int color,
+    public static void quad(PoseStack.Pose matrix, VertexConsumer buffer, int light, int color,
                              double x1, double y1, double z1, double x2, double y2, double z2,
                              double x3, double y3, double z3, double x4, double y4, double z4,
                              double nX, double nY, double nZ,

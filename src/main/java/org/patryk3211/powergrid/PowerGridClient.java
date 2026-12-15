@@ -20,8 +20,13 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.collections.ModdedEntities;
+import org.patryk3211.powergrid.collections.ModdedPartialModels;
+import org.patryk3211.powergrid.collections.ModdedRenderLayers;
+import org.patryk3211.powergrid.compat.create.PowerGridGoggleOverlay;
 import org.patryk3211.powergrid.electricity.wire.BlockWireRenderer;
 import org.patryk3211.powergrid.electricity.wire.HangingWireRenderer;
+import org.patryk3211.powergrid.electricity.wire.powercord.CordRenderer;
+import org.patryk3211.powergrid.electricity.light.string.StringLightCordRenderer;
 
 /**
  * Minimal client entry point for the 26.2 port. The item-in-hand animation handler is stubbed.
@@ -30,13 +35,19 @@ public class PowerGridClient {
     public static final ElectroZapperRenderHandler ELECTRO_ZAPPER_RENDER_HANDLER = new ElectroZapperRenderHandler();
 
     public static void initClient() {
+        // Partial models must be created before the model manager resolves, otherwise the
+        // first renderer that touches them crashes with "Loading new models after resolve".
+        ModdedPartialModels.register();
+        ModdedRenderLayers.register();
+
         // The entity renderers were not ported to the 26.2 render pipeline yet; without a
         // renderer the entity render dispatcher crashes the client when one is in view.
         EntityRenderers.register(ModdedEntities.HANGING_WIRE.get(), HangingWireRenderer::new);
         EntityRenderers.register(ModdedEntities.BLOCK_WIRE.get(), BlockWireRenderer::new);
-        EntityRenderers.register(ModdedEntities.CORD_ENTITY.get(), NoopRenderer::new);
-        EntityRenderers.register(ModdedEntities.STRING_LIGHT_CORD.get(), NoopRenderer::new);
+        EntityRenderers.register(ModdedEntities.CORD_ENTITY.get(), CordRenderer::new);
+        EntityRenderers.register(ModdedEntities.STRING_LIGHT_CORD.get(), StringLightCordRenderer::new);
         EntityRenderers.register(ModdedEntities.ZAP_PROJECTILE.get(), NoopRenderer::new);
+        PowerGridGoggleOverlay.register();
     }
 
     public static void clientTick() {
