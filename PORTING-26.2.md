@@ -67,23 +67,34 @@ Notes:
 - Create goggle overlay: Create 26.2 reads goggle information from a `TooltipBehaviour`, so `PowerGridTooltipBehaviour` is registered on the client for every PowerGrid block entity implementing `IHaveGoggleInformation`.
 - `ModdedRenderLayers` custom render types are mapped to vanilla render types.
 
-## Parity with 1.21.1
+## Parity with 1.21.1 (closing table)
 
 | Feature | 1.21.1 | 26.2 status |
 | --- | --- | --- |
-| Block entity renderers (28) | Registered per block entity | Restored and registered; bodies via the old-style submit bridge |
-| Wire / hanging wire / cord / string light entity renderers | Native entity renderers | Restored natively (extract/submit) |
-| Zap projectile renderer | Custom entity renderer | Restored natively |
-| Split cord plugs | Plug models at both ends | Restored, including the connector segments between the split endpoints |
-| Sable sub-level transforms | Sable companion poses | Code path restored against the local stub; no Sable for 26.2 |
-| Item renderers (6) | Create custom item renderers | Restored with a custom 26.2 `ItemModel` (`OverlayItemModel`): multimeter, thermometer, drill, zapper and boosting chip; the saw renderer only drew the plain model |
-| Custom particles (3) | Magnetization, spark, zap | Restored: magnetization, spark and zap (custom `ParticleGroup` + render state) |
-| Config | NeoForge `ModConfigSpec` | Create `ConfigBase` JSON configs are written and read |
-| Data pack | 1.21.1-era generated data | Folders, item stack codecs and Create recipe schemas migrated to 26.2 |
-| Custom recipe types | Magnetizing, boost | Restored, including the belt/world magnetizing behaviour |
-| JEI / REI | JEI + REI plugins | JEI magnetizing, boost, circuit design and circuit assembly categories restored with JEI's own API; REI 26.2 exists (26.2.821) but is not ported |
-| Ponder | Scenes and tags | Restored: plugin, tags, scenes, instructions and structures
+| Block entity renderers (28) | Registered per block entity | **Restored** |
+| Entity renderers (wire, hanging wire, cord, string light) | Native entity renderers | **Restored** natively |
+| Zap projectile renderer | Custom entity renderer | **Restored** |
+| Split cord plugs / connector segments | Plug models at both ends | **Restored** |
+| Sable sub-level transforms | Sable companion poses | **Code path restored** against the stub; there is no Sable build for 26.2 |
+| Simulated compat (redstone sensors, SimulatedBridge) | Simulated integration | **Missing**: there is no Simulated build for 26.2 |
+| Item renderers (6) | Create custom item renderers | **Restored** with `OverlayItemModel` |
+| Custom particles (magnetization, spark, zap) | Custom particles | **Restored** |
+| Ponder content, tags, structures | Ponder plugin + scenes | **Restored** |
+| JEI categories | Create JEI integration | **Restored** for magnetizing, boost, circuit design and circuit assembly; the animated magnet/arm decorations are static icons |
+| REI categories | Create REI integration | **Missing**: see the REI note below |
+| Config | NeoForge `ModConfigSpec` | **Restored** via Create `ConfigBase` |
+| Data pack | 1.21.1-era generated data | **Migrated** to 26.2 formats |
+| Custom recipe types + magnetizing behaviour | Magnetizing, boost | **Restored** |
+| GUI screens | Custom screens | **Partly restored**: `EnergyMeterScreen` is ported; `PunchCardScreen` and `CircuitDesignTableEditScreen` are still minimal |
+| Portable battery armor layer | `BatteryArmorLayer` | **Still missing** |
+| Wire preview | `WirePreview` | **Still missing** |
+| String light cord recipe | `StringLightCordRecipe` | **Still missing** |
+| Component baked models | `ComponentModels` | **Still missing** |
+| Config command | `ConfigCommand` | **Still missing** |
+| Datagen providers (recipes, tags, models) | Generated resources | **Intentionally removed**; the generated resources are committed |
+| Mixins for removed systems (BeltDeployer, RecipeApplier, SoundEntryBuilder, RenderBuffers, Sable, Simulated) | Platform mixins | **Not needed / missing** with the removed systems |
 
+REI note: REI does publish a 26.2 API (`RoughlyEnoughItems-api-fabric 26.2.821` is in the local Gradle cache), but the artifact is not usable offline in this workspace: `me.shedaniel.math.Rectangle`/`Point` (REI math artifact) and the transitive `me.shedaniel.cloth:cloth-config-fabric:26.2.155` and `dev.architectury:architectury-fabric:21.0.2` are not cached. Create-Fly 26.2 also no longer ships Create's REI integration classes (`CreateRecipeCategory`, `CreateDisplay`, `AnimatedKinetics`, `ItemIcon`, `WidgetUtil`), so the categories would have to be rewritten from scratch against REI's API once those artifacts are available.
 ## Build result
 
 `gradlew build` passes on the Fabric-only branch, with the unit test task and access widener validation enabled.
@@ -91,8 +102,9 @@ Notes:
 Runtime checks:
 
 - Dev server boots with the migrated data pack (`Done (0.7s)!`), no datapack parse errors.
-- Dev client loads a world with all 28 block entity renderers and the ported entity renderers registered, with no renderer exceptions or SuperByteBuffer thread errors.
-- Screenshots from the smoke test: `run/screenshots/parity-client-1.png` and `parity-client-2.png` (the run directory is not committed).
+- Dev client loads a world with all 28 block entity renderers and the ported entity renderers registered, with no renderer exceptions.
+- Ponder registers its scenes and tags on the client without errors (`Registering Ponder Scenes took 234.7 ms`).
+- Screenshots from the smoke tests: `run/screenshots/parity-client-1.png`, `parity-client-2.png` and `parity-client-3.png` (the run directory is not committed).
 
 Known shortcuts that keep the build green:
 
@@ -105,7 +117,7 @@ Main remaining categories:
 - GUI screens/widgets: `GuiGraphicsExtractor` blit/text/size API changes.
 - Remaining Create API changes: behaviours (`ValueInput`/`ValueOutput`, `BlockEntityBehaviour<?>`, `ServerScrollValueBehaviour` split), recipe API (`ProcessingRecipeParams`, `StandardProcessingRecipe`, `IAssemblyRecipe`), item/tool helpers.
 - Entity/block entity logic still using removed helpers (`serverLevel`, `kill`, `hurt` final, `LerpedFloat` NBT helpers, `CompoundTag` optional getters, `ValueInput`/`ValueOutput` list/child handling).
-- Ponder scenes and advancement criteria.
+
 
 ## Resources
 
