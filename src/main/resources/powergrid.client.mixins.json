@@ -9,6 +9,7 @@
     "ComplexEntityRaycastMixin",
     "ParticleEngineMixin",
     "ParticleResourcesMixin",
+    "PortableBatteryArmorMixin",
     "ValueSettingsScreenMixin"
   ],
   "injectors": {

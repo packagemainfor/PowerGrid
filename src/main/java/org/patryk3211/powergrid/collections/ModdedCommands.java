@@ -21,6 +21,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import org.patryk3211.powergrid.commands.DebugCommand;
+import org.patryk3211.powergrid.commands.ConfigCommand;
 import org.patryk3211.powergrid.commands.PerformanceCommand;
 import org.patryk3211.powergrid.commands.SourceCommand;
 
@@ -30,7 +31,9 @@ public class ModdedCommands {
                 .requires(cs -> cs.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
                 .then(PerformanceCommand.register())
                 .then(DebugCommand.register())
-                .then(SourceCommand.register());
+                .then(SourceCommand.register())
+                .then(ConfigCommand.reset())
+                .then(ConfigCommand.ignore());
 
         dispatcher.register(root);
     }

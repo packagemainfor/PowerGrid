@@ -85,12 +85,12 @@ Notes:
 | Config | NeoForge `ModConfigSpec` | **Restored** via Create `ConfigBase` |
 | Data pack | 1.21.1-era generated data | **Migrated** to 26.2 formats |
 | Custom recipe types + magnetizing behaviour | Magnetizing, boost | **Restored** |
-| GUI screens | Custom screens | **Partly restored**: `EnergyMeterScreen` is ported; `PunchCardScreen` and `CircuitDesignTableEditScreen` are still minimal |
-| Portable battery armor layer | `BatteryArmorLayer` | **Still missing** |
-| Wire preview | `WirePreview` | **Still missing** |
-| String light cord recipe | `StringLightCordRecipe` | **Still missing** |
-| Component baked models | `ComponentModels` | **Still missing** |
-| Config command | `ConfigCommand` | **Still missing** |
+| GUI screens | Custom screens | **Restored**: `EnergyMeterScreen`, `PunchCardScreen` and `CircuitDesignTableEditScreen` are ported to `GuiGraphicsExtractor` |
+| Portable battery armor layer | `BatteryArmorLayer` | **Restored** as a `HumanoidArmorLayer` mixin that submits the worn battery item model |
+| Wire preview | `WirePreview` | **Still missing**: the helpers it draws with (`HangingWireRenderer.renderFromPositions`, `BlockWireRenderer.renderSegment`/`debugLine`, `CordRenderer.renderPreview`) were removed when those renderers moved to the native submit pipeline, and `PlacementOverlay` is a stub; restoring it needs those helpers rewritten for `SubmitNodeCollector`. |
+| String light cord recipe | `StringLightCordRecipe` | **Restored** (`crafting_special_string_light_cord` serializer + recipe data) |
+| Component baked models | `ComponentModels` | **Still missing**: the 1.21.1 `CircuitBoardModel` was an FRAPI `BakedModel`/`UnbakedModel`; 26.2 replaced that model API with `BlockStateModel.UnbakedRoot`/`BlockStateModelPart` + `QuadCollection`, so the board model (traces, pads, component models) needs a new 26.2 block-model implementation. `CircuitBoardModelQuads` exists but nothing fills or reads it. |
+| Config command | `ConfigCommand` | **Restored** (`/powergrid reset_configs` and `ignore_configs` against Create `ConfigBase`) |
 | Datagen providers (recipes, tags, models) | Generated resources | **Intentionally removed**; the generated resources are committed |
 | Mixins for removed systems (BeltDeployer, RecipeApplier, SoundEntryBuilder, RenderBuffers, Sable, Simulated) | Platform mixins | **Not needed / missing** with the removed systems |
 
@@ -114,7 +114,6 @@ Known shortcuts that keep the build green:
 
 Main remaining categories:
 
-- GUI screens/widgets: `GuiGraphicsExtractor` blit/text/size API changes.
 - Remaining Create API changes: behaviours (`ValueInput`/`ValueOutput`, `BlockEntityBehaviour<?>`, `ServerScrollValueBehaviour` split), recipe API (`ProcessingRecipeParams`, `StandardProcessingRecipe`, `IAssemblyRecipe`), item/tool helpers.
 - Entity/block entity logic still using removed helpers (`serverLevel`, `kill`, `hurt` final, `LerpedFloat` NBT helpers, `CompoundTag` optional getters, `ValueInput`/`ValueOutput` list/child handling).
 

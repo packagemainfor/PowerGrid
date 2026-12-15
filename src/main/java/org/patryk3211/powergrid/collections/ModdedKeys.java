@@ -66,8 +66,12 @@ public enum ModdedKeys {
         return keybind.getTranslatedKeyMessage().getString().toUpperCase();
     }
 
+    public boolean matchesKey(net.minecraft.client.input.KeyEvent event) {
+        return keybind != null && keybind.matches(event);
+    }
+
     public boolean matchesKey(int keyCode, int scanCode) {
-        return false; // shortcut: 26.2 KeyMapping takes a KeyEvent; unused here
+        return matchesKey(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
     }
 
     public boolean matchesMouse(int button) {
