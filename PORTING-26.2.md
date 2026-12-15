@@ -46,7 +46,7 @@ Notes:
 - A small Mojang-mapped Registrate compatibility layer lives under `src/main/java/com/tterrag/registrate` (entries, builders, nullness annotations, provider types). Entries register immediately against `BuiltInRegistries`.
 - Bulk 26.2 API renames: `ResourceLocation` -> `Identifier`, `GuiGraphics` -> `GuiGraphicsExtractor`, `RenderType` -> `rendertype.RenderType`, `DirectionProperty` -> `EnumProperty<Direction>`, `MultiBufferSource` -> `SubmitNodeCollector`, `LightTexture` -> `LightCoordsUtil`, `ClickType` -> `ContainerInput`, `InteractionResultHolder`/`ItemInteractionResult` -> `InteractionResult`, `Level.isClientSide` -> `isClientSide()`, `level.random` -> `getRandom()`, `registryOrThrow` -> `lookupOrThrow`, advancement `critereon` -> `predicates`/`triggers`, `CompoundTag` getters -> `Optional`-returning API, block entity `read`/`write` -> `ValueInput`/`ValueOutput`, `NbtUtils` block position helpers -> local `NbtCompat`.
 - Item classes were re-based on `Item` (26.2 removed `DiggerItem`, `SwordItem`, `ArmorItem` and `Tier`): `DrillItem`, `SawItem`, `ElectroBatonItem`, `PGToolMaterials` (now `ToolMaterial` constants), portable battery item/block item.
-- Renderers were moved onto local `OldStyleEntityRenderer`/`OldStyleBlockEntityRenderer` compatibility bases (render-state extraction with a no-op submit).
+- Renderers were moved onto local `OldStyleEntityRenderer`/`OldStyleBlockEntityRenderer` compatibility bases (render-state extraction with a no-op submit). The wire, hanging-wire, cord and string-light-cord entity renderers are ported to the native 26.2 extract/submit pipeline instead.
 - Unit tests are re-enabled and pass (76 tests). Fixes: test-side config bootstrap, conductance updates for grounded wires, a null guard for generator field strength, electron tube reported current refreshed after solve.
 - `gradlew runServer` starts and ticks. The remaining dedicated-server crash was `PonderLevel` (a client-only Create class) being loaded from `GlobalElectricNetworks` before the side check; the check now happens inside the client-only path.
 
@@ -64,7 +64,8 @@ Notes:
 - JEI and REI compat: removed (Create-Fly has no JEI/REI integration classes).
 - Custom particles: reduced to particle types; the custom particle rendering classes are gone.
 - Sable/Simulated integration: local no-op stubs (`compat/sable`).
-- All entity/block-entity renderer classes were removed (visual rendering is gone until the render-state API is ported).
+- Most entity/block-entity renderer classes are still removed; the wire, hanging-wire, cord and string-light-cord renderers are ported (visual rendering for other blocks is still stubbed).
+- Create goggle overlay: Create 26.2 reads goggle information from a `TooltipBehaviour`, so `PowerGridTooltipBehaviour` is registered on the client for every PowerGrid block entity implementing `IHaveGoggleInformation`.
 - `ModdedRenderLayers` custom render types are mapped to vanilla render types.
 
 ## Build result
@@ -96,7 +97,7 @@ Main remaining categories:
 
 ## Needs manual checking
 
-- In-game rendering: block/entity/item rendering is stubbed, so visuals need a full check once the render-state conversion is completed.
+- In-game rendering: wire/cord rendering and the Create goggle overlay are verified in a dev client; most block entity and item rendering is still stubbed.
 - Create-Fly API coverage for the remaining content classes.
 - Registrate compatibility layer behaviour at runtime (registration order, creative tabs, custom registries).
 - Fluid registration and the portable battery armor behaviour.
