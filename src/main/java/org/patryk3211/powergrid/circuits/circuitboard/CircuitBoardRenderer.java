@@ -16,6 +16,7 @@
 package org.patryk3211.powergrid.circuits.circuitboard;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,7 +29,10 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -40,6 +44,7 @@ import org.jspecify.annotations.Nullable;
 import org.patryk3211.powergrid.circuits.components.ComponentRegistry;
 import org.patryk3211.powergrid.circuits.components.IRenderedComponent;
 import org.patryk3211.powergrid.circuits.components.properties.Orientation;
+import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
 import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 
 import java.util.ArrayList;
@@ -121,6 +126,29 @@ public class CircuitBoardRenderer implements BlockEntityRenderer<CircuitBoardBlo
             }
         }
 
+        // Traces and pads.
+        var traceSprite = getSprite("block/circuit_board_trace");
+        var padSprite = getSprite("block/circuit_board_pad");
+        if (traceSprite != null) {
+            var vb = state.buffers.getBuffer(RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+            poseStack.pushPose();
+            poseStack.translate(0.5f, 0.5f, 0.5f);
+            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(CircuitBoardBlock.getAngleY(blockState)));
+            poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(CircuitBoardBlock.getAngleX(blockState)));
+            var pose = poseStack.last();
+            for (var area : be.getSchematic().calculateAreas(CircuitSchematic.Layer.FRONT)) {
+                emitFlatQuad(vb, pose, area.x1() / 16f, area.y1() / 16f, area.x2() / 16f, area.y2() / 16f,
+                        traceSprite, state.lightCoords);
+            }
+            if (padSprite != null) {
+                for (var point : be.getSchematic().pads().calculatePoints()) {
+                    emitFlatQuad(vb, pose, point.x() / 16f, point.y() / 16f, (point.x() + 1) / 16f, (point.y() + 1) / 16f,
+                            padSprite, state.lightCoords);
+                }
+            }
+            poseStack.popPose();
+        }
+
         // Component glow layers.
         var components = be.getComponents(IRenderedComponent.class);
         if (!components.isEmpty()) {
@@ -153,6 +181,35 @@ public class CircuitBoardRenderer implements BlockEntityRenderer<CircuitBoardBlo
     }
 
     public record SubmittedItem(ItemStackRenderState state, Matrix4f pose) {
+    }
+
+    private static final float TRACE_Y = 14f / 16f - 0.0025f;
+
+    private static TextureAtlasSprite getSprite(String path) {
+        var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS);
+        var sprite = atlas.getSprite(org.patryk3211.powergrid.PowerGrid.asResource(path));
+        return sprite == atlas.missingSprite() ? null : sprite;
+    }
+
+    private static void emitFlatQuad(VertexConsumer vb, PoseStack.Pose pose, float x1, float z1, float x2, float z2,
+                                     TextureAtlasSprite sprite, int light) {
+        // Mirrors the 1.21.1 emitter.square coordinates (the model transform is a 0.5 centre offset).
+        float y = TRACE_Y + 0.5f;
+        float px1 = x1 - 0.5f, pz1 = 1 - z2 + 0.5f;
+        float px2 = x2 - 0.5f, pz2 = 1 - z1 + 0.5f;
+        vertex(vb, pose, px1, y, pz1, sprite.getU(x1), sprite.getV(z1), light);
+        vertex(vb, pose, px1, y, pz2, sprite.getU(x1), sprite.getV(z2), light);
+        vertex(vb, pose, px2, y, pz2, sprite.getU(x2), sprite.getV(z2), light);
+        vertex(vb, pose, px2, y, pz1, sprite.getU(x2), sprite.getV(z1), light);
+    }
+
+    private static void vertex(VertexConsumer vb, PoseStack.Pose pose, float x, float y, float z,
+                               float u, float v, int light) {
+        vb.addVertex(pose, x, y, z)
+                .setUv(u, v)
+                .setColor(-1)
+                .setLight(light)
+                .setNormal(pose, 0, 1, 0);
     }
 
     public static class State extends BlockEntityRenderState {

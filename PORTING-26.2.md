@@ -89,12 +89,29 @@ Notes:
 | Portable battery armor layer | `BatteryArmorLayer` | **Restored** as a `HumanoidArmorLayer` mixin that submits the worn battery item model |
 | Wire preview | `WirePreview` | **Restored** on `LevelRenderEvents.COLLECT_SUBMITS` (block path, hanging wire and cord curve previews), with `PlacementOverlay` restored for the distance/requirement HUD text |
 | String light cord recipe | `StringLightCordRecipe` | **Restored** (`crafting_special_string_light_cord` serializer + recipe data) |
-| Component baked models | `ComponentModels` | **Restored through the block entity renderer**: component item models are resolved from `powergrid:component/*` and submitted per placed component with orientation. The trace and pad quads of the old board model are still missing. |
+| Component baked models | `ComponentModels` | **Restored through the block entity renderer**: component item models, copper trace quads and pad quads are emitted for each placed component with orientation. |
 | Config command | `ConfigCommand` | **Restored** (`/powergrid reset_configs` and `ignore_configs` against Create `ConfigBase`) |
 | Datagen providers (recipes, tags, models) | Generated resources | **Intentionally removed**; the generated resources are committed |
 | Mixins for removed systems (BeltDeployer, RecipeApplier, SoundEntryBuilder, RenderBuffers, Sable, Simulated) | Platform mixins | **Not needed / missing** with the removed systems |
 
 REI note: REI does publish a 26.2 API (`RoughlyEnoughItems-api-fabric 26.2.821` is in the local Gradle cache), but the artifact is not usable offline in this workspace: `me.shedaniel.math.Rectangle`/`Point` (REI math artifact) and the transitive `me.shedaniel.cloth:cloth-config-fabric:26.2.155` and `dev.architectury:architectury-fabric:21.0.2` are not cached. Create-Fly 26.2 also no longer ships Create's REI integration classes (`CreateRecipeCategory`, `CreateDisplay`, `AnimatedKinetics`, `ItemIcon`, `WidgetUtil`), so the categories would have to be rewritten from scratch against REI's API once those artifacts are available.
+## Remaining 1.21.1 files (closing audit)
+
+Every file of the 1.21.1 `src/main/java` tree that has no same-named counterpart is accounted for:
+
+| Group | Files | Status |
+| --- | --- | --- |
+| Datagen providers | `data/*TagProvider`, `data/recipes/*`, `data/FluidConstants`, `utility/DataProviderUtility` | Intentionally removed - the generated resources are committed and no 26.2 model provider exists |
+| Item renderers | `equipment/*ItemRenderer`, `equipment/BoostingChipRenderer`, `equipment/portablebattery/BatteryArmorLayer` | Restored in equivalent form: `OverlayItemModel` for the item models and a `HumanoidArmorLayer` mixin for the worn battery |
+| Component baked models | `circuits/components/ComponentModels` | Restored in equivalent form inside `CircuitBoardRenderer` |
+| JEI decoration animations | `compat/jei/AnimatedMagnet`, `AnimatedMechanicalArm` | Blocked: Create's `AnimatedKinetics`/`ItemIcon` do not exist in Create-Fly 26.2; the JEI categories use static icons |
+| Magnetizing recipe type info | `electricity/electromagnet/recipe/TypeInfo` | Replaced by `MagnetizingRecipe.TYPE` |
+| Sable compat | `compat/sable/SableProxyImpl`, `compat/sable/fan/ElectricFanPropellerBlockEntity`, `mixin/sable/SubLevelAssemblerMixin` | Blocked: no Sable build for 26.2; local stubs live in `compat/sable` |
+| Simulated compat | `compat/simulated/*`, `mixin/simulated/GimbalSensorScrollMixin` | Blocked: no Simulated build for 26.2 |
+| Create internals mixins | `mixin/BeltDeployerMixin`, `mixin/RecipeApplierMixin` | Replaced by `utility/RecipeNbtTransfer` |
+| Render/sound mixins | `mixin/client/RenderBuffersMixin`, `mixin/SoundEntryBuilderMixin` | Not needed: render types come from Create's 26.2 pipelines and sounds use Fabric registration |
+
+This table is final: no 1.21.1 source file is unaccounted for.
 ## Build result
 
 `gradlew build` passes on the Fabric-only branch, with the unit test task and access widener validation enabled.
