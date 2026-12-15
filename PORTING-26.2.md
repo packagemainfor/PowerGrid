@@ -52,7 +52,7 @@ Notes:
 
 ## Stubbed / removed
 
-- Ponder content and registration: removed entirely (documentation-only). Create-Fly 26.2 ships Ponder, but every PowerGrid scene, tag and instruction was deleted in the port.
+- Ponder content and registration: restored. Create-Fly 26.2 ships the Ponder API, so the plugin, tags, shared text, instructions and all scenes were ported and the 79 schematic structures were restored from 1.21.1.
 - Networking: the custom payload channel is now registered through the Fabric networking API (`PayloadTypeRegistry`/`ServerPlayNetworking`/`ClientPlayNetworking`) instead of the removed Catnip packet registry.
 - Advancement triggers: ported to 26.2 `SimpleCriterionTrigger`; the `powergrid:*_builtin` trigger types are registered from `PowerGridTriggers` at mod init, because they must exist before datapack advancements are parsed.
 - The acid fluid is a plain `WaterFluid` subclass registered directly; the acid bucket item was restored.
@@ -81,8 +81,8 @@ Notes:
 | Config | NeoForge `ModConfigSpec` | Create `ConfigBase` JSON configs are written and read |
 | Data pack | 1.21.1-era generated data | Folders, item stack codecs and Create recipe schemas migrated to 26.2 |
 | Custom recipe types | Magnetizing, boost | Restored, including the belt/world magnetizing behaviour |
-| JEI / REI | JEI + REI plugins | JEI magnetizing and boost categories restored with JEI's own API; circuit categories and REI still missing |
-| Ponder | Scenes and tags | Create-Fly 26.2 ships the Ponder API; all PowerGrid scene content is still removed |
+| JEI / REI | JEI + REI plugins | JEI magnetizing, boost, circuit design and circuit assembly categories restored with JEI's own API; REI 26.2 exists (26.2.821) but is not ported |
+| Ponder | Scenes and tags | Restored: plugin, tags, scenes, instructions and structures
 
 ## Build result
 
