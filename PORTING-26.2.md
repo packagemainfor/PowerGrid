@@ -59,9 +59,9 @@ Notes:
 - Config classes now use Create's `ConfigBase`/`Builder` instead of NeoForge `ModConfigSpec`. The JSON config files are written by Create's config system; only the platform hook is empty.
 - GUI helpers (`GuiCompat.blit`, `GuiGraphicsExtractor` text calls, JOML matrix stacks) are adapted; several screens are still minimal (for example `EnergyMeterScreen` only has the dial-angle helper, no widgets).
 - Data generation: removed (the generated resources are committed). No 26.2 model provider exists in the repo.
-- Item renderer framework: removed (`CustomRenderedItemModelRenderer` no longer exists in Create-Fly). 26.2 uses `ItemModel`/`SpecialModelRenderer` instead, so the six PowerGrid item renderers (multimeter, thermometer, drill, saw, zapper, boosting chip) are not ported yet.
+- Item renderer framework: Create's `CustomRenderedItemModelRenderer` no longer exists. The PowerGrid item renderers now use a local 26.2 `ItemModel` (`OverlayItemModel`) that renders the base model plus animated partial-model overlays.
 - JEI and REI compat: removed (Create-Fly has no JEI/REI integration classes).
-- Custom particles: `MagnetizationParticle` and `SparkParticle` are ported to 26.2 `SingleQuadParticle`. `ZapParticle` is still missing: it needs a custom `ParticleGroup` and render state in 26.2.
+- Custom particles: `MagnetizationParticle` and `SparkParticle` are ported to 26.2 `SingleQuadParticle`; `ZapParticle` has its own `ParticleGroup`/`ZapRenderState` registered through a `ParticleEngine` mixin.
 - Sable/Simulated integration: local no-op stubs (`compat/sable`). The sub-level projection/pose code path is kept in the cord renderer, so it works once a real Sable implementation replaces the stub. There is no Sable build for 26.2.
 - Block entity renderers: all 28 renderer registrations from 1.21.1 are restored. The renderer bodies run through `OldStyleBlockEntityRenderer`, which executes the 1.21.1 `renderSafe` body during render-state extraction and replays the recorded vertices through `SubmitNodeCollector`. The wire, hanging-wire, cord and string-light-cord entity renderers and the zap projectile renderer are ported to the native extract/submit pipeline.
 - Create goggle overlay: Create 26.2 reads goggle information from a `TooltipBehaviour`, so `PowerGridTooltipBehaviour` is registered on the client for every PowerGrid block entity implementing `IHaveGoggleInformation`.
@@ -76,13 +76,13 @@ Notes:
 | Zap projectile renderer | Custom entity renderer | Restored natively |
 | Split cord plugs | Plug models at both ends | Restored, including the connector segments between the split endpoints |
 | Sable sub-level transforms | Sable companion poses | Code path restored against the local stub; no Sable for 26.2 |
-| Item renderers (6) | Create custom item renderers | Missing: Create's framework was removed; needs 26.2 `ItemModel`/`SpecialModelRenderer` implementations |
-| Custom particles (3) | Magnetization, spark, zap | Magnetization and spark restored; zap still missing (custom particle group) |
+| Item renderers (6) | Create custom item renderers | Restored with a custom 26.2 `ItemModel` (`OverlayItemModel`): multimeter, thermometer, drill, zapper and boosting chip; the saw renderer only drew the plain model |
+| Custom particles (3) | Magnetization, spark, zap | Restored: magnetization, spark and zap (custom `ParticleGroup` + render state) |
 | Config | NeoForge `ModConfigSpec` | Create `ConfigBase` JSON configs are written and read |
 | Data pack | 1.21.1-era generated data | Folders, item stack codecs and Create recipe schemas migrated to 26.2 |
-| Custom recipe types | Magnetizing, boost | Serializers and types restored; the belt magnetizing behaviour is still missing |
-| JEI / REI | JEI + REI plugins | Missing: no Create-Fly integration API in 26.2 |
-| Ponder | Scenes and tags | Missing: all scene content removed |
+| Custom recipe types | Magnetizing, boost | Restored, including the belt/world magnetizing behaviour |
+| JEI / REI | JEI + REI plugins | JEI magnetizing and boost categories restored with JEI's own API; circuit categories and REI still missing |
+| Ponder | Scenes and tags | Create-Fly 26.2 ships the Ponder API; all PowerGrid scene content is still removed |
 
 ## Build result
 
