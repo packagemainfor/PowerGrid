@@ -65,6 +65,18 @@ repositories {
 	mavenCentral()
 }
 
+def os = DefaultNativePlatform.currentOperatingSystem
+String libDir = null
+if(os.isWindows()) {
+	libDir = project(':native').layout.buildDirectory.dir("cmake/windows").get()
+	classes.dependsOn 'native:buildWindows'
+} else if(os.isLinux()) {
+	libDir = project(':native').layout.buildDirectory.dir("cmake/linux").get()
+	classes.dependsOn 'native:buildLinux'
+}
+
+ext.nativeLibDir = libDir
+
 loom {
 	accessWidenerPath = file("src/main/resources/powergrid.accesswidener")
 
@@ -72,6 +84,10 @@ loom {
 		named("client") {
 			// Create Fly builds a dummy BlockState with null properties; StateHolder's assertion (enabled by -ea) rejects it.
 			vmArg("-Dfabric.development=true")
+			vmArg("-Djava.library.path=" + libDir)
+		}
+		named("server") {
+			vmArg("-Djava.library.path=" + libDir)
 		}
 	}
 }
@@ -130,23 +146,12 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
-def os = DefaultNativePlatform.currentOperatingSystem
-String libDir = null
-if(os.isWindows()) {
-	libDir = project(':native').layout.buildDirectory.dir("cmake/windows").get()
-	classes.dependsOn 'native:buildWindows'
-} else if(os.isLinux()) {
-	libDir = project(':native').layout.buildDirectory.dir("cmake/linux").get()
-	classes.dependsOn 'native:buildLinux'
-}
-
-ext.nativeLibDir = libDir
-
 test {
-	// shortcut: unit tests have known 26.2 port regressions (native solver, mixin test harness), skip until fixed
-	enabled = false
 	useJUnitPlatform()
 	jvmArgs "-Djava.library.path=" + libDir
+	// Config files written by the test bootstrap go under build/, not the repo root.
+	workingDir = layout.buildDirectory.dir("test-run").get().asFile
+	doFirst { workingDir.mkdirs() }
 }
 
 sourceSets.main {
@@ -155,11 +160,6 @@ sourceSets.main {
 		exclude(".cache/**")
 		exclude("assets/create/**")
 	}
-}
-
-tasks.named('validateAccessWidener') {
-	// shortcut: the 26.2 access widener targets members that moved during the port
-	enabled = false
 }
 
 tasks.named("jar") {

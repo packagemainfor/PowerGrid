@@ -128,9 +128,9 @@ public class CapacitorTest extends TestHelper {
         var C = new CapacitorWire(1f, N1, null);
         Net.network.addWire(C);
 
-        // Simulate for 1 second
+        // Simulate for 1 second (20 steps of 50ms)
         int mt = 1;
-        for(int i = 0; i < 21; ++i) {
+        for(int i = 0; i < 20; ++i) {
             if(i == 10)
                 mt = 2;
             if(i == 15)

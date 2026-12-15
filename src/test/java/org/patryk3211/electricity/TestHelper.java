@@ -16,6 +16,7 @@
 package org.patryk3211.electricity;
 
 import org.jetbrains.annotations.Nullable;
+import org.patryk3211.powergrid.collections.ModdedConfigs;
 import org.patryk3211.powergrid.electricity.sim.ElectricWire;
 import org.patryk3211.powergrid.electricity.sim.ElectricalNetwork;
 import org.patryk3211.powergrid.electricity.sim.SwitchedWire;
@@ -26,7 +27,9 @@ import java.util.Random;
 
 public abstract class TestHelper {
     static {
-//        System.loadLibrary("powergridNative");
+        // Unit tests run without the mod initializers, so load the config defaults once.
+        if (ModdedConfigs.server() == null)
+            ModdedConfigs.register();
     }
 
     public static class VoltageSourceNodePair extends FloatingNode {

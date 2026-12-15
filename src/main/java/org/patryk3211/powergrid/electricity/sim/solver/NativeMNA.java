@@ -39,7 +39,7 @@ public class NativeMNA implements IMNA {
     private static boolean supported = false;
 
     private static final String MESSAGE_OK = "Native backend loaded successfully";
-    private static final String MESSAGE_FAIL = "Native backend failed to load. Accelerated solver will not be available!";
+    private static final String MESSAGE_FAIL = "Native backend failed to load. Accelerated solver will not be available, falling back to the Java solver!";
 
     private static final Path NATIVES_DIR = Paths.get(".pg-native");
 
@@ -78,7 +78,7 @@ public class NativeMNA implements IMNA {
                 Files.createDirectories(NATIVES_DIR);
                 var libName = switch (Util.getPlatform()) {
                     case LINUX -> "libpowergridNative" + EXPECTED_VERSION + ".so";
-                    case WINDOWS -> "libpowergridNative" + EXPECTED_VERSION + ".dll";
+                    case WINDOWS -> "powergridNative" + EXPECTED_VERSION + ".dll";
                     default -> throw new IllegalArgumentException("Unsupported platform!");
                 };
                 var libPath = NATIVES_DIR.resolve(libName);

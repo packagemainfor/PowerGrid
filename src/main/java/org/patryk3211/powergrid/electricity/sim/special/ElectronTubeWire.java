@@ -18,13 +18,14 @@ package org.patryk3211.powergrid.electricity.sim.special;
 import org.patryk3211.powergrid.electricity.sim.ElectricalNetwork;
 import org.patryk3211.powergrid.electricity.sim.node.IElectricNode;
 import org.patryk3211.powergrid.electricity.sim.solver.IAdmittanceAdder;
+import org.patryk3211.powergrid.electricity.sim.solver.IOuterHook;
 import org.patryk3211.powergrid.electricity.sim.solver.IResidualAdder;
 import org.patryk3211.powergrid.electricity.sim.solver.ISolverHook;
 
 import java.util.Collection;
 import java.util.List;
 
-public class ElectronTubeWire extends CompoundWire implements ISolverHook {
+public class ElectronTubeWire extends CompoundWire implements ISolverHook, IOuterHook {
     private static final double GRID_LEAK_CONDUCTANCE = 1e-6;
     private static final double GRID_PERVEANCE = 2e-4;
 
@@ -217,6 +218,18 @@ public class ElectronTubeWire extends CompoundWire implements ISolverHook {
         residual.add(node1.getIndex(), linearizedAnodeCurrent + linearizedGridCurrent);
         residual.add(node2.getIndex(), -linearizedAnodeCurrent);
         residual.add(grid.getIndex(), -linearizedGridCurrent);
+    }
+
+    @Override
+    public void postUpperSolve() {
+        // Refresh the reported values with the solved voltages; startIteration evaluated
+        // them one Newton step earlier.
+        var actualVAnode = node2.getVoltage() - node1.getVoltage();
+        var actualVGrid = grid.getVoltage() - node1.getVoltage();
+        var actualAnodeCurrent = evaluatePlateCurrent(actualVAnode, actualVGrid);
+        var actualGridCurrent = evaluateGridCurrent(actualVGrid);
+        reportedCurrent = actualAnodeCurrent + actualGridCurrent;
+        reportedPower = actualAnodeCurrent * actualVAnode + actualGridCurrent * actualVGrid;
     }
 
     @Override

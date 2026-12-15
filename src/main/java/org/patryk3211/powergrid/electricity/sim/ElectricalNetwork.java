@@ -338,9 +338,10 @@ public class ElectricalNetwork implements IStamped {
             return;
         if(leafNodes.containsKey(wire.node1) || leafNodes.containsKey(wire.node2))
             return;
-        if(!hasNode(wire.node1) || !hasNode(wire.node2))
+        // A null node is the ground reference, it is not part of the node list but can be stamped.
+        if((wire.node1 != null && !hasNode(wire.node1)) || (wire.node2 != null && !hasNode(wire.node2)))
             return;
-        if(wire.node1.getIndex() == -1 || wire.node2.getIndex() == -1) {
+        if((wire.node1 != null && wire.node1.getIndex() == -1) || (wire.node2 != null && wire.node2.getIndex() == -1)) {
             PowerGrid.LOGGER.error("Node index negative even though it shouldn't be?", new Throwable());
             return;
         }
