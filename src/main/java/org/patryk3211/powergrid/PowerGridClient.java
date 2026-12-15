@@ -38,6 +38,7 @@ import org.patryk3211.powergrid.electricity.modulardisplay.ModularDisplayBlockEn
 import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBearingRenderer;
 import org.patryk3211.powergrid.electricity.sparkgap.SparkGapRenderer;
 import org.patryk3211.powergrid.electricity.wire.BlockWireRenderer;
+import org.patryk3211.powergrid.electricity.wire.WirePreview;
 import org.patryk3211.powergrid.electricity.wire.HangingWireRenderer;
 import org.patryk3211.powergrid.electricity.wire.powercord.CordRenderer;
 import org.patryk3211.powergrid.electricity.light.string.StringLightCordRenderer;
@@ -104,10 +105,13 @@ public class PowerGridClient {
         BlockEntityRenderers.register(ModdedBlockEntities.MODULAR_DISPLAY.get(), ModularDisplayBlockEntityRenderer::new);
 
         PowerGridGoggleOverlay.register();
+        org.patryk3211.powergrid.utility.PlacementOverlay.init();
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(WirePreview::render);
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(new org.patryk3211.powergrid.ponder.PowerGridPonderPlugin());
     }
 
     public static void clientTick() {
+        WirePreview.tick();
     }
 
     public static class ElectroZapperRenderHandler {

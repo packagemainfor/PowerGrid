@@ -52,6 +52,8 @@ public class PowerGridClientImpl implements ClientModInitializer {
             }
         });
 
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> PowerGridClient.clientTick());
+
         // Run the client registrations collected while the common registries were built.
         ClientRegistrations.CLIENT_CALLBACKS.forEach(Runnable::run);
     }
