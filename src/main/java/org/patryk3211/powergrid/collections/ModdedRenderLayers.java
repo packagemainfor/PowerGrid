@@ -15,11 +15,12 @@
  */
 package org.patryk3211.powergrid.collections;
 
+import com.zurrtum.create.client.foundation.render.CreateRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /**
- * Custom render types are mapped onto vanilla render types for now. The 26.2 render pipeline
+ * Custom render types are mapped onto Create/vanilla render types. The 26.2 render pipeline
  * rewrite means these need to be re-created with RenderSetup/RenderPipeline.
  */
 public class ModdedRenderLayers {
@@ -32,15 +33,15 @@ public class ModdedRenderLayers {
     }
 
     public static RenderType getAdditiveCrt() {
-        return RenderTypes.debugTriangleFan();
+        return CreateRenderTypes.additive();
     }
 
     public static RenderType getAdditiveColor() {
-        return RenderTypes.debugQuads();
+        return CreateRenderTypes.additive2();
     }
 
     public static RenderType getAdditive() {
-        return RenderTypes.debugQuads();
+        return CreateRenderTypes.additive();
     }
 
     @SuppressWarnings("EmptyMethod")
