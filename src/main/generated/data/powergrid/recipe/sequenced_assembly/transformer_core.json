@@ -1,0 +1,49 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "#c:plates/iron",
+  "loops": 3,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_transformer_core"
+        }
+      ],
+      "target": "powergrid:incomplete_transformer_core",
+      "ingredient": "#c:plates/iron"
+    },
+    {
+      "type": "create:pressing",
+      "results": [
+        {
+          "id": "powergrid:incomplete_transformer_core"
+        }
+      ],
+      "ingredient": "powergrid:incomplete_transformer_core",
+      "processing_time": 100
+    }
+  ],
+  "transitional_item": {
+    "id": "powergrid:incomplete_transformer_core"
+  },
+  "result": {
+    "id": "powergrid:transformer_core"
+  },
+  "junks": [
+    {
+      "chance": 0.05,
+      "id": "minecraft:iron_door"
+    },
+    {
+      "chance": 0.03,
+      "id": "minecraft:cauldron"
+    },
+    {
+      "id": "create:iron_sheet"
+    },
+    {
+      "id": "minecraft:iron_ingot"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:copper_coils",
+    "#c:plates/iron",
+    "#c:plates/iron",
+    "create:andesite_alloy"
+  ],
+  "result": {
+    "id": "powergrid:relay_dpdt"
+  }
+}

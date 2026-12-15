@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create:clutch",
+    "create:andesite_alloy"
+  ],
+  "result": {
+    "id": "powergrid:generator_clutch"
+  }
+}

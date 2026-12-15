@@ -1,0 +1,10 @@
+{
+  "type": "powergrid:magnetization",
+  "processing_time": 100,
+  "ingredient": "create:andesite_alloy",
+  "results": [
+    {
+      "id": "powergrid:magnet"
+    }
+  ]
+}

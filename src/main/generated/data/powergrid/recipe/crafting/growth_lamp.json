@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass_pane",
+    "I": "#c:plates/iron",
+    "Q": "minecraft:quartz",
+    "W": "#c:iron_wires"
+  },
+  "pattern": [
+    "GQG",
+    "GWG",
+    " I "
+  ],
+  "result": {
+    "id": "powergrid:growth_lamp"
+  },
+  "show_notification": true
+}

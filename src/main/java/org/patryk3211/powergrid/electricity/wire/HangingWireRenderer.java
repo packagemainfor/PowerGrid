@@ -43,7 +43,7 @@ public class HangingWireRenderer extends EntityRenderer<HangingWireEntity, WireR
                 (float) Math.max(0, (rp.L - entity.placedLength) * entity.overlayTicks / 20f));
 
         var world = entity.level();
-        var pos = entity.position();
+        var pos = org.patryk3211.powergrid.compat.sable.SableCompanion.INSTANCE.projectOutOfSubLevel(world, entity.position());
         float segmentSize = 0.5f;
         var player = net.minecraft.client.Minecraft.getInstance().player;
         if(player != null && org.patryk3211.powergrid.collections.ModdedConfigs.client().wireLOD.get()) {

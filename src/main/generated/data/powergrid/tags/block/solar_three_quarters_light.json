@@ -2,11 +2,11 @@
   "replace": false,
   "values": [
     {
-      "id": "#c:glass",
+      "id": "#c:glass_blocks",
       "required": false
     },
     {
-      "id": "#c:glass_panes",
+      "id": "#c:glass_blocks_panes",
       "required": false
     }
   ]

@@ -1,0 +1,19 @@
+{
+  "type": "create:mechanical_crafting",
+  "key": {
+    "A": "create:andesite_alloy",
+    "C": "#c:copper_coils",
+    "G": "powergrid:electrical_gizmo",
+    "N": "#c:nuggets/copper",
+    "S": "#c:plates/copper",
+    "Z": "#c:ingots/zinc"
+  },
+  "pattern": [
+    "GCZZSN",
+    " A    "
+  ],
+  "result": {
+    "id": "powergrid:electrozapper"
+  },
+  "accept_mirrored": true
+}

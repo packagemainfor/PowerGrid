@@ -1,0 +1,57 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "#c:plates/iron",
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_bjt_npn"
+        }
+      ],
+      "target": "powergrid:incomplete_bjt_npn",
+      "ingredient": "create:polished_rose_quartz"
+    },
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_bjt_npn"
+        }
+      ],
+      "target": "powergrid:incomplete_bjt_npn",
+      "ingredient": "#c:gold_wires"
+    },
+    {
+      "type": "create:pressing",
+      "results": [
+        {
+          "id": "powergrid:incomplete_bjt_npn"
+        }
+      ],
+      "ingredient": "powergrid:incomplete_bjt_npn",
+      "processing_time": 100
+    }
+  ],
+  "transitional_item": {
+    "id": "powergrid:incomplete_bjt_npn"
+  },
+  "result": {
+    "id": "powergrid:bjt_npn"
+  },
+  "junks": [
+    {
+      "chance": 0.1,
+      "id": "powergrid:bjt_pnp"
+    },
+    {
+      "chance": 0.03,
+      "id": "create:iron_sheet"
+    },
+    {
+      "chance": 0.03,
+      "id": "create:electron_tube"
+    }
+  ]
+}

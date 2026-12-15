@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:coal_block",
+    "C": "#c:plates/copper",
+    "E": "powergrid:conductive_casing"
+  },
+  "pattern": [
+    "CBC",
+    " E "
+  ],
+  "result": {
+    "id": "powergrid:power_resistor"
+  },
+  "show_notification": true
+}

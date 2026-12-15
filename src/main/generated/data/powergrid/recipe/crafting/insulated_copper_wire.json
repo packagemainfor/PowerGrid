@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:copper_wires",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "powergrid:insulated_copper_wire"
+  }
+}

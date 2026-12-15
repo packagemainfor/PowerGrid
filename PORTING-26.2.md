@@ -46,27 +46,43 @@ Notes:
 - A small Mojang-mapped Registrate compatibility layer lives under `src/main/java/com/tterrag/registrate` (entries, builders, nullness annotations, provider types). Entries register immediately against `BuiltInRegistries`.
 - Bulk 26.2 API renames: `ResourceLocation` -> `Identifier`, `GuiGraphics` -> `GuiGraphicsExtractor`, `RenderType` -> `rendertype.RenderType`, `DirectionProperty` -> `EnumProperty<Direction>`, `MultiBufferSource` -> `SubmitNodeCollector`, `LightTexture` -> `LightCoordsUtil`, `ClickType` -> `ContainerInput`, `InteractionResultHolder`/`ItemInteractionResult` -> `InteractionResult`, `Level.isClientSide` -> `isClientSide()`, `level.random` -> `getRandom()`, `registryOrThrow` -> `lookupOrThrow`, advancement `critereon` -> `predicates`/`triggers`, `CompoundTag` getters -> `Optional`-returning API, block entity `read`/`write` -> `ValueInput`/`ValueOutput`, `NbtUtils` block position helpers -> local `NbtCompat`.
 - Item classes were re-based on `Item` (26.2 removed `DiggerItem`, `SwordItem`, `ArmorItem` and `Tier`): `DrillItem`, `SawItem`, `ElectroBatonItem`, `PGToolMaterials` (now `ToolMaterial` constants), portable battery item/block item.
-- Renderers were moved onto local `OldStyleEntityRenderer`/`OldStyleBlockEntityRenderer` compatibility bases (render-state extraction with a no-op submit). The wire, hanging-wire, cord and string-light-cord entity renderers are ported to the native 26.2 extract/submit pipeline instead.
+- Renderers were moved onto a local `OldStyleBlockEntityRenderer` compatibility base that runs the 1.21.1 render body during 26.2 render-state extraction and submits the recorded geometry afterwards. The wire, hanging-wire, cord and string-light-cord entity renderers are ported to the native 26.2 extract/submit pipeline instead.
 - Unit tests are re-enabled and pass (76 tests). Fixes: test-side config bootstrap, conductance updates for grounded wires, a null guard for generator field strength, electron tube reported current refreshed after solve.
 - `gradlew runServer` starts and ticks. The remaining dedicated-server crash was `PonderLevel` (a client-only Create class) being loaded from `GlobalElectricNetworks` before the side check; the check now happens inside the client-only path.
 
 ## Stubbed / removed
 
-- Ponder content and registration: removed entirely (documentation-only).
+- Ponder content and registration: removed entirely (documentation-only). Create-Fly 26.2 ships Ponder, but every PowerGrid scene, tag and instruction was deleted in the port.
 - Networking: the custom payload channel is now registered through the Fabric networking API (`PayloadTypeRegistry`/`ServerPlayNetworking`/`ClientPlayNetworking`) instead of the removed Catnip packet registry.
-- Advancement triggers: ported to 26.2 `SimpleCriterionTrigger`.
-- The acid fluid is a plain `WaterFluid` subclass registered directly.
-- Config classes now use Create's `ConfigBase`/`Builder` instead of NeoForge `ModConfigSpec`.
-- GUI helpers (`GuiCompat.blit`, `GuiGraphicsExtractor` text calls, JOML matrix stacks) are adapted; screens are still being fixed.
-- The custom packet channel is registered on Fabric (`PayloadTypeRegistry`, `ServerPlayNetworking`, `ClientPlayNetworking`).
+- Advancement triggers: ported to 26.2 `SimpleCriterionTrigger`; the `powergrid:*_builtin` trigger types are registered from `PowerGridTriggers` at mod init, because they must exist before datapack advancements are parsed.
+- The acid fluid is a plain `WaterFluid` subclass registered directly; the acid bucket item was restored.
+- Config classes now use Create's `ConfigBase`/`Builder` instead of NeoForge `ModConfigSpec`. The JSON config files are written by Create's config system; only the platform hook is empty.
+- GUI helpers (`GuiCompat.blit`, `GuiGraphicsExtractor` text calls, JOML matrix stacks) are adapted; several screens are still minimal (for example `EnergyMeterScreen` only has the dial-angle helper, no widgets).
 - Data generation: removed (the generated resources are committed). No 26.2 model provider exists in the repo.
-- Item renderer framework: removed (`CustomRenderedItemModelRenderer` no longer exists in Create-Fly).
+- Item renderer framework: removed (`CustomRenderedItemModelRenderer` no longer exists in Create-Fly). 26.2 uses `ItemModel`/`SpecialModelRenderer` instead, so the six PowerGrid item renderers (multimeter, thermometer, drill, saw, zapper, boosting chip) are not ported yet.
 - JEI and REI compat: removed (Create-Fly has no JEI/REI integration classes).
-- Custom particles: reduced to particle types; the custom particle rendering classes are gone.
-- Sable/Simulated integration: local no-op stubs (`compat/sable`).
-- Most entity/block-entity renderer classes are still removed; the wire, hanging-wire, cord and string-light-cord renderers are ported (visual rendering for other blocks is still stubbed).
+- Custom particles: `MagnetizationParticle` and `SparkParticle` are ported to 26.2 `SingleQuadParticle`. `ZapParticle` is still missing: it needs a custom `ParticleGroup` and render state in 26.2.
+- Sable/Simulated integration: local no-op stubs (`compat/sable`). The sub-level projection/pose code path is kept in the cord renderer, so it works once a real Sable implementation replaces the stub. There is no Sable build for 26.2.
+- Block entity renderers: all 28 renderer registrations from 1.21.1 are restored. The renderer bodies run through `OldStyleBlockEntityRenderer`, which executes the 1.21.1 `renderSafe` body during render-state extraction and replays the recorded vertices through `SubmitNodeCollector`. The wire, hanging-wire, cord and string-light-cord entity renderers and the zap projectile renderer are ported to the native extract/submit pipeline.
 - Create goggle overlay: Create 26.2 reads goggle information from a `TooltipBehaviour`, so `PowerGridTooltipBehaviour` is registered on the client for every PowerGrid block entity implementing `IHaveGoggleInformation`.
 - `ModdedRenderLayers` custom render types are mapped to vanilla render types.
+
+## Parity with 1.21.1
+
+| Feature | 1.21.1 | 26.2 status |
+| --- | --- | --- |
+| Block entity renderers (28) | Registered per block entity | Restored and registered; bodies via the old-style submit bridge |
+| Wire / hanging wire / cord / string light entity renderers | Native entity renderers | Restored natively (extract/submit) |
+| Zap projectile renderer | Custom entity renderer | Restored natively |
+| Split cord plugs | Plug models at both ends | Restored, including the connector segments between the split endpoints |
+| Sable sub-level transforms | Sable companion poses | Code path restored against the local stub; no Sable for 26.2 |
+| Item renderers (6) | Create custom item renderers | Missing: Create's framework was removed; needs 26.2 `ItemModel`/`SpecialModelRenderer` implementations |
+| Custom particles (3) | Magnetization, spark, zap | Magnetization and spark restored; zap still missing (custom particle group) |
+| Config | NeoForge `ModConfigSpec` | Create `ConfigBase` JSON configs are written and read |
+| Data pack | 1.21.1-era generated data | Folders, item stack codecs and Create recipe schemas migrated to 26.2 |
+| Custom recipe types | Magnetizing, boost | Serializers and types restored; the belt magnetizing behaviour is still missing |
+| JEI / REI | JEI + REI plugins | Missing: no Create-Fly integration API in 26.2 |
+| Ponder | Scenes and tags | Missing: all scene content removed |
 
 ## Build result
 
@@ -75,9 +91,7 @@ Notes:
 Known shortcuts that keep the build green:
 
 - FE/energy interop is stubbed (`DeviceConnectorBlockImpl`, `BridgeElectricBehaviourImpl`).
-- Config registration is a no-op, so Create's config defaults are used.
 - Sable/Simulated integration is a local no-op stub.
-- Some client rendering paths were deleted rather than ported (see above).
 - The native solver binary is built by the `native` subproject, but this machine has no MinGW CMake toolchain, so dev runs fall back to the Java solver (logged at startup). Dev run configs put the native build output on `java.library.path` for machines that can build it.
 
 Main remaining categories:
@@ -93,7 +107,7 @@ Main remaining categories:
 - `sounds.json` lives in `src/main/generated/assets/powergrid/sounds.json`. It is no longer generated by datagen, so it is maintained by hand; the `spark`, `boosting` and `thyratron_fire` entries were re-added.
 - Missing texture references fixed in the servo/electric motor/constant speed motor/gauge item models and the generator clutch, ceiling tile solar panel models (`#missing` and absent `particle` keys).
 - Dev client load after the fixes: no resource warnings (previously 9 missing model textures and 4 missing sound events).
-- Data pack contents (recipes, loot tables, tags, advancements) are still the 1.21.1-era generated files and are not migrated yet.
+- Data pack contents (recipes, loot tables, tags, advancements) were migrated to the 26.2 directory layout (singular `recipe`/`advancement`/`loot_table`, singular tag folders) and JSON schemas (item stack `id`, Create recipe fields, fluid ingredients, loot `copy_custom_data`).
 
 ## Needs manual checking
 

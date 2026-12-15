@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "create:electron_tube",
+    "S": "create:empty_schematic",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "ES",
+    "WW",
+    "WW"
+  ],
+  "result": {
+    "id": "powergrid:circuit_design_table"
+  },
+  "show_notification": true
+}

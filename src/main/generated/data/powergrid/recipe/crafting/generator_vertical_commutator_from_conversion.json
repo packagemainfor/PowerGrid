@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "powergrid:generator_commutator"
+  ],
+  "result": {
+    "id": "powergrid:generator_vertical_commutator"
+  }
+}

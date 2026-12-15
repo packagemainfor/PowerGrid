@@ -1,0 +1,20 @@
+{
+  "type": "create:mechanical_crafting",
+  "key": {
+    "A": "create:andesite_alloy",
+    "C": "#c:copper_coils",
+    "G": "powergrid:electrical_gizmo",
+    "Z": "#c:ingots/zinc"
+  },
+  "pattern": [
+    "C",
+    "G",
+    "Z",
+    "Z",
+    "A"
+  ],
+  "result": {
+    "id": "powergrid:electrobaton"
+  },
+  "accept_mirrored": true
+}

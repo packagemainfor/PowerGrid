@@ -1,0 +1,43 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "create:cardboard",
+  "loops": 2,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_punch_card"
+        }
+      ],
+      "target": "powergrid:incomplete_punch_card",
+      "ingredient": "minecraft:paper"
+    },
+    {
+      "type": "create:pressing",
+      "results": [
+        {
+          "id": "powergrid:incomplete_punch_card"
+        }
+      ],
+      "ingredient": "powergrid:incomplete_punch_card",
+      "processing_time": 100
+    }
+  ],
+  "transitional_item": {
+    "id": "powergrid:incomplete_punch_card"
+  },
+  "result": {
+    "id": "powergrid:punch_card"
+  },
+  "junks": [
+    {
+      "chance": 0.05,
+      "id": "minecraft:paper"
+    },
+    {
+      "chance": 0.05,
+      "id": "create:cardboard"
+    }
+  ]
+}

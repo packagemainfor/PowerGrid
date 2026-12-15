@@ -6,4 +6,5 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public class OldStyleBlockEntityRenderState extends BlockEntityRenderState {
     public BlockEntity blockEntity;
     public float partialTick;
+    public OldStyleBufferSource buffers;
 }

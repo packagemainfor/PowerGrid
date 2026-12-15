@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "powergrid:resistive_coil",
+    "#minecraft:coals"
+  ],
+  "result": {
+    "id": "powergrid:resistor"
+  }
+}

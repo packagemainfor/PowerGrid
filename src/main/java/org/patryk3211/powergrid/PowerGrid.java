@@ -195,6 +195,8 @@ public class PowerGrid {
 		FAN_PROCESSING_TYPES.register();
 		ModdedParticles.PARTICLE_TYPES.register();
 
+		PowerGridTriggers.register();
+
 		MovementBehaviour.REGISTRY.register(Blocks.LIGHTNING_ROD.asList().getFirst(), new LightningRodMovementBehaviour());
 		registerBlockMovementChecks();
 	}
@@ -219,6 +221,7 @@ public class PowerGrid {
 	}
 
 	public static void registerRecipes() {
+		ModdedRecipes.register();
 	}
 
 	public static void registerBlockMovementChecks(){

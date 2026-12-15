@@ -54,13 +54,5 @@ public class PowerGridClientImpl implements ClientModInitializer {
 
         // Run the client registrations collected while the common registries were built.
         ClientRegistrations.CLIENT_CALLBACKS.forEach(Runnable::run);
-        for (var holder : ClientRegistrations.BLOCK_ENTITY_RENDERERS) {
-            net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
-                    holder.type(), holder.provider());
-        }
-        for (var holder : ClientRegistrations.ENTITY_RENDERERS) {
-            net.minecraft.client.renderer.entity.EntityRenderers.register(
-                    holder.type(), holder.provider());
-        }
     }
 }

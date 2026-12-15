@@ -1,0 +1,20 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    "powergrid:unetched_circuit"
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "fluid": "powergrid:acid",
+      "amount": 27000
+    }
+  ],
+  "results": [
+    {
+      "id": "powergrid:incomplete_circuit"
+    }
+  ],
+  "processing_time": 100
+}

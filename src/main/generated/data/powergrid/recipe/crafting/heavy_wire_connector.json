@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:nuggets/iron",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    " I ",
+    "ITI",
+    " T "
+  ],
+  "result": {
+    "id": "powergrid:heavy_wire_connector"
+  },
+  "show_notification": true
+}

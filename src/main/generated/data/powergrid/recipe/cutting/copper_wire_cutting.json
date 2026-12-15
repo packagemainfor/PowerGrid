@@ -1,0 +1,11 @@
+{
+  "type": "create:cutting",
+  "results": [
+    {
+      "count": 4,
+      "id": "powergrid:wire"
+    }
+  ],
+  "processing_time": 50,
+  "ingredient": "#c:plates/copper"
+}

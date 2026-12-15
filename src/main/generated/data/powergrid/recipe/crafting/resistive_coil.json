@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:iron_wires",
+    "#c:iron_wires",
+    "#c:iron_wires",
+    "#c:iron_wires",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "powergrid:resistive_coil"
+  }
+}

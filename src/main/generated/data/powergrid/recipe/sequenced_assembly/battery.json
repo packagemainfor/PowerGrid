@@ -1,0 +1,59 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "powergrid:conductive_casing",
+  "loops": 3,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_battery"
+        }
+      ],
+      "target": "powergrid:incomplete_battery",
+      "ingredient": "#c:plates/copper"
+    },
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_battery"
+        }
+      ],
+      "target": "powergrid:incomplete_battery",
+      "ingredient": "#c:plates/zinc"
+    },
+    {
+      "type": "create:filling",
+      "ingredient": "powergrid:incomplete_battery",
+      "fluid_ingredient": {
+        "type": "fluid_stack",
+        "fluid": "powergrid:acid",
+        "amount": 27000
+      },
+      "result": {
+        "id": "powergrid:incomplete_battery"
+      }
+    }
+  ],
+  "transitional_item": {
+    "id": "powergrid:incomplete_battery"
+  },
+  "result": {
+    "id": "powergrid:battery"
+  },
+  "junks": [
+    {
+      "chance": 0.05,
+      "id": "powergrid:conductive_casing"
+    },
+    {
+      "chance": 0.02,
+      "id": "create:copper_sheet"
+    },
+    {
+      "chance": 0.02,
+      "id": "powergrid:zinc_sheet"
+    }
+  ]
+}

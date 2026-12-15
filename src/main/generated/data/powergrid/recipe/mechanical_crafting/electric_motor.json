@@ -1,0 +1,20 @@
+{
+  "type": "create:mechanical_crafting",
+  "key": {
+    "C": "#c:copper_coils",
+    "E": "powergrid:conductive_casing",
+    "I": "#c:plates/iron",
+    "M": "powergrid:magnet",
+    "S": "create:shaft"
+  },
+  "pattern": [
+    " ICI ",
+    "CMSMC",
+    " ICI ",
+    "  E  "
+  ],
+  "result": {
+    "id": "powergrid:electric_motor"
+  },
+  "accept_mirrored": true
+}

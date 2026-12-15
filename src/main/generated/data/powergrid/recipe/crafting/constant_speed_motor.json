@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "powergrid:electric_motor",
+    "create:precision_mechanism"
+  ],
+  "result": {
+    "id": "powergrid:constant_speed_motor"
+  }
+}

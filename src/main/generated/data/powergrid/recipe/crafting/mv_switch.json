@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:lever",
+    "#c:plates/copper",
+    "powergrid:conductive_casing"
+  ],
+  "result": {
+    "id": "powergrid:mv_switch"
+  }
+}

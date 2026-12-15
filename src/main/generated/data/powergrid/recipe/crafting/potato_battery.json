@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:potato",
+    "#c:plates/zinc",
+    "#c:plates/copper"
+  ],
+  "result": {
+    "id": "powergrid:potato_battery"
+  }
+}

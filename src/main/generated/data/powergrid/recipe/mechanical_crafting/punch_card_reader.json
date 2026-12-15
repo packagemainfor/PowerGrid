@@ -1,0 +1,20 @@
+{
+  "type": "create:mechanical_crafting",
+  "key": {
+    "C": "powergrid:conductive_casing",
+    "G": "create:cogwheel",
+    "M": "create:precision_mechanism",
+    "P": "powergrid:pins",
+    "S": "create:shaft",
+    "Z": "#c:plates/zinc"
+  },
+  "pattern": [
+    " ZMZ ",
+    "PPCPP",
+    " GSG "
+  ],
+  "result": {
+    "id": "powergrid:punch_card_reader"
+  },
+  "accept_mirrored": true
+}

@@ -1,0 +1,16 @@
+{
+  "type": "powergrid:magnetization",
+  "processing_time": 100,
+  "ingredient": "create:crushed_raw_iron",
+  "results": [
+    {
+      "id": "minecraft:iron_nugget",
+      "count": 8
+    },
+    {
+      "id": "minecraft:iron_nugget",
+      "count": 3,
+      "chance": 0.4
+    }
+  ]
+}

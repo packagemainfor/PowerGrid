@@ -1,0 +1,53 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "powergrid:circuit_schematic",
+  "loops": 2,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_unetched_circuit"
+        }
+      ],
+      "target": "powergrid:incomplete_unetched_circuit",
+      "ingredient": "powergrid:empty_circuit"
+    },
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_unetched_circuit"
+        }
+      ],
+      "target": "powergrid:incomplete_unetched_circuit",
+      "ingredient": "create:dough"
+    },
+    {
+      "type": "create:deploying",
+      "results": [
+        {
+          "id": "powergrid:incomplete_unetched_circuit"
+        }
+      ],
+      "target": "powergrid:incomplete_unetched_circuit",
+      "ingredient": "#c:plates/copper"
+    },
+    {
+      "type": "create:pressing",
+      "results": [
+        {
+          "id": "powergrid:incomplete_unetched_circuit"
+        }
+      ],
+      "ingredient": "powergrid:incomplete_unetched_circuit",
+      "processing_time": 100
+    }
+  ],
+  "transitional_item": {
+    "id": "powergrid:incomplete_unetched_circuit"
+  },
+  "result": {
+    "id": "powergrid:unetched_circuit"
+  }
+}

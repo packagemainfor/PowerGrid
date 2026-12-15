@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stone_button",
+    "powergrid:pins",
+    "powergrid:conductive_casing"
+  ],
+  "result": {
+    "id": "powergrid:lv_button"
+  }
+}

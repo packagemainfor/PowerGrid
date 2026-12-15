@@ -13,8 +13,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Runs the pre-26.2 renderer body at submit time, feeding it the {@link OldStyleBufferSource}
- * bridge. Keeps the ported renderer logic identical to the 1.21.1 originals.
+ * Runs the pre-26.2 renderer body during render-state extraction, feeding it the
+ * {@link OldStyleBufferSource} bridge, and submits the recorded geometry afterwards.
+ * This mirrors the 26.2 split so SuperByteBuffer usage stays in the intended phase.
  */
 public abstract class OldStyleBlockEntityRenderer<T extends BlockEntity> implements BlockEntityRenderer<T, OldStyleBlockEntityRenderState> {
     public OldStyleBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
@@ -26,22 +27,24 @@ public abstract class OldStyleBlockEntityRenderer<T extends BlockEntity> impleme
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void extractRenderState(T be, OldStyleBlockEntityRenderState state, float partialTick, Vec3 cameraPos,
-                                   ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
         BlockEntityRenderState.extractBase(be, state, crumblingOverlay);
         state.blockEntity = be;
         state.partialTick = partialTick;
+        var buffers = new OldStyleBufferSource();
+        render((T) state.blockEntity, partialTick, new PoseStack(), buffers, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        state.buffers = buffers;
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public void submit(OldStyleBlockEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
                        CameraRenderState camera) {
-        if (state.blockEntity == null)
+        if (state.buffers == null)
             return;
-        var buffers = new OldStyleBufferSource();
-        render((T) state.blockEntity, state.partialTick, poseStack, buffers, state.lightCoords, OverlayTexture.NO_OVERLAY);
-        buffers.flush(poseStack, collector);
+        state.buffers.flush(poseStack, collector);
+        state.buffers = null;
     }
 
     protected abstract void render(T be, float partialTick, PoseStack poseStack, OldStyleBufferSource buffer,

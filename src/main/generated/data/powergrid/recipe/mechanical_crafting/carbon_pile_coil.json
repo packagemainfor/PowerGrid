@@ -1,0 +1,18 @@
+{
+  "type": "create:mechanical_crafting",
+  "key": {
+    "C": "#c:copper_coils",
+    "E": "powergrid:conductive_casing",
+    "I": "#c:plates/iron",
+    "Z": "#c:plates/zinc"
+  },
+  "pattern": [
+    "  I  ",
+    "CCICC",
+    " ZEZ "
+  ],
+  "result": {
+    "id": "powergrid:carbon_pile_coil"
+  },
+  "accept_mirrored": true
+}

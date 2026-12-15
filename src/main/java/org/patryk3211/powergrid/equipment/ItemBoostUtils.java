@@ -59,7 +59,13 @@ public class ItemBoostUtils {
     }
 
     public static RecipeHolder<?> findRecipe(Level level, ItemStack chip, ItemStack toBoost) {
-        // shortcut: 26.2 exposes recipes through RecipeAccess, chip boosting is disabled
+        if (level == null || !(level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager manager))
+            return null;
+        var input = new ItemApplicationInput(toBoost, chip);
+        for (var holder : manager.getRecipes()) {
+            if (holder.value() instanceof BoostRecipe boost && boost.matches(input, level))
+                return holder;
+        }
         return null;
     }
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "powergrid:electric_motor",
+    "create:encased_fan"
+  ],
+  "result": {
+    "id": "powergrid:electric_fan"
+  }
+}

@@ -99,6 +99,11 @@ public class ModdedItems {
             .lang("Wire Cutters")
             .register();
 
+    public static final ItemEntry<net.minecraft.world.item.BucketItem> ACID_BUCKET =
+            REGISTRATE.item("acid_bucket", p -> new net.minecraft.world.item.BucketItem(ModdedFluids.acid(),
+                            p.stacksTo(1).craftRemainder(net.minecraft.world.item.Items.BUCKET)))
+                    .register();
+
     public static final ItemEntry<Item> EMPTY_CIRCUIT = REGISTRATE.item("empty_circuit", Item::new)
             .register();
 

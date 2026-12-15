@@ -1,0 +1,17 @@
+{
+  "type": "create:mechanical_crafting",
+  "key": {
+    "C": "#c:plates/copper",
+    "E": "powergrid:conductive_casing",
+    "R": "powergrid:resistive_coil"
+  },
+  "pattern": [
+    "RRRRR",
+    " C C ",
+    " CEC "
+  ],
+  "result": {
+    "id": "powergrid:basin_heater"
+  },
+  "accept_mirrored": true
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "powergrid:voltage_gauge",
+    "powergrid:current_gauge"
+  ],
+  "result": {
+    "id": "powergrid:power_gauge"
+  }
+}

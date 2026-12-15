@@ -35,7 +35,7 @@ public class BlockWireRenderer extends EntityRenderer<BlockWireEntity, WireRende
             return;
 
         var currentPos = Vec3.ZERO;
-        var pos = entity.position();
+        var pos = org.patryk3211.powergrid.compat.sable.SableCompanion.INSTANCE.projectOutOfSubLevel(entity.level(), entity.position());
 
         boolean first = true;
         for (var segment : entity.segments) {
