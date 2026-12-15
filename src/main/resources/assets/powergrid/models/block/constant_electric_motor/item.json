@@ -4,7 +4,8 @@
 	"parent": "block/block",
 	"texture_size": [64, 64],
 	"textures": {
-		"1": "powergrid:block/constant_electric_motor"
+		"1": "powergrid:block/constant_electric_motor",
+		"particle": "powergrid:block/constant_electric_motor"
 	},
 	"elements": [
 		{

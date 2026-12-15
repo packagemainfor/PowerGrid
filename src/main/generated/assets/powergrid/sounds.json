@@ -282,5 +282,46 @@
       }
     ],
     "subtitle": "powergrid.subtitle.wire_cut"
+  },
+  "thyratron_fire": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.firework_rocket.blast",
+        "volume": 0.35,
+        "pitch": 1.85
+      }
+    ],
+    "subtitle": "powergrid.subtitle.thyratron_fire"
+  },
+  "spark": {
+    "sounds": [
+      {
+        "type": "file",
+        "name": "powergrid:spark"
+      }
+    ],
+    "subtitle": "powergrid.subtitle.spark"
+  },
+  "boosting": {
+    "sounds": [
+      {
+        "type": "file",
+        "name": "powergrid:boosting"
+      },
+      {
+        "type": "file",
+        "name": "powergrid:boosting_1"
+      }
+    ],
+    "subtitle": "powergrid.subtitle.boosting"
+  },
+  "boosting_1": {
+    "sounds": [
+      {
+        "type": "file",
+        "name": "powergrid:boosting_1"
+      }
+    ]
   }
 }

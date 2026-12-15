@@ -4,7 +4,8 @@
 	"parent": "block/block",
 	"texture_size": [64, 64],
 	"textures": {
-		"1": "powergrid:block/servo"
+		"1": "powergrid:block/servo",
+		"particle": "powergrid:block/servo"
 	},
 	"elements": [
 		{
