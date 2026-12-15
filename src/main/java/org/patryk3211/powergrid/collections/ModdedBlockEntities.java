@@ -106,6 +106,16 @@ import org.patryk3211.powergrid.electricity.light.factorylight.FactoryLightRende
 import org.patryk3211.powergrid.general.ceilingtile.lamp.CeilingTileLampRenderer;
 import org.patryk3211.powergrid.electricity.modulardisplay.ModularDisplayBlockEntityRenderer;
 
+import org.patryk3211.powergrid.kinetics.plotter.PlotterRenderer;
+import org.patryk3211.powergrid.kinetics.base.TunedBlockRenderer;
+import org.patryk3211.powergrid.kinetics.motor.ElectricMotorRenderer;
+import org.patryk3211.powergrid.kinetics.servo.ServoRenderer;
+import org.patryk3211.powergrid.electricity.fan.ElectricFanRenderer;
+import org.patryk3211.powergrid.kinetics.punchcard.PunchCardReaderRenderer;
+import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBearingRenderer;
+
+import org.patryk3211.powergrid.kinetics.generator.clutch.GeneratorClutchRenderer;
+
 import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
 
 public class ModdedBlockEntities {
@@ -158,6 +168,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.PLOTTER)
                     
+                    .renderer(() -> PlotterRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<HeaterBlockEntity> HEATING_COIL =
@@ -204,7 +215,7 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("generator_clutch", GeneratorClutchBlockEntity::new)
                     
                     .validBlock(ModdedBlocks.GENERATOR_CLUTCH)
-                    
+                    .renderer(() -> GeneratorClutchRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<SwitchBlockEntity> SWITCH =
@@ -278,6 +289,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.VARIAC)
                     
+                    .renderer(() -> TunedBlockRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<ElectricMotorBlockEntity> ELECTRIC_MOTOR =
@@ -285,6 +297,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.ELECTRIC_MOTOR)
                     
+                    .renderer(() -> ElectricMotorRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<ConstantSpeedMotorBlockEntity> CONSTANT_SPEED_MOTOR =
@@ -292,6 +305,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.CONSTANT_SPEED_MOTOR)
                     
+                    .renderer(() -> ElectricMotorRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<ServoBlockEntity> SERVO =
@@ -299,6 +313,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.SERVO)
                     
+                    .renderer(() -> ServoRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<ElectromagnetBlockEntity> ELECTROMAGNET =
@@ -310,6 +325,7 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("electric_fan", SubstituteBlockEntityProvider.INSTANCE.get(ElectricFanBlockEntity.class))
                     .validBlock(ModdedBlocks.ELECTRIC_FAN)
                     
+                    .renderer(() -> ElectricFanRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<ElectricPumpBlockEntity> ELECTRIC_PUMP =
@@ -368,6 +384,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.RHEOSTAT)
                     
+                    .renderer(() -> TunedBlockRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<GroundingRodBlockEntity> GROUNDING_ROD =
@@ -412,6 +429,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.PUNCH_CARD_READER)
                     
+                    .renderer(() -> PunchCardReaderRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<FactoryLightBlockEntity> FACTORY_LIGHT =
@@ -453,6 +471,7 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.SOLAR_PANEL_BEARING)
                     
+                    .renderer(() -> SolarPanelBearingRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<FactoryLightLightBlockEntity> LIGHT_LIGHT =

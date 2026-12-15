@@ -17,4 +17,9 @@ public class Pose3dc {
     public Orientation3dc orientation() {
         return new Orientation3dc();
     }
+
+    /** JOML view of the orientation, identity while Sable is unavailable. */
+    public org.joml.Quaternionf orientationJOML() {
+        return new org.joml.Quaternionf();
+    }
 }

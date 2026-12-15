@@ -16,7 +16,6 @@
 package org.patryk3211.powergrid;
 
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.collections.ModdedEntities;
@@ -27,6 +26,7 @@ import org.patryk3211.powergrid.electricity.wire.BlockWireRenderer;
 import org.patryk3211.powergrid.electricity.wire.HangingWireRenderer;
 import org.patryk3211.powergrid.electricity.wire.powercord.CordRenderer;
 import org.patryk3211.powergrid.electricity.light.string.StringLightCordRenderer;
+import org.patryk3211.powergrid.equipment.zapper.ZapProjectileRenderer;
 
 /**
  * Minimal client entry point for the 26.2 port. The item-in-hand animation handler is stubbed.
@@ -46,7 +46,7 @@ public class PowerGridClient {
         EntityRenderers.register(ModdedEntities.BLOCK_WIRE.get(), BlockWireRenderer::new);
         EntityRenderers.register(ModdedEntities.CORD_ENTITY.get(), CordRenderer::new);
         EntityRenderers.register(ModdedEntities.STRING_LIGHT_CORD.get(), StringLightCordRenderer::new);
-        EntityRenderers.register(ModdedEntities.ZAP_PROJECTILE.get(), NoopRenderer::new);
+        EntityRenderers.register(ModdedEntities.ZAP_PROJECTILE.get(), ZapProjectileRenderer::new);
         PowerGridGoggleOverlay.register();
     }
 
