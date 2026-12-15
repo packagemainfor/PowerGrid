@@ -1,11 +1,10 @@
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
@@ -140,7 +139,7 @@ public class ModularDisplayComponent extends OrientableComponent implements IRen
 
     @Override
     public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack pStack,
-                       SubmitNodeCollector buffer, int light, int overlay) {
+                       OldStyleBufferSource buffer, int light, int overlay) {
         var module = placed.get(CURRENT_MODULE);
 
         pStack.pushPose();
@@ -183,11 +182,11 @@ public class ModularDisplayComponent extends OrientableComponent implements IRen
         pStack.popPose();
     }
 
-    private void renderQuad(Matrix4f matrix, SubmitNodeCollector bufferSource, Identifier texture,
+    private void renderQuad(Matrix4f matrix, OldStyleBufferSource bufferSource, Identifier texture,
                             float x, float z, float width, float height, float uMin, float vMin, float uMax, float vMax,
                             int packedLight, int packedOverlay, int rgb) {
 
-        VertexConsumer vc = RenderCompat.getBuffer(bufferSource, net.minecraft.client.renderer.rendertype.RenderTypes.text(texture));
+        VertexConsumer vc = bufferSource.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.text(texture));
 
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8)  & 0xFF;

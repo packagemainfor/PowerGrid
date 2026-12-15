@@ -58,6 +58,7 @@ import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBearingBlockEnt
 import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBearingVisual;
 import org.patryk3211.powergrid.electricity.solarpanel.SolarPanelBlockEntity;
 import org.patryk3211.powergrid.electricity.sparkgap.SparkGapBlockEntity;
+import org.patryk3211.powergrid.electricity.sparkgap.SparkGapRenderer;
 
 import org.patryk3211.powergrid.electricity.transformer.NetherTransformerBlockEntity;
 import org.patryk3211.powergrid.electricity.transformer.TransformerMediumBlockEntity;
@@ -95,6 +96,16 @@ import org.patryk3211.powergrid.kinetics.servo.ServoBlockEntity;
 import org.patryk3211.powergrid.kinetics.variac.VariacBlockEntity;
 import org.patryk3211.powergrid.utility.proxy.SubstituteBlockEntityProvider;
 
+import org.patryk3211.powergrid.kinetics.generator.rotor.RotorRenderer;
+import org.patryk3211.powergrid.electricity.light.fixture.LightFixtureRenderer;
+import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableRenderer;
+import org.patryk3211.powergrid.circuits.circuitboard.CircuitBoardRenderer;
+import org.patryk3211.powergrid.equipment.thermometer.ThermometerRenderer;
+import org.patryk3211.powergrid.electricity.crt.CRTRenderer;
+import org.patryk3211.powergrid.electricity.light.factorylight.FactoryLightRenderer;
+import org.patryk3211.powergrid.general.ceilingtile.lamp.CeilingTileLampRenderer;
+import org.patryk3211.powergrid.electricity.modulardisplay.ModularDisplayBlockEntityRenderer;
+
 import static org.patryk3211.powergrid.PowerGrid.REGISTRATE;
 
 public class ModdedBlockEntities {
@@ -121,25 +132,25 @@ public class ModdedBlockEntities {
     public static final BlockEntityEntry<VoltageGaugeBlockEntity> VOLTAGE_METER =
             REGISTRATE.blockEntity("voltage_meter", VoltageGaugeBlockEntity::new)
                     .validBlocks(ModdedBlocks.VOLTAGE_METER)
-                    
+                    .renderer(() -> GaugeRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<CurrentGaugeBlockEntity> CURRENT_METER =
             REGISTRATE.blockEntity("current_meter", CurrentGaugeBlockEntity::new)
                     .validBlocks(ModdedBlocks.CURRENT_METER)
-                    
+                    .renderer(() -> GaugeRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<PowerGaugeBlockEntity> POWER_METER =
             REGISTRATE.blockEntity("power_meter", PowerGaugeBlockEntity::new)
                     .validBlocks(ModdedBlocks.POWER_METER)
-                    
+                    .renderer(() -> GaugeRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<EnergyMeterBlockEntity> ENERGY_METER =
             REGISTRATE.blockEntity("energy_meter", EnergyMeterBlockEntity::new)
                     .validBlock(ModdedBlocks.ENERGY_METER)
-                    
+                    .renderer(() -> EnergyMeterRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<PlotterBlockEntity> PLOTTER =
@@ -171,12 +182,14 @@ public class ModdedBlockEntities {
                     
                     .validBlock(ModdedBlocks.GENERATOR_INDUCTION_ROTOR)
                     
+                    .renderer(() -> RotorRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<LargeInductionRotorBlockEntity> GENERATOR_LARGE_INDUCTION_ROTOR =
             REGISTRATE.blockEntity("generator_large_induction_rotor", LargeInductionRotorBlockEntity::new)
                     .validBlock(ModdedBlocks.GENERATOR_LARGE_INDUCTION_ROTOR)
                     
+                    .renderer(() -> RotorRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<CommutatorBlockEntity> GENERATOR_COMMUTATOR =
@@ -184,6 +197,7 @@ public class ModdedBlockEntities {
                     
                     .validBlocks(ModdedBlocks.GENERATOR_COMMUTATOR, ModdedBlocks.GENERATOR_VERTICAL_COMMUTATOR)
                     
+                    .renderer(() -> CommutatorRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<GeneratorClutchBlockEntity> GENERATOR_CLUTCH =
@@ -202,20 +216,20 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("hv_switch", HvSwitchBlockEntity::new)
                     
                     .validBlock(ModdedBlocks.HV_SWITCH)
-                    
+                    .renderer(() -> HvSwitchRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<SparkGapBlockEntity> SPARK_GAP =
             REGISTRATE.blockEntity("spark_gap", SparkGapBlockEntity::new)
                     .validBlock(ModdedBlocks.SPARK_GAP)
-                    
+                    .renderer(() -> SparkGapRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<HvBreakerBlockEntity> HV_BREAKER =
             REGISTRATE.blockEntity("hv_breaker", HvBreakerBlockEntity::new)
                     
                     .validBlock(ModdedBlocks.HV_BREAKER)
-                    
+                    .renderer(() -> HvBreakerRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<ContactorBlockEntity> CONTACTOR =
@@ -241,6 +255,7 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("light_fixture", LightFixtureBlockEntity::new)
                     .validBlock(ModdedBlocks.LIGHT_FIXTURE)
                     
+                    .renderer(() -> LightFixtureRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<TransformerSmallBlockEntity> TRANSFORMER_SMALL =
@@ -316,12 +331,14 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("circuit_design_table", CircuitDesignTableBlockEntity::new)
                     .validBlock(ModdedBlocks.CIRCUIT_DESIGN_TABLE)
                     
+                    .renderer(() -> CircuitDesignTableRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<CircuitBoardBlockEntity> CIRCUIT_BOARD =
             REGISTRATE.blockEntity("circuit_board", CircuitBoardBlockEntity::new)
                     .validBlock(ModdedBlocks.CIRCUIT_BOARD)
                     
+                    .renderer(() -> CircuitBoardRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<DeviceConnectorBlockEntity> DEVICE_CONNECTOR =
@@ -343,6 +360,7 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("thermometer", ThermometerBlockEntity::new)
                     .validBlock(ModdedBlocks.THERMOMETER)
                     
+                    .renderer(() -> ThermometerRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<RheostatBlockEntity> RHEOSTAT =
@@ -386,6 +404,7 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("crt", CRTBlockEntity::new)
                     .validBlocks(ModdedBlocks.CRT, ModdedBlocks.ANDESITE_CRT, ModdedBlocks.BRASS_CRT)
                     
+                    .renderer(() -> CRTRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<PunchCardReaderBlockEntity> PUNCH_CARD_READER =
@@ -399,12 +418,14 @@ public class ModdedBlockEntities {
             REGISTRATE.blockEntity("factory_light", FactoryLightBlockEntity::new)
                     .validBlock(ModdedBlocks.FACTORY_LIGHT)
                     
+                    .renderer(() -> FactoryLightRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<CeilingTileLampBlockEntity> CEILING_TILE_LAMP =
             REGISTRATE.blockEntity("ceiling_tile_lamp", CeilingTileLampBlockEntity::new)
                     .validBlock(ModdedBlocks.CEILING_TILE_LAMP)
                     
+                    .renderer(() -> CeilingTileLampRenderer::new)
                     .register();
 
     public static final BlockEntityEntry<CeilingTileConnectorBlockEntity> CEILING_TILE_CONNECTOR =
@@ -443,6 +464,7 @@ public class ModdedBlockEntities {
             REGISTRATE.<ModularDisplayBlockEntity>blockEntity("modular_display", ModularDisplayBlockEntity::new)
                     .validBlock(ModdedBlocks.MODULAR_DISPLAY)
                     
+                    .renderer(() -> ModularDisplayBlockEntityRenderer::new)
                     .register();
 
     @SuppressWarnings("EmptyMethod")

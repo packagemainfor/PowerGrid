@@ -15,7 +15,6 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -26,7 +25,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -199,7 +198,7 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         float heater = 0;
         float plasma = 0;
         float strike = 0;
@@ -216,7 +215,7 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
                     .disableDiffuse()
                     .color(heaterAlpha, heaterAlpha, heaterAlpha, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
         }
 
         int plasmaAlpha = (int) (plasma * 200);
@@ -225,7 +224,7 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
                     .disableDiffuse()
                     .color(plasmaAlpha * 2 / 3, plasmaAlpha, plasmaAlpha * 5 / 6, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
         }
 
         int flash = (int) (strike * 255);
@@ -239,12 +238,12 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
                     .disableDiffuse()
                     .color(flash, flash, flash, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
             CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState())
                     .disableDiffuse()
                     .color(flash, flash, flash, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
             ms.popPose();
         }
     }

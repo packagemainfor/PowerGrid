@@ -15,7 +15,6 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 
@@ -29,7 +28,7 @@ import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -134,7 +133,7 @@ public class PotentiometerComponent extends OrientableComponent implements IInte
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         var buffer = CachedBuffers.partial(ModdedPartialModels.POTENTIOMETER_KNOB, be.getBlockState());
         var angle = 135 - 135 * 2 * (placed.get(VALUE) / 100.0f);
         buffer
@@ -142,6 +141,6 @@ public class PotentiometerComponent extends OrientableComponent implements IInte
                 .rotateYDegrees(angle)
                 .translate(-2.5 / 16, 0, -2.5 / 16)
                 .light(light)
-                .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.solid()));
+                .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.solid()));
     }
 }

@@ -15,7 +15,6 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import org.patryk3211.powergrid.utility.PGRenderTypes;
 
@@ -24,7 +23,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import org.patryk3211.powergrid.utility.PGRenderTypes;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
@@ -84,7 +83,7 @@ public class LightBulbComponent extends OrientableComponent implements IRendered
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         var glowModel = ModdedPartialModels.LIGHT_BULB_GLOW_DYED;
         var bulbModel = ModdedPartialModels.LIGHT_BULB_BULB_DYED;
 
@@ -121,7 +120,7 @@ public class LightBulbComponent extends OrientableComponent implements IRendered
                     .translate(center, center, center)
                     .rotateYDegrees(orientation.ordinal() * 90)
                     .translateBack(center, center, center)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
         }
     }
 }

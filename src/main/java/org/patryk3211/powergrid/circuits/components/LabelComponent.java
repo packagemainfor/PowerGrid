@@ -15,7 +15,6 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import org.patryk3211.powergrid.utility.PGRenderTypes;
 
@@ -27,7 +26,7 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
@@ -95,7 +94,7 @@ public class LabelComponent extends Component implements IRenderedComponent, IGo
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         for (int i = 1; i < placed.get(SIZE); i++) {
             var tint = SEGMENT_TINT[i];
             var model = CachedBuffers.partial(ModdedPartialModels.LABEL, be.getBlockState());

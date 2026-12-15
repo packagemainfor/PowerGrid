@@ -15,7 +15,6 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import org.patryk3211.powergrid.utility.PGRenderTypes;
 
@@ -26,7 +25,7 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -113,7 +112,7 @@ public abstract class GaugeComponent extends OrientableComponent implements IRed
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         if(placed.customData instanceof RenderData data) {
             var value = Mth.lerp(partialTicks, data.prevState, data.state);
 
@@ -126,7 +125,7 @@ public abstract class GaugeComponent extends OrientableComponent implements IRed
                     .rotateYDegrees(angle)
                     .translate(-1.5 / 16, 0, -3.5 / 16)
                     .light(light)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.solid()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.solid()));
         }
     }
 

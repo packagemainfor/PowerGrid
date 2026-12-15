@@ -15,14 +15,13 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import com.google.common.collect.ImmutableCollection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.patryk3211.powergrid.utility.PGRenderTypes;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -142,7 +141,7 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         int a = 0;
         if(placed.customData instanceof RenderData data) {
             a = (int) (Mth.lerp(partialTicks, data.prev, data.current) * 160);
@@ -154,6 +153,6 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
                 .disableDiffuse()
                 .color(a, a, a, 255)
                 .light(LightCoordsUtil.FULL_BRIGHT)
-                .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
     }
 }

@@ -15,7 +15,6 @@
  */
 package org.patryk3211.powergrid.circuits.components;
 
-import org.patryk3211.powergrid.compat.render.RenderCompat;
 
 import org.patryk3211.powergrid.utility.PGRenderTypes;
 
@@ -25,7 +24,7 @@ import org.patryk3211.powergrid.utility.PGRenderTypes;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.patryk3211.powergrid.compat.render.OldStyleBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
@@ -164,7 +163,7 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
     }
 
     @Override
-    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, SubmitNodeCollector bufferSource, int light, int overlay) {
+    public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         // Render the bulb here to avoid adding all circuit board quads to translucent layer.
         var bulb = CachedBuffers.partial(ModdedPartialModels.NEON_TUBE_BULB, be.getBlockState());
 
@@ -202,7 +201,7 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
                     .translate(center, center, center)
                     .rotateYDegrees(yRotation * orientation.ordinal() * 90)
                     .translateBack(center, center, center)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
         }
         if(a2 != 0) {
             var buffer = CachedBuffers.partial(glowPartial, be.getBlockState());
@@ -214,7 +213,7 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
                     .rotateYDegrees(yRotation * (180 + orientation.ordinal() * 90))
                     .translateBack(center, center, center)
                     .translate(0, lowerOffset, 0)
-                    .renderInto(ms.last(), RenderCompat.getBuffer(bufferSource, PGRenderTypes.additive()));
+                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
         }
     }
 }
