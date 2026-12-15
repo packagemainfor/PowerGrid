@@ -88,6 +88,12 @@ Notes:
 
 `gradlew build` passes on the Fabric-only branch, with the unit test task and access widener validation enabled.
 
+Runtime checks:
+
+- Dev server boots with the migrated data pack (`Done (0.7s)!`), no datapack parse errors.
+- Dev client loads a world with all 28 block entity renderers and the ported entity renderers registered, with no renderer exceptions or SuperByteBuffer thread errors.
+- Screenshots from the smoke test: `run/screenshots/parity-client-1.png` and `parity-client-2.png` (the run directory is not committed).
+
 Known shortcuts that keep the build green:
 
 - FE/energy interop is stubbed (`DeviceConnectorBlockImpl`, `BridgeElectricBehaviourImpl`).
@@ -111,7 +117,7 @@ Main remaining categories:
 
 ## Needs manual checking
 
-- In-game rendering: wire/cord rendering and the Create goggle overlay are verified in a dev client; most block entity and item rendering is still stubbed.
+- In-game rendering: the renderer registration and the render pipeline were smoke-tested in a dev client; a curated machine setup (machines placed, wires connected, items in hand, GUI open) is still worth a manual pass.
 - Create-Fly API coverage for the remaining content classes.
 - Registrate compatibility layer behaviour at runtime (registration order, creative tabs, custom registries).
 - Fluid registration and the portable battery armor behaviour.
