@@ -104,6 +104,7 @@ public class PowerGridClient {
         BlockEntityRenderers.register(ModdedBlockEntities.MODULAR_DISPLAY.get(), ModularDisplayBlockEntityRenderer::new);
 
         PowerGridGoggleOverlay.register();
+        com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(new org.patryk3211.powergrid.ponder.PowerGridPonderPlugin());
     }
 
     public static void clientTick() {

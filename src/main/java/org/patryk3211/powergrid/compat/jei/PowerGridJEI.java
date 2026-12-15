@@ -27,7 +27,8 @@ public class PowerGridJEI implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var helper = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new MagnetizingCategory(helper), new BoostCategory(helper));
+        registration.addRecipeCategories(new MagnetizingCategory(helper), new BoostCategory(helper),
+                new CircuitDesignCategory(helper), new CircuitAssemblyCategory(helper));
     }
 
     @Override
@@ -46,11 +47,16 @@ public class PowerGridJEI implements IModPlugin {
                         .filter(holder -> holder.value() instanceof BoostRecipe)
                         .map(holder -> (RecipeHolder<BoostRecipe>) holder)
                         .toList());
+        // The circuit categories are informational displays, not real recipes.
+        registration.addRecipes(CircuitDesignCategory.TYPE, java.util.List.of(new Object()));
+        registration.addRecipes(CircuitAssemblyCategory.TYPE, java.util.List.of(new Object()));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(MagnetizingCategory.TYPE, ModdedBlocks.ELECTROMAGNET);
         registration.addCraftingStation(BoostCategory.TYPE, ModdedItems.INTEGRATED_CIRCUIT);
+        registration.addCraftingStation(CircuitDesignCategory.TYPE, ModdedBlocks.CIRCUIT_DESIGN_TABLE);
+        registration.addCraftingStation(CircuitAssemblyCategory.TYPE, com.zurrtum.create.AllBlocks.MECHANICAL_ARM);
     }
 }
