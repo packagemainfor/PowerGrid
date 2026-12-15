@@ -186,7 +186,7 @@ public class StringLightCordEntity extends CordEntity {
 
                 var x = Mth.clamp((filamentTemperature - 600f) / (1400f - 600f), 0, 1);
                 entityData.set(POWER, x * x);
-                if(level() instanceof PonderLevel) {
+                if(level().isClientSide() && level() instanceof PonderLevel) {
                     prevPower = this.power;
                     this.power = x * x;
                 }

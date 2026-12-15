@@ -69,13 +69,16 @@ public class GlobalElectricNetworks {
 
     @Environment(EnvType.CLIENT)
     public static WorldNetworks makeClientWorldNetworks(Level world) {
+        // Ponder scenes are client levels without a real client world, they use the plain network.
+        if(world instanceof PonderLevel)
+            return new WorldNetworks(world);
         return new ClientWorldNetworks(world);
     }
 
     public static WorldNetworks getWorldNetworks(Level world) {
         var global = worldNetworks.computeIfAbsent(world, key -> {
-            if(key instanceof PonderLevel)
-                return new WorldNetworks(key);
+            // Check the side first: PonderLevel is a client-only class and must not be
+            // referenced from the dedicated server code path.
             if(key.isClientSide()) return makeClientWorldNetworks(key);
             if(world instanceof ServerLevel server) {
                 // shortcut: 26.2 SavedDataStorage needs a SavedDataType codec, network data is kept in memory
