@@ -73,6 +73,15 @@ public class CordRenderer<T extends CordEntity> extends EntityRenderer<T, CordRe
 
         var world = entity.level();
         var pos = entity.position();
+        float segmentSize = 0.5f;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if(player != null && org.patryk3211.powergrid.collections.ModdedConfigs.client().wireLOD.get()) {
+            double distanceSqr = player.position().distanceToSqr(pos);
+            if(distanceSqr > 64 * 64)
+                segmentSize = 3.0f;
+            else if(distanceSqr > 32 * 32)
+                segmentSize = 1.5f;
+        }
         curve.runForSegments((x1, y1, z1, x2, y2, z2, offset, length, first, last) -> {
             var blockPos = BlockPos.containing((x1 + x2) * 0.5 + pos.x, (y1 + y2) * 0.5 + pos.y, (z1 + z2) * 0.5 + pos.z);
             var sky = world.getBrightness(LightLayer.SKY, blockPos);
@@ -87,7 +96,7 @@ public class CordRenderer<T extends CordEntity> extends EntityRenderer<T, CordRe
                     x1, y1, z1, x2, y2, z2,
                     curve.cross1, curve.cross2,
                     light, (float) length, (float) offset));
-        }, 0.5f);
+        }, segmentSize);
 
         state.texture = entity.getWireEntry().texture();
         state.color = color;
