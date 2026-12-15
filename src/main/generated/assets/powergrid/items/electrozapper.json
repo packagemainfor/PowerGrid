@@ -1,6 +1,13 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "powergrid:item/electrozapper"
+    "type": "powergrid:overlay",
+    "base": "powergrid:item/electrozapper",
+    "overlays": [
+      {
+        "model": "powergrid:item/electrozapper/cog",
+        "animation": "zapper_cog",
+        "pivot": [0, -0.15625, 0]
+      }
+    ]
   }
 }

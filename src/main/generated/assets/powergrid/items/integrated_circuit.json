@@ -1,6 +1,7 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "powergrid:item/integrated_circuit"
+    "type": "powergrid:overlay",
+    "base": "powergrid:item/integrated_circuit",
+    "base_animation": "boosting_chip"
   }
 }

@@ -64,6 +64,9 @@ public class PowerGridClient {
         // first renderer that touches them crashes with "Loading new models after resolve".
         ModdedPartialModels.register();
         ModdedRenderLayers.register();
+        net.minecraft.client.renderer.item.ItemModels.ID_MAPPER.put(
+                org.patryk3211.powergrid.equipment.OverlayItemModel.ID,
+                org.patryk3211.powergrid.equipment.OverlayItemModel.Unbaked.CODEC);
 
         EntityRenderers.register(ModdedEntities.HANGING_WIRE.get(), HangingWireRenderer::new);
         EntityRenderers.register(ModdedEntities.BLOCK_WIRE.get(), BlockWireRenderer::new);

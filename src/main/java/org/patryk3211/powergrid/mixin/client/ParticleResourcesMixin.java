@@ -22,5 +22,6 @@ public class ParticleResourcesMixin {
         var resources = (ParticleResources) (Object) this;
         resources.register(ModdedParticles.MAGNETIZATION, MagnetizationParticle.Factory::new);
         resources.register(ModdedParticles.CUBE_SPARK, SparkParticle.Factory::new);
+        resources.register(ModdedParticles.ZAP, sprites -> new org.patryk3211.powergrid.electricity.particles.ZapParticle.Factory());
     }
 }

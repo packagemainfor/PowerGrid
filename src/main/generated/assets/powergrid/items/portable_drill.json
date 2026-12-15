@@ -1,6 +1,13 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "powergrid:item/portable_drill"
+    "type": "powergrid:overlay",
+    "base": "powergrid:item/portable_drill",
+    "overlays": [
+      {
+        "model": "powergrid:item/drill/head",
+        "animation": "drill",
+        "pivot": [0, -0.1875, 0]
+      }
+    ]
   }
 }
