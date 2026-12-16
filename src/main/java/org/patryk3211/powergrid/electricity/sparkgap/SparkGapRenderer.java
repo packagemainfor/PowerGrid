@@ -27,15 +27,15 @@ public class SparkGapRenderer extends OldStyleBlockEntityRenderer<SparkGapBlockE
                 .center()
                 .rotateToFace(facing)
                 .uncenter()
-                .translate(0, 0, -offset)
-                .renderInto(ms.last(), consumer);
+                .translate(0, 0, -offset);
+        bufferSource.defer(buffer, ms.last(), PonderRenderTypes.getEntityBlockSolid());
         buffer
                 .light(light)
                 .center()
                 .rotateToFace(facing)
                 .rotateYDegrees(180)
                 .uncenter()
-                .translate(0, 0, -offset)
-                .renderInto(ms.last(), consumer);
+                .translate(0, 0, -offset);
+        bufferSource.defer(buffer, ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 }

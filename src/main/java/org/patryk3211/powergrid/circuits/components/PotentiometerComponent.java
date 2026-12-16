@@ -136,11 +136,11 @@ public class PotentiometerComponent extends OrientableComponent implements IInte
     public void render(CircuitBoardBlockEntity be, PlacedComponent placed, float partialTicks, PoseStack ms, OldStyleBufferSource bufferSource, int light, int overlay) {
         var buffer = CachedBuffers.partial(ModdedPartialModels.POTENTIOMETER_KNOB, be.getBlockState());
         var angle = 135 - 135 * 2 * (placed.get(VALUE) / 100.0f);
-        buffer
+        bufferSource.defer(buffer
                 .translate(2.5 / 16, 0, 2.5 / 16)
                 .rotateYDegrees(angle)
                 .translate(-2.5 / 16, 0, -2.5 / 16)
                 .light(light)
-                .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.solid()));
+                , ms.last(), PGRenderTypes.solid());
     }
 }

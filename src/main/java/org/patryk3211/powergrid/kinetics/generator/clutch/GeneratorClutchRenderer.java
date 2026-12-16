@@ -46,7 +46,7 @@ public class GeneratorClutchRenderer extends OldStyleKineticBlockEntityRenderer<
 
         rotorModel.light(light);
         rotorModel.rotateCentered(rotorAngle, Direction.get(Direction.AxisDirection.POSITIVE, axis));
-        rotorModel.renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+        buffer.defer(rotorModel, ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     @Override

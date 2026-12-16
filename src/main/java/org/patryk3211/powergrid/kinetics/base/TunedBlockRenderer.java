@@ -39,10 +39,10 @@ public class TunedBlockRenderer<T extends TunedBlockEntity> extends OldStyleKine
         var buffer = CachedBuffers.partialFacing(ModdedPartialModels.VARIAC_ARMATURE, state, state.getValue(VariacBlock.HORIZONTAL_FACING).getOpposite());
 
         float angle = be.arm.getValue(partialTicks) * (float) Math.PI * 1.75f;
-        buffer
+        provider.defer(buffer
                 .rotateCentered(angle, Direction.UP)
                 .light(light)
-                .renderInto(ms.last(), provider.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     @Override

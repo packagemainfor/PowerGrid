@@ -49,36 +49,36 @@ public class CommutatorRenderer extends RotorRenderer {
                 facing = facing.getOpposite();
 
             var brush = CachedBuffers.partial(ModdedPartialModels.VERTICAL_COMMUTATOR_BRUSH, state);
-            brush.light(light)
+            buffer.defer(brush.light(light)
                     .center()
                     .rotateToFace(facing)
                     .uncenter()
                     .translate(-brushOffset, 0, 0)
-                    .renderInto(matrixStack.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
-            brush.light(light)
+                    , matrixStack.last(), PonderRenderTypes.getEntityBlockSolid());
+            buffer.defer(brush.light(light)
                     .center()
                     .rotateToFace(facing)
                     .rotateZ((float) Math.PI)
                     .uncenter()
                     .translate(-brushOffset, 0, 0)
-                    .renderInto(matrixStack.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                    , matrixStack.last(), PonderRenderTypes.getEntityBlockSolid());
         } else {
             var axis = state.getValue(CommutatorBlock.HORIZONTAL_FACING).getAxis();
             var facing = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
 
             var brush = CachedBuffers.partial(ModdedPartialModels.COMMUTATOR_BRUSH, state);
-            brush.light(light)
+            buffer.defer(brush.light(light)
                     .center()
                     .rotateToFace(facing)
                     .uncenter()
                     .translate(-brushOffset, 0, 0)
-                    .renderInto(matrixStack.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
-            brush.light(light)
+                    , matrixStack.last(), PonderRenderTypes.getEntityBlockSolid());
+            buffer.defer(brush.light(light)
                     .center()
                     .rotateToFace(facing.getOpposite())
                     .uncenter()
                     .translate(-brushOffset, 0, 0)
-                    .renderInto(matrixStack.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                    , matrixStack.last(), PonderRenderTypes.getEntityBlockSolid());
         }
     }
 

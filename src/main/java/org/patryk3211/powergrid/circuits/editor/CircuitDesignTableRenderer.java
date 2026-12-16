@@ -23,9 +23,9 @@ public class CircuitDesignTableRenderer extends OldStyleBlockEntityRenderer<Circ
         var glow = CachedBuffers.partial(ModdedPartialModels.CIRCUIT_TABLE_GLOW, state);
 
         int a = (int) (power * 192);
-        glow.rotateYCenteredDegrees(state.getValue(CircuitDesignTableBlock.HORIZONTAL_FACING).getAxis() == Direction.Axis.X ? 90 : 0)
+        bufferSource.defer(glow.rotateYCenteredDegrees(state.getValue(CircuitDesignTableBlock.HORIZONTAL_FACING).getAxis() == Direction.Axis.X ? 90 : 0)
                 .disableDiffuse()
                 .color(a, a, a, 255)
-                .renderInto(ms.last(), bufferSource.getBuffer(ModdedRenderLayers.getAdditive()));
+                , ms.last(), ModdedRenderLayers.getAdditive());
     }
 }

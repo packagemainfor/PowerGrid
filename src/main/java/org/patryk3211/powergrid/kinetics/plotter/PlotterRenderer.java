@@ -55,30 +55,30 @@ public class PlotterRenderer extends OldStyleKineticBlockEntityRenderer<PlotterB
         var facing = state.getValue(PlotterBlock.HORIZONTAL_FACING);
         var pointer = CachedBuffers.partial(ModdedPartialModels.PLOTTER_POINTER, state);
         var paper = CachedBuffers.partialFacing(ModdedPartialModels.PLOTTER_PAPER, state, facing.getOpposite());
-
+buffer.defer(
         pointer
                 .light(light)
                 .center()
                 .rotateToFace(facing)
                 .uncenter()
                 .translate(Mth.lerp(partialTicks, be.prevHeadPosition, be.headPosition) * VOLTAGE_SPAN * 0.5f, 0, 0)
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
         var viewer = CachedBuffers.partial(ModdedPartialModels.PLOTTER_VIEWER, state);
-        viewer.light(light)
+        buffer.defer(viewer.light(light)
                 .center()
                 .rotateToFace(facing)
                 .uncenter()
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockCutout()));
+                , ms.last(), PonderRenderTypes.getEntityBlockCutout());
         var sprite = ModdedPartialModels.PAPER_SHIFT;
         float spriteWidth = sprite.getTarget().getU1() - sprite.getTarget().getU0();
         double uScroll = be.getAnimationSpeed() * AnimationTickHolder.getRenderTime(be.getLevel()) / (256 * 20) * TIME_SPAN;
         uScroll = uScroll - Math.floor(uScroll);
         uScroll = uScroll * spriteWidth / 2;
-        paper
+        buffer.defer(paper
                 .light(light)
                 .translate(0, 1 / 64f, 0)
                 .shiftUVScrolling(sprite, (float) uScroll, 0)
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
 
         // Render the graph from samples
         ms.pushPose();

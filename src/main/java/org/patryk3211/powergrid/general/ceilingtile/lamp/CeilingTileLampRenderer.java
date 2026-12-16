@@ -29,8 +29,8 @@ public class CeilingTileLampRenderer extends OldStyleBlockEntityRenderer<Ceiling
             var lightBuffer = CachedBuffers.partial(ModdedPartialModels.CEILING_LIGHT, state);
             lightBuffer
                     .light(light)
-                    .color(a, a, a, 255)
-                    .renderInto(matrices.last(), vba);
+                    .color(a, a, a, 255);
+            consumer.defer(lightBuffer, matrices.last(), ModdedRenderLayers.getAdditive());
         }
     }
 }

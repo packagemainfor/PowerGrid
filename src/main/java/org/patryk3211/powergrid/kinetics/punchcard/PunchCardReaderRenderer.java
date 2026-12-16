@@ -25,14 +25,14 @@ public class PunchCardReaderRenderer extends OldStyleKineticBlockEntityRenderer<
         var state = be.getBlockState();
         var facing = state.getValue(PunchCardReaderBlock.HORIZONTAL_FACING);
         var card = CachedBuffers.partial(ModdedPartialModels.PUNCH_CARD, state);
-
+buffer.defer(
         card
                 .light(light)
                 .center()
                 .rotateToFace(facing)
                 .uncenter()
                 .translate(0, 0, -Mth.lerp(partialTicks, be.prevAngle, be.angle) * 6 / 16f / 16f)
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     @Override

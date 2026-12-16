@@ -36,7 +36,7 @@ public class ElectricFanRenderer extends OldStyleBlockEntityRenderer<ElectricFan
 
         fan
                 .light(light)
-                .rotateCentered(angle, Direction.get(Direction.AxisDirection.POSITIVE, direction.getAxis()))
-                .renderInto(ms.last(), vb);
+                .rotateCentered(angle, Direction.get(Direction.AxisDirection.POSITIVE, direction.getAxis()));
+        buffer.defer(fan, ms.last(), PonderRenderTypes.getEntityBlockCutout());
     }
 }

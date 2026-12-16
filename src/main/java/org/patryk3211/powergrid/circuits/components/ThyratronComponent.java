@@ -211,20 +211,20 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
         int heaterAlpha = (int) (heater * 82);
         if (heaterAlpha > 0) {
             var buffer = CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState());
-            buffer
+            bufferSource.defer(buffer
                     .disableDiffuse()
                     .color(heaterAlpha, heaterAlpha, heaterAlpha, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                    , ms.last(), PGRenderTypes.additive());
         }
 
         int plasmaAlpha = (int) (plasma * 200);
         if (plasmaAlpha > 0) {
-            CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState())
+            var plasmaBuffer = CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState())
                     .disableDiffuse()
                     .color(plasmaAlpha * 2 / 3, plasmaAlpha, plasmaAlpha * 5 / 6, 255)
-                    .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                    .light(LightCoordsUtil.FULL_BRIGHT);
+            bufferSource.defer(plasmaBuffer, ms.last(), PGRenderTypes.additive());
         }
 
         int flash = (int) (strike * 255);
@@ -234,16 +234,16 @@ public class ThyratronComponent extends MirrorableComponent implements IRendered
             ms.translate(GLOW_CENTER_X, GLOW_CENTER_Y, GLOW_CENTER_Z);
             ms.scale(s, s, s);
             ms.translate(-GLOW_CENTER_X, -GLOW_CENTER_Y, -GLOW_CENTER_Z);
-            CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState())
+            bufferSource.defer(CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState())
                     .disableDiffuse()
                     .color(flash, flash, flash, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
-            CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState())
+                    , ms.last(), PGRenderTypes.additive());
+            bufferSource.defer(CachedBuffers.partial(ModdedPartialModels.THYRATRON_GLOW, be.getBlockState())
                     .disableDiffuse()
                     .color(flash, flash, flash, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                    , ms.last(), PGRenderTypes.additive());
             ms.popPose();
         }
     }

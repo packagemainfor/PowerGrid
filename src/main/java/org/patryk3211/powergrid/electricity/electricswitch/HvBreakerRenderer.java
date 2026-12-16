@@ -39,22 +39,22 @@ public class HvBreakerRenderer extends OldStyleKineticBlockEntityRenderer<HvBrea
         var facing = state.getValue(HvBreakerBlock.HORIZONTAL_FACING);
 
         var signalOpen = CachedBuffers.partial(ModdedPartialModels.HV_BREAKER_SIGNAL1, state);
-        signalOpen
+        buffer.defer(signalOpen
                 .light(light)
                 .center()
                 .rotateToFace(facing)
                 .uncenter()
                 .translate(Mth.lerp(partialTicks, be.prevState ? 1 : 0, be.state ? 1 : 0) * 2 / 16f, 0, 0)
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
 
         var signalCharge = CachedBuffers.partial(ModdedPartialModels.HV_BREAKER_SIGNAL2, state);
-        signalCharge
+        buffer.defer(signalCharge
                 .light(light)
                 .center()
                 .rotateToFace(facing)
                 .uncenter()
                 .translate((1 - be.charge.getValue(partialTicks)) * 2 / 16f, 0, 0)
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     @Override

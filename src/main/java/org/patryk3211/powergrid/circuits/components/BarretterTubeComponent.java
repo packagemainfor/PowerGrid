@@ -90,10 +90,10 @@ public class BarretterTubeComponent extends OrientableComponent implements IRend
         if(a == 0)
             return;
         var buffer = CachedBuffers.partial(ModdedPartialModels.BARRETTER_GLOW, be.getBlockState());
-        buffer
+        bufferSource.defer(buffer
                 .disableDiffuse()
                 .color(a, a, a, 255)
                 .light(LightCoordsUtil.FULL_BRIGHT)
-                .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                , ms.last(), PGRenderTypes.additive());
     }
 }

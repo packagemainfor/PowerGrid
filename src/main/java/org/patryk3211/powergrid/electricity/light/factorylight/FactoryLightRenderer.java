@@ -49,8 +49,8 @@ public class FactoryLightRenderer extends OldStyleBlockEntityRenderer<FactoryLig
             lightBuffer
                     .light(light)
                     .rotateYCenteredDegrees(rotation)
-                    .color(a, a, a, 255)
-                    .renderInto(matrices.last(), vba);
+                    .color(a, a, a, 255);
+            consumer.defer(lightBuffer, matrices.last(), ModdedRenderLayers.getAdditive());
         }
     }
 }

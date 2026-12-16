@@ -113,14 +113,14 @@ public class LightBulbComponent extends OrientableComponent implements IRendered
         var orientation = placed.get(ORIENTATION);
         if(a != 0) {
             var buffer = CachedBuffers.partial(glowModel, be.getBlockState());
-            buffer
+            bufferSource.defer(buffer
                     .disableDiffuse()
                     .color(r, g, b, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
                     .translate(center, center, center)
                     .rotateYDegrees(orientation.ordinal() * 90)
                     .translateBack(center, center, center)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                    , ms.last(), PGRenderTypes.additive());
         }
     }
 }

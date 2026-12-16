@@ -22,10 +22,10 @@ public abstract class OldStyleKineticBlockEntityRenderer<T extends KineticBlockE
     protected void render(T be, float partialTick, PoseStack ms, OldStyleBufferSource buffer, int light, int overlay) {
         var axis = KineticBlockEntityRenderer.getRotationAxisOf(be);
         float angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), axis);
-        getRotatedModel(be)
+        buffer.defer(getRotatedModel(be)
                 .rotateCentered(angle, axis.getPositive())
                 .light(light)
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     protected BlockState getRenderedBlockState(T be) {

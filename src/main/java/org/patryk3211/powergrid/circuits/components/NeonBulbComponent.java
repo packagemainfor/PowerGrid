@@ -194,18 +194,18 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
 
         if(a1 != 0) {
             var buffer = CachedBuffers.partial(glowPartial, be.getBlockState());
-            buffer
+            bufferSource.defer(buffer
                     .disableDiffuse()
                     .color(r1, g1, b1, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
                     .translate(center, center, center)
                     .rotateYDegrees(yRotation * orientation.ordinal() * 90)
                     .translateBack(center, center, center)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                    , ms.last(), PGRenderTypes.additive());
         }
         if(a2 != 0) {
             var buffer = CachedBuffers.partial(glowPartial, be.getBlockState());
-            buffer
+            bufferSource.defer(buffer
                     .disableDiffuse()
                     .color(r2, g2, b2, 255)
                     .light(LightCoordsUtil.FULL_BRIGHT)
@@ -213,7 +213,7 @@ public class NeonBulbComponent extends OrientableComponent implements IRenderedC
                     .rotateYDegrees(yRotation * (180 + orientation.ordinal() * 90))
                     .translateBack(center, center, center)
                     .translate(0, lowerOffset, 0)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                    , ms.last(), PGRenderTypes.additive());
         }
     }
 }

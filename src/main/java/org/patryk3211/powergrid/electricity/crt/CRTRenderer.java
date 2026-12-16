@@ -46,7 +46,7 @@ public class CRTRenderer extends OldStyleBlockEntityRenderer<CRTBlockEntity> {
         var facing = state.getValue(CRTBlock.HORIZONTAL_FACING);
 
         var bg = CachedBuffers.partialFacing(ModdedPartialModels.CRT_BACKGROUND, state, facing.getOpposite());
-        bg.light(light).renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+        buffer.defer(bg.light(light), ms.last(), PonderRenderTypes.getEntityBlockSolid());
 
         final int R = (color >> 16) & 0xFF,
                 G = (color >> 8) & 0xFF,

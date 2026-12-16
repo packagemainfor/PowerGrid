@@ -38,10 +38,10 @@ public class HvSwitchRenderer extends OldStyleKineticBlockEntityRenderer<HvSwitc
         var facing = state.getValue(HvSwitchBlock.HORIZONTAL_FACING);
         var rod = CachedBuffers.partialFacing(ModdedPartialModels.HV_SWITCH_ROD, state, facing);
         float angle = (1.0f - be.rod.getValue(partialTicks)) * (float) Math.PI * 0.5f;
-        rod
+        buffer.defer(rod
                 .rotateCentered(angle, facing.getClockWise())
                 .light(light)
-                .renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     @Override

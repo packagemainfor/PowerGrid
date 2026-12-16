@@ -50,14 +50,13 @@ public class GaugeRenderer extends OldStyleBlockEntityRenderer<GaugeBlockEntity>
                 continue;
 
             float dialPivot = 5.75f / 16;
-            VertexConsumer vb = buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid());
-            rotateBufferTowards(dialBuffer, facing).translate(0, dialPivot, dialPivot)
+            var dial = rotateBufferTowards(dialBuffer, facing).translate(0, dialPivot, dialPivot)
                     .rotate((float) (Math.PI / 2 * -progress), com.mojang.math.Axis.XP)
                     .translate(0, -dialPivot, -dialPivot)
-                    .light(light)
-                    .renderInto(ms.last(), vb);
-            rotateBufferTowards(headBuffer, facing).light(light)
-                    .renderInto(ms.last(), vb);
+                    .light(light);
+            buffer.defer(dial, ms.last(), PonderRenderTypes.getEntityBlockSolid());
+            var head = rotateBufferTowards(headBuffer, facing).light(light);
+            buffer.defer(head, ms.last(), PonderRenderTypes.getEntityBlockSolid());
         }
     }
 

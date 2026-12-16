@@ -118,14 +118,14 @@ public abstract class GaugeComponent extends OrientableComponent implements IRed
 
             var buffer = CachedBuffers.partial(ModdedPartialModels.COMPONENT_GAUGE_NEEDLE, be.getBlockState());
             var angle = -90 * value;
-            buffer
+            bufferSource.defer(buffer
                     .translate(2.5 / 16, 0, 2.5 / 16)
                     .rotateYDegrees(placed.get(ORIENTATION).ordinal() * 90)
                     .translate(-1 / 16f, 0, 1 / 16f)
                     .rotateYDegrees(angle)
                     .translate(-1.5 / 16, 0, -3.5 / 16)
                     .light(light)
-                    .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.solid()));
+                    , ms.last(), PGRenderTypes.solid());
         }
     }
 

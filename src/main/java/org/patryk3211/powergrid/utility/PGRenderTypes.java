@@ -1,28 +1,30 @@
 package org.patryk3211.powergrid.utility;
 
+import com.zurrtum.create.client.catnip.render.PonderRenderTypes;
+import com.zurrtum.create.client.foundation.render.CreateRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
- * Render layer helpers. Block render layers are not yet wired up in the 26.2 port.
+ * Render layer helpers used by block entity models.
  */
 public class PGRenderTypes {
     public static RenderType cutout() {
-        return null;
+        return PonderRenderTypes.getEntityBlockCutout();
     }
 
     public static RenderType cutoutMipped() {
-        return null;
+        return PonderRenderTypes.getEntityBlockCutout();
     }
 
     public static RenderType translucent() {
-        return null;
+        return PonderRenderTypes.getEntityBlockTranslucent();
     }
 
     public static RenderType solid() {
-        return null;
+        return PonderRenderTypes.getEntityBlockSolid();
     }
 
     public static RenderType additive() {
-        return null;
+        return CreateRenderTypes.additive();
     }
 }

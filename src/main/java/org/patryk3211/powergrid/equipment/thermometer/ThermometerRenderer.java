@@ -39,12 +39,12 @@ public class ThermometerRenderer extends OldStyleBlockEntityRenderer<Thermometer
         var facing = state.getValue(ThermometerBlock.FACING);
 
         var buffer = CachedBuffers.partial(ModdedPartialModels.THERMOMETER_NEEDLE, state);
-        prepareDial(buffer, facing, Mth.lerp(partialTicks, be.prevDialState, be.dialState), light)
-                .renderInto(ms.last(), bufferSource.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+        bufferSource.defer(prepareDial(buffer, facing, Mth.lerp(partialTicks, be.prevDialState, be.dialState), light)
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
 
         var buffer2 = CachedBuffers.partial(ModdedPartialModels.THERMOMETER_NEEDLE_RED, state);
-        prepareDial(buffer2, facing, be.maxState, light)
-                .renderInto(ms.last(), bufferSource.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+        bufferSource.defer(prepareDial(buffer2, facing, be.maxState, light)
+                , ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     private SuperByteBuffer prepareDial(SuperByteBuffer buffer, Direction facing, float progress, int light) {

@@ -31,8 +31,8 @@ public class EnergyMeterRenderer extends OldStyleBlockEntityRenderer<EnergyMeter
                     .rotateYCenteredDegrees(-facing.toYRot() - 180)
                     .translate(x, y, 0)
                     .rotateZ(-angle)
-                    .light(light)
-                    .renderInto(ms.last(), consumer);
+                    .light(light);
+            bufferSource.defer(model, ms.last(), PonderRenderTypes.getEntityBlockSolid());
             --index;
         }
     }

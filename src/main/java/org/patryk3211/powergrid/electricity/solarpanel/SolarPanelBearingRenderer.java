@@ -58,7 +58,7 @@ public class SolarPanelBearingRenderer<T extends KineticBlockEntity & IBearingBl
             superBuffer.rotateCentered(AngleHelper.rad(AngleHelper.verticalAngle(facing)), Direction.EAST);
         }
         superBuffer.rotateCentered(AngleHelper.rad(AngleHelper.verticalAngle(facing)), Direction.EAST);
-        superBuffer.renderInto(ms.last(), buffer.getBuffer(PonderRenderTypes.getEntityBlockSolid()));
+        buffer.defer(superBuffer, ms.last(), PonderRenderTypes.getEntityBlockSolid());
     }
 
     @Override

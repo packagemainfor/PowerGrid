@@ -29,10 +29,10 @@ public class LightFixtureRenderer extends OldStyleBlockEntityRenderer<LightFixtu
         if (model == null)
             return;
         var buffer = CachedBuffers.partial(model, state);
-        rotateToFacing(buffer, facing)
+        var rotated = rotateToFacing(buffer, facing)
                 .translate(((LightFixtureBlock) state.getBlock()).modelOffset)
-                .light(light)
-                .renderInto(matrices.last(), vb);
+                .light(light);
+        consumer.defer(rotated, matrices.last(), PonderRenderTypes.getEntityBlockCutout());
 
         var color = bulbState.getColor();
         int r = 255, g = 255, b = 255;
@@ -47,8 +47,8 @@ public class LightFixtureRenderer extends OldStyleBlockEntityRenderer<LightFixtu
             rotateToFacing(bulbBuffer, facing)
                     .color(r, g, b, 255)
                     .translate(((LightFixtureBlock) state.getBlock()).modelOffset)
-                    .light(light)
-                    .renderInto(matrices.last(), vb);
+                    .light(light);
+            consumer.defer(bulbBuffer, matrices.last(), PonderRenderTypes.getEntityBlockTranslucent());
         }
 
         if (bulbState.isBurned())
@@ -62,8 +62,8 @@ public class LightFixtureRenderer extends OldStyleBlockEntityRenderer<LightFixtu
             rotateToFacing(lightBuffer, facing)
                     .translate(((LightFixtureBlock) state.getBlock()).modelOffset)
                     .light(light)
-                    .color((int) (a * r), (int) (a * g), (int) (a * b), 255)
-                    .renderInto(matrices.last(), vba);
+                    .color((int) (a * r), (int) (a * g), (int) (a * b), 255);
+            consumer.defer(lightBuffer, matrices.last(), ModdedRenderLayers.getAdditive());
         }
     }
 

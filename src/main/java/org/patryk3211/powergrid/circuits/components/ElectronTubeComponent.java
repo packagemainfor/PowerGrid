@@ -149,10 +149,10 @@ public class ElectronTubeComponent extends MirrorableComponent implements IRende
         if(a == 0)
             return;
         var buffer = CachedBuffers.partial(ModdedPartialModels.ELECTRON_TUBE_GLOW, be.getBlockState());
-        buffer
+        bufferSource.defer(buffer
                 .disableDiffuse()
                 .color(a, a, a, 255)
                 .light(LightCoordsUtil.FULL_BRIGHT)
-                .renderInto(ms.last(), bufferSource.getBuffer(PGRenderTypes.additive()));
+                , ms.last(), PGRenderTypes.additive());
     }
 }

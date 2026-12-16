@@ -41,7 +41,7 @@ public class RotorRenderer extends OldStyleBlockEntityRenderer<RotorBlockEntity>
 
         rotorModel.light(light);
         rotorModel.rotateCentered(rotorAngle, Direction.get(Direction.AxisDirection.POSITIVE, axis));
-        rotorModel.renderInto(matrixStack.last(), buffer.getBuffer(com.zurrtum.create.client.catnip.render.PonderRenderTypes.getEntityBlockSolid()));
+        buffer.defer(rotorModel, matrixStack.last(), com.zurrtum.create.client.catnip.render.PonderRenderTypes.getEntityBlockSolid());
     }
 
     public static float getRotorAngle(SmartBlockEntity rotor, float partialTicks) {
