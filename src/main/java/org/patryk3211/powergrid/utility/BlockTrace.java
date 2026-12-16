@@ -44,10 +44,7 @@ public class BlockTrace {
             if(hit != null && passThrough != null && passThrough.check(pos, hit.getLocation()))
                 return null;
             return hit;
-        }, (innerContext) -> {
-            var heading = start.subtract(end);
-            return BlockHitResult.miss(end, Direction.getNearest((int) heading.x, (int) heading.y, (int) heading.z, null), BlockPos.containing(end));
-        });
+        }, (innerContext) -> missResult(end, start.subtract(end)));
     }
 
     public static BlockHitResult raycast(Level world, Vec3 start, Vec3 end) {
@@ -60,10 +57,15 @@ public class BlockTrace {
             if(hit != null && (hit.getBlockPos().equals(ignore1) || hit.getBlockPos().equals(ignore2)))//passThrough != null && passThrough.check(pos, hit.getPos()))
                 return null;
             return hit;
-        }, (innerContext) -> {
-            var heading = start.subtract(end);
-            return BlockHitResult.miss(end, Direction.getNearest((int) heading.x, (int) heading.y, (int) heading.z, null), BlockPos.containing(end));
-        });
+        }, (innerContext) -> missResult(end, start.subtract(end)));
+    }
+
+    // 26.2 getNearest returns the fallback when every axis ties at zero; 1.21.1 always returned a face.
+    static BlockHitResult missResult(Vec3 end, Vec3 heading) {
+        return BlockHitResult.miss(
+                end,
+                Direction.getNearest((int) heading.x, (int) heading.y, (int) heading.z, Direction.NORTH),
+                BlockPos.containing(end));
     }
 
     private static double clamp(double val, double min, double max) {
@@ -408,21 +410,11 @@ public class BlockTrace {
             if(hit.getType() != HitResult.Type.MISS && hit.getDirection().getAxisDirection() == Direction.AxisDirection.NEGATIVE) {
                 cellPos = cellPos.relative(hit.getDirection());
             }
-            var retPos = switch(hit.getType()) {
+            return switch(hit.getType()) {
                 case MISS -> cellPos;
                 case ENTITY -> null;
-                case BLOCK -> cellPos;//.relative(hit.getDirection());
+                case BLOCK -> cellPos;
             };
-            if(retPos != null) {
-                var side = hit.getDirection();
-                if(side.getAxisDirection() == Direction.AxisDirection.NEGATIVE) {
-                    // This is to prevent later raycasts from being stuck
-                    // on the boundary and landing inside the supporting block.
-//                    retPos = retPos.relative(hit.getDirection());
-//                    writeCell(cellPos, Vec3.ZERO.with(side.getAxis(), -UNIT_SIZE * 0.5f));
-                }
-            }
-            return retPos;
         }
 
         @Nullable
