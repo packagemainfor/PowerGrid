@@ -22,6 +22,12 @@
 		],
 		"client": [
 			"org.patryk3211.powergrid.fabric.PowerGridClientImpl"
+		],
+		"rei_common": [
+			"org.patryk3211.powergrid.compat.rei.PowerGridREICommon"
+		],
+		"rei_client": [
+			"org.patryk3211.powergrid.compat.rei.PowerGridREI"
 		]
 	},
 	"mixins": [

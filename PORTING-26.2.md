@@ -18,6 +18,7 @@
 | JDK | 25 |
 | MixinExtras | 0.5.4 |
 | JEI (compile only, compat removed) | 30.15.0.115 |
+| REI (compile API + dev-client runtime) | 26.2.821 |
 
 Notes:
 
@@ -60,7 +61,7 @@ Notes:
 - GUI helpers (`GuiCompat.blit`, `GuiGraphicsExtractor` text calls, JOML matrix stacks) are adapted; several screens are still minimal (for example `EnergyMeterScreen` only has the dial-angle helper, no widgets).
 - Data generation: removed (the generated resources are committed). No 26.2 model provider exists in the repo.
 - Item renderer framework: Create's `CustomRenderedItemModelRenderer` no longer exists. The PowerGrid item renderers now use a local 26.2 `ItemModel` (`OverlayItemModel`) that renders the base model plus animated partial-model overlays.
-- JEI and REI compat: removed (Create-Fly has no JEI/REI integration classes).
+- JEI and REI compat: Create-Fly has no JEI/REI integration classes, so both integrations are implemented locally against the JEI and REI APIs (see the parity table).
 - Custom particles: `MagnetizationParticle` and `SparkParticle` are ported to 26.2 `SingleQuadParticle`; `ZapParticle` has its own `ParticleGroup`/`ZapRenderState` registered through a `ParticleEngine` mixin.
 - Sable/Simulated integration: local no-op stubs (`compat/sable`). The sub-level projection/pose code path is kept in the cord renderer, so it works once a real Sable implementation replaces the stub. There is no Sable build for 26.2.
 - Block entity renderers: all 28 renderer registrations from 1.21.1 are restored. The renderer bodies run through `OldStyleBlockEntityRenderer`, which executes the 1.21.1 `renderSafe` body during render-state extraction and replays the recorded vertices through `SubmitNodeCollector`. The wire, hanging-wire, cord and string-light-cord entity renderers and the zap projectile renderer are ported to the native extract/submit pipeline.
@@ -81,7 +82,7 @@ Notes:
 | Custom particles (magnetization, spark, zap) | Custom particles | **Restored** |
 | Ponder content, tags, structures | Ponder plugin + scenes | **Restored** |
 | JEI categories | Create JEI integration | **Restored** for magnetizing, boost, circuit design and circuit assembly; the animated magnet/arm decorations are static icons |
-| REI categories | Create REI integration | **Missing**: see the REI note below |
+| REI categories | Create REI integration | **Restored** for magnetizing, boost, circuit design and circuit assembly, implemented directly on REI's `Display`/`DisplayCategory` API (see the REI note below) |
 | Config | NeoForge `ModConfigSpec` | **Restored** via Create `ConfigBase` |
 | Data pack | 1.21.1-era generated data | **Migrated** to 26.2 formats |
 | Custom recipe types + magnetizing behaviour | Magnetizing, boost | **Restored** |
@@ -94,7 +95,7 @@ Notes:
 | Datagen providers (recipes, tags, models) | Generated resources | **Intentionally removed**; the generated resources are committed |
 | Mixins for removed systems (BeltDeployer, RecipeApplier, SoundEntryBuilder, RenderBuffers, Sable, Simulated) | Platform mixins | **Not needed / missing** with the removed systems |
 
-REI note: REI does publish a 26.2 API (`RoughlyEnoughItems-api-fabric 26.2.821` is in the local Gradle cache), but the artifact is not usable offline in this workspace: `me.shedaniel.math.Rectangle`/`Point` (REI math artifact) and the transitive `me.shedaniel.cloth:cloth-config-fabric:26.2.155` and `dev.architectury:architectury-fabric:21.0.2` are not cached. Create-Fly 26.2 also no longer ships Create's REI integration classes (`CreateRecipeCategory`, `CreateDisplay`, `AnimatedKinetics`, `ItemIcon`, `WidgetUtil`), so the categories would have to be rewritten from scratch against REI's API once those artifacts are available.
+REI note: REI 26.2 (`RoughlyEnoughItems-api-fabric`/`RoughlyEnoughItems-fabric` 26.2.821) is now a real dependency instead of a blocked one: the API is compile-only, the full mod is a dev-client runtime dependency, and `me.shedaniel.cloth:basic-math` (the `me.shedaniel.math` classes) and `dev.architectury:architectury-fabric` are compile-only additions. Create-Fly 26.2 no longer ships Create's REI integration classes (`CreateRecipeCategory`, `CreateDisplay`, `AnimatedKinetics`, `ItemIcon`, `WidgetUtil`), so the categories are written from scratch in `compat/rei`: `MagnetizingCategory`, `BoostCategory`, `CircuitDesignCategory` and `CircuitAssemblyCategory` implement REI's `DisplayCategory`, with `PowerGridREICommon` registering the recipe-backed displays through REI's server display registry (REI syncs them to the client) and `PowerGridREI` registering the categories, workstations and the informational circuit displays. The animated magnet/mechanical-arm decorations are static item icons, like the JEI categories.
 ## Remaining 1.21.1 files (closing audit)
 
 Every file of the 1.21.1 `src/main/java` tree that has no same-named counterpart is accounted for:
@@ -104,7 +105,7 @@ Every file of the 1.21.1 `src/main/java` tree that has no same-named counterpart
 | Datagen providers | `data/*TagProvider`, `data/recipes/*`, `data/FluidConstants`, `utility/DataProviderUtility` | Intentionally removed - the generated resources are committed and no 26.2 model provider exists |
 | Item renderers | `equipment/*ItemRenderer`, `equipment/BoostingChipRenderer`, `equipment/portablebattery/BatteryArmorLayer` | Restored in equivalent form: `OverlayItemModel` for the item models and a `HumanoidArmorLayer` mixin for the worn battery |
 | Component baked models | `circuits/components/ComponentModels` | Restored in equivalent form inside `CircuitBoardRenderer` |
-| JEI decoration animations | `compat/jei/AnimatedMagnet`, `AnimatedMechanicalArm` | Blocked: Create's `AnimatedKinetics`/`ItemIcon` do not exist in Create-Fly 26.2; the JEI categories use static icons |
+| JEI/REI decoration animations | `compat/jei/AnimatedMagnet`, `AnimatedMechanicalArm`, `compat/rei/AnimatedMagnet`, `AnimatedMechanicalArm` | Create's `AnimatedKinetics`/`ItemIcon` do not exist in Create-Fly 26.2; the JEI and REI categories use static icons |
 | Magnetizing recipe type info | `electricity/electromagnet/recipe/TypeInfo` | Replaced by `MagnetizingRecipe.TYPE` |
 | Sable compat | `compat/sable/SableProxyImpl`, `compat/sable/fan/ElectricFanPropellerBlockEntity`, `mixin/sable/SubLevelAssemblerMixin` | Blocked: no Sable build for 26.2; local stubs live in `compat/sable` |
 | Simulated compat | `compat/simulated/*`, `mixin/simulated/GimbalSensorScrollMixin` | Blocked: no Simulated build for 26.2 |
